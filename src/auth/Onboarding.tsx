@@ -69,7 +69,7 @@ export default function Onboarding() {
     if (step < 2) setStep(step + 1);
     else {
       updateProfile({ onboarded: true });
-      go(fan ? "fan/discover" : "artist/new");
+      go(fan ? "fan/discover" : "artist/channels");
     }
   }
   return (

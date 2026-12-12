@@ -8,6 +8,8 @@ import {
   Compass,
   FlaskConical,
   Gift,
+  LayoutDashboard,
+  ListVideo,
   LogOut,
   Search,
   Settings,
@@ -19,6 +21,12 @@ import Auth from "./auth/Auth";
 import Onboarding from "./auth/Onboarding";
 import { useResearch, go } from "./research/state";
 import { pageMotion } from "./lib/motion";
+import { useCreator } from "./creator/store";
+import ChannelSetup from "./creator/ChannelSetup";
+const Overview = lazy(() => import("./creator/Overview"));
+const Posts = lazy(() => import("./creator/Posts"));
+const PostDetail = lazy(() => import("./creator/PostDetail"));
+const HitLabSandbox = lazy(() => import("./creator/HitLabSandbox"));
 const Pulse = lazy(() => import("./modules/Pulse"));
 const Simulation = lazy(() => import("./research/Simulation"));
 const ArtistHome = lazy(() => import("./research/ArtistHome"));
@@ -29,8 +37,19 @@ const Audience = lazy(() => import("./research/Audience"));
 const Profile = lazy(() => import("./research/Profile"));
 const Fan = lazy(() => import("./research/Fan"));
 const artistNav = [
+  { label: "Overview", path: "artist/overview", Icon: LayoutDashboard },
+  { label: "Posts", path: "artist/posts", Icon: ListVideo },
+  { label: "HitLab", path: "artist/hitlab", Icon: FlaskConical },
   { label: "Internet Pulse", path: "artist/pulse", Icon: AudioLines },
-  { label: "HitLab", path: "artist/experiments", Icon: FlaskConical },
+];
+const legacyResearch = [
+  "experiments",
+  "results",
+  "new",
+  "edit",
+  "audience",
+  "quality",
+  "simulation",
 ];
 const fanNav = [
   { label: "Discover", path: "fan/discover", Icon: Compass },
@@ -49,6 +68,24 @@ export default function App() {
   const [logoutOpen, setLogout] = useState(false);
   const [menu, setMenu] = useState(false);
   const [help, setHelp] = useState(false);
+  const channels = useCreator((s) => s.channels);
+  const creatorSession = useCreator((s) => s.sessionId);
+  const hydrate = useCreator((s) => s.hydrate);
+  const postsLoaded = useCreator((s) => s.posts.length > 0);
+  const live = useCreator((s) => s.live);
+  const loadPosts = useCreator((s) => s.loadPosts);
+  const tick = useCreator((s) => s.tick);
+  useEffect(() => hydrate(session?.id ?? null), [session?.id, hydrate]);
+  const creatorReady =
+    session?.role === "artist" && creatorSession === session.id;
+  useEffect(() => {
+    if (creatorReady && channels.length && !postsLoaded) loadPosts();
+  }, [creatorReady, channels, postsLoaded, loadPosts]);
+  useEffect(() => {
+    if (!creatorReady || !postsLoaded || !live) return;
+    const id = setInterval(tick, 4000);
+    return () => clearInterval(id);
+  }, [creatorReady, postsLoaded, live, tick]);
   useEffect(() => {
     const update = () => {
       setPath(pathNow());
@@ -75,9 +112,17 @@ export default function App() {
     if (path.startsWith("artist/") && session.role !== "artist")
       go("fan/discover");
     if (path.startsWith("fan/") && session.role !== "fan")
-      go("artist/experiments");
+      go("artist/overview");
+    if (
+      creatorReady &&
+      profile.onboarded &&
+      path.startsWith("artist") &&
+      !channels.length &&
+      path !== "artist/channels"
+    )
+      go("artist/channels");
     if (!profile.onboarded && !path.startsWith("auth")) go("onboarding");
-  }, [path, session, profile.onboarded]);
+  }, [path, session, profile.onboarded, creatorReady, channels.length]);
   useEffect(() => {
     document.title = path.includes("pulse")
       ? "Internet Pulse — HitLab"
@@ -108,10 +153,19 @@ export default function App() {
     );
   if (path === "onboarding" || !profile.onboarded) return <Onboarding />;
   const section = path.split("/")[1];
+  if (!fan && section === "channels") return <ChannelSetup />;
   const content = fan ? (
     <Fan section={section || "discover"} id={path.split("/")[2]} />
   ) : section === "pulse" ? (
     <Pulse />
+  ) : section === "posts" && path.split("/")[2] ? (
+    <PostDetail id={path.split("/")[2]} />
+  ) : section === "posts" ? (
+    <Posts />
+  ) : section === "hitlab" ? (
+    <HitLabSandbox />
+  ) : section === "experiments" ? (
+    <ArtistHome />
   ) : section === "new" || section === "edit" ? (
     <Builder id={path.split("/")[2]} />
   ) : section === "results" ? (
@@ -125,7 +179,7 @@ export default function App() {
   ) : section === "profile" ? (
     <Profile />
   ) : (
-    <ArtistHome />
+    <Overview />
   );
   return (
     <>
@@ -142,35 +196,27 @@ export default function App() {
       <header className={`hitlab-header ${fan ? "fan-header" : ""}`}>
         <a
           className="hitlab-wordmark"
-          href={`#${fan ? "fan/discover" : "artist/experiments"}`}
+          href={`#${fan ? "fan/discover" : "artist/overview"}`}
         >
           hitlab<span>.</span>
         </a>
-        <span className="role-pill">{fan ? "FAN" : "ARTIST STUDIO"}</span>
+        <span className="role-pill">{fan ? "FAN" : "CREATOR STUDIO"}</span>
         <nav aria-label="Primary navigation">
           {nav.map((n) => (
             <a
               href={`#${n.path}`}
               key={n.path}
               className={
-                (
-                  fan
-                    ? path.startsWith(n.path)
-                    : n.path.includes("pulse")
-                      ? section === "pulse"
-                      : section !== "pulse"
-                )
+                path.startsWith(n.path) ||
+                (n.path === "artist/overview" && !section)
                   ? "active"
                   : ""
               }
             >
               <n.Icon size={15} />
               <span>{n.label}</span>
-              {(fan
-                ? path.startsWith(n.path)
-                : n.path.includes("pulse")
-                  ? section === "pulse"
-                  : section !== "pulse") && (
+              {(path.startsWith(n.path) ||
+                (n.path === "artist/overview" && !section)) && (
                 <motion.i layoutId="primary-nav" className="nav-line" />
               )}
             </a>
@@ -236,7 +282,7 @@ export default function App() {
                         startDemo(role);
                         go(
                           role === "artist"
-                            ? "artist/experiments"
+                            ? "artist/overview"
                             : "fan/discover",
                         );
                       }}
@@ -260,7 +306,7 @@ export default function App() {
           </div>
         </div>
       </header>
-      {!fan && section !== "pulse" && section !== "profile" && (
+      {!fan && legacyResearch.includes(section) && (
         <div className="research-subnav">
           <nav aria-label="HitLab sections">
             {[
@@ -362,6 +408,8 @@ export default function App() {
             ...nav,
             ...(!fan
               ? [
+                  { label: "Your channels", path: "artist/channels" },
+                  { label: "Panel experiments", path: "artist/experiments" },
                   { label: "Audience & invitations", path: "artist/audience" },
                   { label: "Quality review", path: "artist/quality" },
                   { label: "Adaptive simulation", path: "artist/simulation" },

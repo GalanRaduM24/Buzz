@@ -4,22 +4,79 @@ async function demo(page: Page, role: "Artist" | "Fan") {
   await page.goto("/");
   await page.getByRole("button", { name: `Explore ${role} demo` }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  if (role === "Artist") {
+    await connectDemoChannels(page);
+    // Legacy research tests start from the panel experiments workspace.
+    await page.goto("/#artist/experiments");
+    await expect(page.locator(".experiment-list")).toBeVisible();
+  }
+}
+async function connectDemoChannels(page: Page) {
+  await expect(
+    page.getByRole("heading", { name: "Where do you post?" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Use demo channels" }).click();
+  await page.getByRole("button", { name: /Analyse my channels/ }).click();
+  await expect(page.getByText("What people are saying")).toBeVisible({
+    timeout: 10000,
+  });
 }
 
-test("approved brand, two artist modules and no obsolete routes", async ({
+test("artists connect channels, then use Overview, Posts and HitLab", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore Artist demo" }).click();
+  await expect(
+    page.getByRole("button", { name: /Analyse my channels/ }),
+  ).toBeDisabled();
+  await page
+    .getByLabel("Profile link or handle")
+    .fill("https://www.tiktok.com/@ana.popescu");
+  await page.getByRole("button", { name: "Add channel" }).click();
+  await expect(page.getByText("@ana.popescu", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /Analyse my channels/ }).click();
+  await expect(page.getByText("What people are saying")).toBeVisible({
+    timeout: 10000,
+  });
+  await expect(page.locator(".cr-segments").first().locator("li")).toHaveCount(
+    3,
+  );
+  await expect(page.locator(".cr-discussions > li")).toHaveCount(5);
+  const nav = page.getByRole("navigation", { name: "Primary navigation" });
+  await nav.getByRole("link", { name: "Posts" }).click();
+  await page.getByText("Ordering coffee in every region of Romania").click();
+  await expect(page.getByText("Action needed").first()).toBeVisible();
+  await nav.getByRole("link", { name: "HitLab" }).click();
+  await page.getByLabel("Unlisted clip link").fill("https://youtu.be/demo123");
+  await page.getByRole("button", { name: "Run market research" }).click();
+  await expect(page.getByText("Who it’s for")).toBeVisible({ timeout: 10000 });
+  await page.getByRole("button", { name: /Send to 4 followers/ }).click();
+  await expect(page.locator(".cr-stars").first()).toBeVisible({
+    timeout: 10000,
+  });
+  expect(errors).toEqual([]);
+});
+
+test("approved brand, creator tabs and no obsolete routes", async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await demo(page, "Artist");
   const nav = page.getByRole("navigation", { name: "Primary navigation" });
-  await expect(nav.getByRole("link")).toHaveCount(2);
-  await expect(nav).toContainText("Internet Pulse");
-  await expect(nav).toContainText("HitLab");
+  await expect(nav.getByRole("link")).toHaveCount(4);
+  for (const tab of ["Overview", "Posts", "HitLab", "Internet Pulse"])
+    await expect(nav).toContainText(tab);
   await expect(
     page.getByText(/Clip Factory|Carousel Factory|Distribution|Studio tools/),
   ).toHaveCount(0);
   for (const route of [
+    "artist/overview",
+    "artist/posts",
+    "artist/hitlab",
     "artist/experiments",
     "artist/pulse",
     "artist/audience",
@@ -33,7 +90,7 @@ test("approved brand, two artist modules and no obsolete routes", async ({
   expect(errors).toEqual([]);
 });
 
-test("registration and Artist onboarding lead to experiment creation", async ({
+test("registration and Artist onboarding lead to channel setup", async ({
   page,
 }) => {
   await page.goto("/");
@@ -62,7 +119,7 @@ test("registration and Artist onboarding lead to experiment creation", async ({
     .getByRole("button", { name: "Create my first experiment" })
     .click();
   await expect(
-    page.getByRole("heading", { name: "A question worth testing." }),
+    page.getByRole("heading", { name: "Where do you post?" }),
   ).toBeVisible();
 });
 

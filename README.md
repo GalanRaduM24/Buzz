@@ -4,6 +4,16 @@
 
 Two core modules: **Internet Pulse** and **HitLab**. Artist research includes experiments, recruitment, retention intelligence, quality review, and adaptive trace playback. Fans have Discover, Activity, Rewards, and Profile.
 
+## Creator Studio (new)
+
+The artist side is now a creator studio for influencers. A new session first asks for the creator's channels (`#artist/channels`: TikTok, Instagram, YouTube, X, Twitch, Facebook) and then opens three tabs:
+
+- **Overview**: name, web-search description, top 3 audience segments plus 2 high-growth ones, the 5 main conversations, monthly views per platform, a conclusion and improvement tips.
+- **Posts**: every post across channels with a live status (rising / on track / watch / action needed) based on comment signals. Detail view has a summary, key moments, shared comment themes and advice (follow up, respond, or take down and apologise).
+- **HitLab**: paste an unlisted clip link and get who it is for, per-segment reactions, audience gained or at risk, moments that matter, then send it to top followers for feedback.
+
+Everything runs on mocks behind `creatorApi` in `src/creator/api.ts`. The team split for the next steps is in [`docs/TEAM_PLAN.md`](docs/TEAM_PLAN.md). The earlier panel-research workspace is still available at `#artist/experiments` (⌘K → "Panel experiments").
+
 ## Live development
 
 ```sh

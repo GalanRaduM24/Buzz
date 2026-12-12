@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 test("authentication and fully rendered research screens meet automated WCAG AA checks", async ({
   page,
 }) => {
+  test.setTimeout(90000);
   const failures: unknown[] = [];
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
@@ -27,9 +28,18 @@ test("authentication and fully rendered research screens meet automated WCAG AA 
   };
   await check("welcome");
   await page.getByRole("button", { name: "Explore Artist demo" }).click();
+  await page.getByRole("button", { name: "Use demo channels" }).click();
+  await check("artist/channels");
+  await page.getByRole("button", { name: /Analyse my channels/ }).click();
+  await expect(page.locator(".cr-conclusion")).toBeVisible({ timeout: 10000 });
+  await check("artist/overview");
+  await page.goto("/#artist/experiments");
   await expect(page.locator(".featured-experiment")).toBeVisible();
   await check("artist");
   for (const [path, selector] of [
+    ["artist/posts", ".cr-post-list"],
+    ["artist/posts/p-accent", ".cr-advice-card"],
+    ["artist/hitlab", ".cr-lab"],
     ["artist/new", ".builder-grid"],
     ["artist/results/after-hours", ".retention-workspace"],
     ["artist/quality", ".quality-workspace"],

@@ -7,6 +7,7 @@ import type {
   Platform,
   Post,
   PostComment,
+  ConceptInput,
   SandboxResult,
   TopFollower,
 } from "./types";
@@ -752,6 +753,177 @@ const topFollowers: TopFollower[] = [
     engagement: 77,
   },
 ];
+
+/** The three headline numbers. Mock heuristics: a real model would predict them. */
+export function withKeyMetrics(
+  r: SandboxResult,
+  clarity?: "Clear" | "Okay" | "Vague",
+): SandboxResult {
+  const ctr = 2.5 + (r.score / 100) * 7;
+  const attention = Math.round(38 + r.score * 0.42);
+  const c =
+    clarity ?? (r.score >= 80 ? "Clear" : r.score >= 65 ? "Okay" : "Vague");
+  return {
+    ...r,
+    keyMetrics: [
+      {
+        label: "Est. CTR",
+        value: `${(ctr - 0.8).toFixed(1)}–${(ctr + 0.8).toFixed(1)}%`,
+        hint: "Clicks per impression",
+      },
+      {
+        label: "Attention",
+        value: `${attention}%`,
+        hint:
+          r.mode === "concept"
+            ? "Would keep watching"
+            : "Still watching at 30s",
+      },
+      { label: "Promise", value: c, hint: "Is it clear why to click?" },
+    ],
+  };
+}
+
+/** A video that is not filmed yet: thumbnail + title + what happens. */
+export function mockConcept(input: ConceptInput): SandboxResult {
+  const { title, description } = input;
+  const r = seeded(hash(`${title}|${description}|${input.fileKey}`));
+  const words = description.trim().split(/\s+/).filter(Boolean).length;
+  const titleOk = title.length >= 20 && title.length <= 70;
+  const hook = /\d|\?/.test(title);
+  let score = 56 + r() * 14;
+  if (titleOk) score += 7;
+  if (hook) score += 4;
+  if (words >= 20) score += 7;
+  if (words >= 40) score += 3;
+  score = Math.round(Math.max(40, Math.min(94, score)));
+  const reach = Math.round(180 + r() * 400);
+  const fixes: string[] = [];
+  if (title.length > 70)
+    fixes.push(
+      "Shorten the title to under 70 characters; the first 40 carry the click.",
+    );
+  else if (!titleOk)
+    fixes.push(
+      "Make the title more specific: 20–70 characters with a clear stake.",
+    );
+  if (words < 30)
+    fixes.push(
+      "Say what happens in one concrete sentence: who, what, and what is at stake.",
+    );
+  if (!hook)
+    fixes.push("Add a number or a question to the title to sharpen the hook.");
+  fixes.push(
+    "Keep the thumbnail to one face and three words or fewer.",
+    "Make the thumbnail show the same promise the title makes.",
+    "Test a second thumbnail before you film and compare the scores.",
+  );
+  const level = (n: number) => (n >= 75 ? "Strong" : n >= 60 ? "Okay" : "Weak");
+  const thumbScore = Math.round(Math.min(95, score + (r() - 0.5) * 16));
+  return {
+    id: crypto.randomUUID(),
+    mode: "concept",
+    link: "",
+    title,
+    createdAt: Date.now(),
+    thumbnail: input.thumbnail,
+    score,
+    verdict:
+      score >= 75
+        ? "Strong concept. The promise is clear and worth filming."
+        : score >= 60
+          ? "Promising concept. Sharpen the promise before you spend on production."
+          : "Weak signal. Rework the idea or the thumbnail before filming anything.",
+    predictedViews: [reach * 1000, Math.round(reach * 2.2) * 1000],
+    targetAudience: [
+      {
+        name: "Gen Z students",
+        fit: Math.round(70 + r() * 25),
+        why: "The thumbnail reads in under a second on a phone feed.",
+      },
+      {
+        name: "Young professionals",
+        fit: Math.round(50 + r() * 30),
+        why: "The topic fits; the promise needs one concrete detail.",
+      },
+      {
+        name: "Diaspora (UK, DE, IT)",
+        fit: Math.round(45 + r() * 30),
+        why: "Shareable if the setting feels familiar.",
+      },
+    ],
+    reactions: [
+      {
+        segment: "Gen Z students",
+        score: Math.round(40 + r() * 45),
+        stayProbability: 96,
+        quote: "I would click this on the thumbnail alone.",
+      },
+      {
+        segment: "Young professionals",
+        score: Math.round(10 + r() * 40),
+        stayProbability: 92,
+        quote: "Sounds fun, but what exactly happens?",
+      },
+      {
+        segment: "Long-time fans",
+        score: Math.round(30 + r() * 40),
+        stayProbability: 98,
+        quote: "Different from your usual, I am curious.",
+      },
+    ],
+    gains: [
+      {
+        segment: "New viewers from the For You feed",
+        size: "+1–4k followers",
+        why: "A clear one-line promise travels well in recommendations.",
+      },
+    ],
+    risks: [
+      {
+        segment: "Viewers expecting your usual format",
+        size: "−0.3–0.8k followers",
+        why: "A format change costs a few followers if it is not signposted.",
+      },
+    ],
+    moments: [],
+    suggestions: fixes.slice(0, 3),
+    perception: [
+      {
+        opinion: "“Looks fun, I want to see how it ends.”",
+        share: Math.round(40 + r() * 20),
+        tone: "positive",
+      },
+      {
+        opinion: "“Not sure what the video is actually about.”",
+        share: Math.round(15 + r() * 15),
+        tone: "mixed",
+      },
+      {
+        opinion: "“Feels like clickbait if it does not deliver.”",
+        share: Math.round(5 + r() * 10),
+        tone: "negative",
+      },
+    ],
+    keyMetrics: [
+      {
+        label: "Thumbnail",
+        value: level(thumbScore),
+        hint: "Stops the scroll?",
+      },
+      {
+        label: "Title",
+        value: titleOk && hook ? "Clear" : titleOk ? "Okay" : "Vague",
+        hint: "Specific, with a hook?",
+      },
+      {
+        label: "Idea",
+        value: words >= 30 ? level(score) : "Vague",
+        hint: "Would people watch it?",
+      },
+    ],
+  };
+}
 
 export function mockSandbox(
   link: string,

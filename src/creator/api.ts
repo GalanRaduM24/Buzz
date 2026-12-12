@@ -4,6 +4,7 @@
 // (HitLab). Replace `creatorApi` with a real client; the UI only uses this.
 import type {
   Advice,
+  ConceptInput,
   Channel,
   CreatorOverview,
   FollowerFeedback,
@@ -12,7 +13,14 @@ import type {
   TopFollower,
 } from "./types";
 import { isSellyChannels } from "./personas/selly";
-import { mockFeedback, mockOverview, mockPosts, mockSandbox } from "./mock";
+import {
+  mockConcept,
+  mockFeedback,
+  mockOverview,
+  mockPosts,
+  mockSandbox,
+  withKeyMetrics,
+} from "./mock";
 
 export type Progress = (step: number) => void;
 
@@ -24,6 +32,11 @@ export interface CreatorApi {
   listPosts: (channels: Channel[]) => Promise<Post[]>;
   analyzeClip: (
     input: { link: string; title: string; goal: string; channels: Channel[] },
+    onStep?: Progress,
+  ) => Promise<SandboxResult>;
+  /** Test a video idea before it is filmed: thumbnail + description. */
+  testConcept: (
+    input: ConceptInput,
     onStep?: Progress,
   ) => Promise<SandboxResult>;
   requestFeedback: (
@@ -47,6 +60,13 @@ export const sandboxSteps = [
   "Simulating reactions per segment",
 ];
 
+export const conceptSteps = [
+  "Reading the thumbnail",
+  "Checking the title and promise",
+  "Matching against your audience segments",
+  "Simulating reactions per segment",
+];
+
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function staged(n: number, onStep?: Progress, ms = 650) {
   for (let i = 0; i < n; i++) {
@@ -66,12 +86,19 @@ export const creatorApi: CreatorApi = {
   },
   async analyzeClip(input, onStep) {
     await staged(sandboxSteps.length, onStep, 800);
-    return mockSandbox(
-      input.link,
-      input.title,
-      input.goal,
-      isSellyChannels(input.channels),
-    );
+    return withKeyMetrics({
+      ...mockSandbox(
+        input.link,
+        input.title,
+        input.goal,
+        isSellyChannels(input.channels),
+      ),
+      mode: "video",
+    });
+  },
+  async testConcept(input, onStep) {
+    await staged(conceptSteps.length, onStep, 700);
+    return mockConcept(input);
   },
   requestFeedback(_id, followers, onFeedback) {
     const timers = followers.map((f, i) =>

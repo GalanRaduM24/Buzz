@@ -3,24 +3,19 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
   Eye,
   EyeOff,
-  Headphones,
   Mail,
-  Mic2,
   ShieldCheck,
 } from "lucide-react";
 import { Button, IconButton, useToast } from "../components/ui";
 import { useResearch, go } from "../research/state";
-import type { Role } from "../research/types";
 import { spring } from "../lib/motion";
 import { useMode } from "../live/mode";
 import { describeError, request, setToken } from "../live/http";
 import type { LiveSession } from "../live/contract";
 import ModeSwitch from "../live/ModeSwitch";
 export default function Auth({ mode = "welcome" }: { mode?: string }) {
-  const [role, setRole] = useState<Role>("artist");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -39,29 +34,16 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
     setToken(liveToken.trim());
     try {
       const me = await request<LiveSession>("/session");
-      // Testers complete onboarding (preferences and research consent) once
-      // per browser; creators go straight to channel setup.
-      let done = me.role === "creator";
-      try {
-        done ||=
-          localStorage.getItem(`hitlab-live-onboarded-${me.id}`) === "true";
-      } catch {
-        /* storage unavailable: onboard again */
-      }
+      if (me.role !== "creator")
+        throw new Error("Buzz is for creator accounts.");
       startLive({
         id: me.id,
         email: "",
         name: me.displayName,
-        role: me.role === "creator" ? "artist" : "fan",
-        onboarded: done,
+        role: "artist",
+        onboarded: true,
       });
-      go(
-        !done
-          ? "onboarding"
-          : me.role === "creator"
-            ? "artist/overview"
-            : "fan/discover",
-      );
+      go("artist/overview");
     } catch (err) {
       setToken(null);
       setError(describeError(err).message);
@@ -83,13 +65,9 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
         expired: "Your session has ended.",
       } as Record<string, string>
     )[mode] || "Welcome back.";
-  function demo(r: Role, onboarded = true) {
-    startDemo(r, onboarded, email || undefined);
-    go(
-      onboarded
-        ? `${r}/${r === "artist" ? "experiments" : "discover"}`
-        : "onboarding",
-    );
+  function demo(onboarded = true) {
+    startDemo("artist", onboarded, email || undefined);
+    go(onboarded ? "artist/overview" : "onboarding");
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -112,7 +90,7 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
         );
         return;
       }
-      demo(role);
+      demo();
     } else if (mode === "signup") {
       go("auth/verify");
     } else if (mode === "forgot") {
@@ -191,63 +169,17 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
             <h2>{title}</h2>
             <p className="muted auth-subtitle">
               {mode === "welcome"
-                ? "A private space for artists to learn, and music lovers to be heard."
+                ? "A private space for artists to learn what resonates."
                 : mode === "signin"
                   ? "Sign in to your research workspace."
                   : mode === "signup"
-                    ? "Choose your role. Find your people."
+                    ? "Create your creator account."
                     : mode === "verify"
                       ? "Verify your email to protect your research and participation."
                       : mode === "expired"
                         ? "Sign in again to continue your research."
                         : "A secure link will help you regain access."}
             </p>
-            {dataMode !== "live" &&
-              ["welcome", "signup", "signin"].includes(mode) && (
-                <div className="role-options">
-                  {(
-                    [
-                      {
-                        id: "artist",
-                        title: "Artist or label",
-                        text: "Test your creative. Understand your audience.",
-                        Icon: Mic2,
-                      },
-                      {
-                        id: "fan",
-                        title: "Fan or tester",
-                        text: "Discover unreleased music. Share your honest take.",
-                        Icon: Headphones,
-                      },
-                    ] as const
-                  ).map(({ id, title, text, Icon }) => (
-                    <motion.button
-                      type="button"
-                      whileTap={{ scale: 0.98 }}
-                      onClick={() => setRole(id)}
-                      key={id}
-                      className={`role-option ${role === id ? "selected" : ""}`}
-                      aria-pressed={role === id}
-                    >
-                      {role === id && (
-                        <motion.span
-                          layoutId="role-selection"
-                          className="role-selection"
-                          transition={spring}
-                        />
-                      )}
-                      <Icon size={20} strokeWidth={1.5} />
-                      <span>
-                        <strong>{title}</strong>
-                        <small>{text}</small>
-                      </span>
-                      <span className="role-radio">
-                        {role === id && <Check size={11} />}
-                      </span>
-                    </motion.button>
-                  ))}
-                </div>
-              )}
             {dataMode === "live" &&
             ["welcome", "signup", "signin"].includes(mode) ? (
               <form onSubmit={liveSignIn}>
@@ -306,7 +238,7 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
                 <Button
                   variant="primary"
                   disabled={!isDev}
-                  onClick={() => demo(role, false)}
+                  onClick={() => demo(false)}
                 >
                   Continue demo onboarding
                   <ArrowRight size={15} />
@@ -463,12 +395,8 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
                   DEVELOPMENT ONLY / NO REAL AUTHENTICATION
                 </div>
                 <div className="row">
-                  <Button onClick={() => demo("artist")}>
+                  <Button onClick={() => demo()}>
                     Explore Artist demo
-                    <ArrowRight size={13} />
-                  </Button>
-                  <Button onClick={() => demo("fan")}>
-                    Explore Fan demo
                     <ArrowRight size={13} />
                   </Button>
                 </div>

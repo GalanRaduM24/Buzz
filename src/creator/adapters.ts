@@ -12,8 +12,8 @@ import type {
   SandboxAnalysis,
   SandboxResult,
 } from "./types";
-import { creatorApi, overviewSteps, sandboxSteps } from "./api";
-import { mockPosts, mockSandbox } from "./mock";
+import { conceptSteps, creatorApi, overviewSteps, sandboxSteps } from "./api";
+import { mockConcept, mockPosts, mockSandbox, withKeyMetrics } from "./mock";
 import { isSellyChannels } from "./personas/selly";
 import { ApiError, pollJob, request } from "../live/http";
 import type {
@@ -26,7 +26,7 @@ import type {
   LiveHitlabOutput,
   LiveJob,
 } from "../live/contract";
-import { uploadAsset } from "../bounty/liveApi";
+import { uploadAsset } from "../live/upload";
 import { youTubeId } from "../components/media";
 import { useMode } from "../live/mode";
 import { studioAdapter, studioStatus, unconfigured } from "./studio";
@@ -50,6 +50,8 @@ export interface SandboxInput {
   context: string;
   durationSec?: number;
   channels: Channel[];
+  /** A video that is not filmed yet: thumbnail + description (`context`). */
+  concept?: { thumbnail: string; fileKey: string };
 }
 
 export interface CreatorAdapter {
@@ -322,10 +324,7 @@ function demoPulse(query: string): PulseReport {
     risks: [
       "Sound fatigue: the most-used nostalgia tracks are already showing negative replies.",
     ],
-    recommendations: [
-      "Test one nostalgia-led hook in the Sandbox before publishing.",
-      "Run a bounty comparing a raw and a polished cut with your audience.",
-    ],
+    recommendations: ["Test one nostalgia-led hook in Buzz before publishing."],
   };
 }
 
@@ -354,14 +353,23 @@ export const demoCreatorAdapter: CreatorAdapter = {
     return mockPosts(channels);
   },
   async analyzeMedia(input, on, signal) {
-    await staged(sandboxSteps, on, signal, 700);
+    await staged(input.concept ? conceptSteps : sandboxSteps, on, signal, 700);
     const link = input.link || `upload:${input.name}`;
-    const r = mockSandbox(
-      link,
-      input.name,
-      input.objective,
-      isSellyChannels(input.channels),
-    );
+    const r = input.concept
+      ? mockConcept({
+          title: input.name,
+          description: input.context,
+          ...input.concept,
+        })
+      : withKeyMetrics({
+          ...mockSandbox(
+            link,
+            input.name,
+            input.objective,
+            isSellyChannels(input.channels),
+          ),
+          mode: "video",
+        });
     const duration = input.durationSec ?? (input.link ? 1500 : 60);
     return fromLegacy(r, input, duration);
   },
@@ -785,6 +793,12 @@ export const liveCreatorAdapter: CreatorAdapter = {
     return [];
   },
   async analyzeMedia(input, on, signal) {
+    if (input.concept)
+      throw new ApiError(
+        "validation",
+        "LIVE analyses videos. To test an idea, configure an LLM for the Buzz server in .env.",
+        { retryable: false },
+      );
     let asset: LiveAsset | undefined;
     if (input.file) {
       on({ step: 0, total: 0, label: "Uploading media", simulated: false });
@@ -855,11 +869,16 @@ const liveOrClaudeAdapter: CreatorAdapter = {
       channels,
       signal,
     ),
-  analyzeMedia: async (input, on, signal) =>
-    ((await claudeChosen()) && input.link
-      ? studioAdapter
-      : liveCreatorAdapter
-    ).analyzeMedia(input, on, signal),
+  analyzeMedia: async (input, on, signal) => {
+    const studio = input.concept
+      ? Boolean((await studioStatus())?.configured)
+      : (await claudeChosen()) && Boolean(input.link);
+    return (studio ? studioAdapter : liveCreatorAdapter).analyzeMedia(
+      input,
+      on,
+      signal,
+    );
+  },
   pulse: async (query, channels, on, signal) =>
     ((await claudeChosen()) ? studioAdapter : liveCreatorAdapter).pulse(
       query,

@@ -197,8 +197,29 @@ export interface SegmentReaction {
   quote: string;
 }
 
+export type SandboxMode = "video" | "concept";
+
+export interface KeyMetric {
+  label: string;
+  value: string;
+  hint: string;
+}
+
+export interface ConceptInput {
+  title: string;
+  description: string;
+  /** Thumbnail as a data URL (preview only; nothing is uploaded). */
+  thumbnail: string;
+  /** File name + size, used to keep the mock result repeatable. */
+  fileKey: string;
+}
+
 export interface SandboxResult {
   id: string;
+  /** "concept" = thumbnail + description of a video that is not filmed yet. */
+  mode?: SandboxMode;
+  /** The three numbers shown first: CTR, attention, promise clarity. */
+  keyMetrics?: KeyMetric[];
   link: string;
   title: string;
   createdAt: number;
@@ -256,6 +277,10 @@ export interface Observation {
 }
 
 export interface SandboxAnalysis {
+  mode?: SandboxMode;
+  thumbnail?: string;
+  /** 0-100 publish readiness, when the model returns one. */
+  score?: number;
   id: string;
   createdAt: number;
   source: {

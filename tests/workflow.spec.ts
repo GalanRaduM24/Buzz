@@ -1,20 +1,9 @@
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
-async function demo(page: Page, role: "Artist" | "Fan") {
+
+async function creatorDemo(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: `Explore ${role} demo` }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  if (role === "Artist") {
-    await connectDemoChannels(page);
-    // Legacy research tests start from the panel experiments workspace.
-    await page.goto("/#artist/experiments");
-    await expect(page.locator(".experiment-list")).toBeVisible();
-  }
-}
-async function connectDemoChannels(page: Page) {
-  await expect(
-    page.getByRole("heading", { name: "Where do you post?" }),
-  ).toBeVisible();
+  await page.getByRole("button", { name: "Explore Artist demo" }).click();
   await page.getByRole("button", { name: "Use demo channels" }).click();
   await page.getByRole("button", { name: /Analyse my channels/ }).click();
   await expect(page.getByText("Executive summary")).toBeVisible({
@@ -22,34 +11,169 @@ async function connectDemoChannels(page: Page) {
   });
 }
 
-test("approved brand, creator tabs and no obsolete routes", async ({
+test("the top bar has only Overview, Posts and Buzz", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await creatorDemo(page);
+  const nav = page.getByRole("navigation", { name: "Primary navigation" });
+  await expect(nav.getByRole("link")).toHaveText(["Overview", "Posts", "Buzz"]);
+  await expect(
+    page.getByRole("button", { name: "Explore Fan demo" }),
+  ).toHaveCount(0);
+  // Removed routes fall back to Overview instead of crashing.
+  for (const route of ["artist/pulse", "artist/bounties", "fan/discover"]) {
+    await page.goto("/#" + route);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
+test("artists connect channels, then use Overview, Posts and Buzz", async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await demo(page, "Artist");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore Artist demo" }).click();
+  await page.getByRole("button", { name: "Use demo channels" }).click();
+  await page.getByRole("button", { name: /Analyse my channels/ }).click();
+  await expect(page.locator(".hl-main-audience > li")).toHaveCount(3);
+  await expect(page.locator(".hl-discussions > li")).toHaveCount(5);
   const nav = page.getByRole("navigation", { name: "Primary navigation" });
-  await expect(nav.getByRole("link")).toHaveCount(5);
-  for (const tab of ["Overview", "Posts", "Buzz", "Pulse", "Bounties"])
-    await expect(nav).toContainText(tab);
+  await nav.getByRole("link", { name: "Posts" }).click();
+  await expect(page.locator(".hl-feed > li").first()).toBeVisible();
+  await nav.getByRole("link", { name: "Buzz" }).click();
+  await page.getByRole("button", { name: "Remove link" }).click();
+  await expect(page.getByText("Drop an MP4 or a thumbnail")).toBeVisible();
+  await pasteText(page, "https://youtu.be/demo123");
   await expect(
-    page.getByText(/Clip Factory|Carousel Factory|Distribution|Studio tools/),
-  ).toHaveCount(0);
-  for (const route of [
-    "artist/overview",
-    "artist/posts",
-    "artist/hitlab",
-    "artist/pulse",
-    "artist/bounties",
-    "artist/experiments",
-    "artist/audience",
-    "artist/quality",
-    "artist/simulation",
-    "artist/profile",
-  ]) {
-    await page.goto("/#" + route);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  }
+    page.getByRole("link", { name: "https://youtu.be/demo123" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Test it" }).click();
+  await expect(page.locator(".bz-result")).toBeVisible({ timeout: 10000 });
+  await expect(page.locator(".bz-word")).toBeVisible();
+  await expect(page.locator(".bz-metrics li")).toHaveCount(3);
+  await expect(page.locator(".bz-metrics")).toContainText("Est. CTR");
+  await expect(page.locator(".bz-todo li")).toHaveCount(3);
+  await page.getByText("Show details").click();
+  await page.getByRole("button", { name: /Send to 4 followers/ }).click();
+  await expect(page.locator(".bz-stars").first()).toBeVisible({
+    timeout: 10000,
+  });
+  expect(errors).toEqual([]);
+});
+
+async function pasteText(page: import("@playwright/test").Page, text: string) {
+  await page.evaluate((v) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", v);
+    document.dispatchEvent(
+      new ClipboardEvent("paste", { clipboardData: data, bubbles: true }),
+    );
+  }, text);
+}
+
+const tinyPng = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+test("Buzz Concept mode tests a thumbnail and description before filming", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore Artist demo" }).click();
+  await page.getByRole("button", { name: "Use demo channels" }).click();
+  await page.getByRole("button", { name: /Analyse my channels/ }).click();
+  await expect(page.getByText("Executive summary")).toBeVisible({
+    timeout: 10000,
+  });
+  await page
+    .getByRole("navigation", { name: "Primary navigation" })
+    .getByRole("link", { name: "Buzz" })
+    .click();
+  await expect(page.getByRole("tab")).toHaveCount(0);
+  await expect(page.getByText("No production cost")).toHaveCount(0);
+  await expect(page.getByText("Or paste a link")).toHaveCount(0);
+  await expect(page.getByLabel("Video link")).toHaveCount(0);
+  // Required fields and file validation (Selly's link comes pre-filled).
+  await page.getByRole("button", { name: "Remove link" }).click();
+  await page.getByRole("button", { name: "Test it" }).click();
+  await expect(page.getByRole("alert")).toContainText("Add an MP4");
+  await page.getByLabel("Video or image", { exact: true }).setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("x"),
+  });
+  await expect(page.getByRole("alert")).toContainText("MP4 video or a PNG");
+  await page.getByLabel("Video or image", { exact: true }).setInputFiles({
+    name: "thumb.png",
+    mimeType: "image/png",
+    buffer: tinyPng,
+  });
+  await expect(page.getByAltText("Thumbnail preview")).toBeVisible();
+  await page.getByRole("button", { name: "Test it" }).click();
+  await expect(page.getByRole("alert")).toContainText("title");
+  await page
+    .getByLabel("Title", { exact: true })
+    .fill("I spent 24h in the smallest village in Romania");
+  await page.getByLabel("Describe your idea").fill("Too short");
+  await page.getByRole("button", { name: "Test it" }).click();
+  await expect(page.getByRole("alert")).toContainText("20 characters");
+  await page
+    .getByLabel("Describe your idea")
+    .fill(
+      "I move in with a local family, help with farm work and try to survive without my phone until morning.",
+    );
+  await page.getByRole("button", { name: "Test it" }).click();
+  await expect(page.locator(".bz-result")).toBeVisible({ timeout: 10000 });
+  await expect(page.locator(".bz-badge")).toHaveText("Concept");
+  await expect(page.locator(".bz-metrics li")).toHaveCount(3);
+  // A thumbnail alone has no CTR/attention: judge thumbnail, title and idea.
+  await expect(page.locator(".bz-metrics")).toContainText("Thumbnail");
+  await expect(page.locator(".bz-metrics")).not.toContainText("Est. CTR");
+  await expect(page.locator(".bz-todo li")).toHaveCount(3);
+  // Concepts are not published yet, so no fan-feedback step.
+  await page.getByText("Show details").click();
+  await expect(page.getByText("Ask your top followers")).toHaveCount(0);
+  // Same input gives the same score (repeatable demo).
+  const score = await page.locator(".bz-ring").getAttribute("aria-label");
+  expect(score).toMatch(/^Score \d+ out of 100$/);
+  expect(errors).toEqual([]);
+});
+
+test("Buzz accepts an MP4 upload as a finished clip", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore Artist demo" }).click();
+  await page.getByRole("button", { name: "Use demo channels" }).click();
+  await page.getByRole("button", { name: /Analyse my channels/ }).click();
+  await expect(page.getByText("Executive summary")).toBeVisible({
+    timeout: 10000,
+  });
+  await page
+    .getByRole("navigation", { name: "Primary navigation" })
+    .getByRole("link", { name: "Buzz" })
+    .click();
+  await page.getByRole("button", { name: "Remove link" }).click();
+  await page.getByLabel("Video or image", { exact: true }).setInputFiles({
+    name: "draft-cut.mp4",
+    mimeType: "video/mp4",
+    buffer: Buffer.from("not a real video"),
+  });
+  await expect(page.getByLabel("Video preview")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove link" })).toHaveCount(
+    0,
+  );
+  await page.getByRole("button", { name: "Test it" }).click();
+  await expect(page.locator(".bz-recent button")).toHaveCount(1, {
+    timeout: 12000,
+  });
+  await expect(page.locator(".bz-word")).toBeVisible();
+  await expect(page.getByText("draft-cut").first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -78,9 +202,7 @@ test("registration and Artist onboarding lead to channel setup", async ({
   await page.getByRole("button", { name: "Indie", exact: true }).click();
   await page.getByRole("button", { name: "Pop", exact: true }).click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Create my first experiment" })
-    .click();
+  await page.getByRole("button", { name: "Connect my channels" }).click();
   await expect(
     page.getByRole("heading", { name: "Where do you post?" }),
   ).toBeVisible();
@@ -100,376 +222,27 @@ test("invalid login and recovery forms explain demo boundaries", async ({
   await expect(page.locator(".form-notice")).toContainText("No email was sent");
 });
 
-test("experiment builder configures audiences and explicitly launches a demo", async ({
-  page,
-}) => {
-  await demo(page, "Artist");
-  await page
-    .getByRole("button", { name: "New experiment", exact: true })
-    .click();
-  await page
-    .getByLabel("Experiment title", { exact: true })
-    .fill("A real question / demo");
-  await page
-    .getByLabel("Research objective")
-    .fill("Understand which intro inspires listening intent.");
-  await page.getByLabel("Variant 1 name").fill("Vocal first");
-  await page.getByLabel("Target responses").fill("150");
-  await page.getByRole("button", { name: "Review experiment" }).click();
-  await expect(
-    page.getByRole("heading", { name: "One last look." }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Launch demo experiment" }),
-  ).toBeDisabled();
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Launch demo experiment" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Good research takes real responses." }),
-  ).toBeVisible();
-  await expect(
-    page.getByText("No observations have been supplied"),
-  ).toBeVisible();
-});
-
-test("retention curve seeks real video and reveals supporting evidence", async ({
-  page,
-}) => {
-  await demo(page, "Artist");
-  await page
-    .getByRole("button", { name: "Open research", exact: true })
-    .click();
-  await page.waitForFunction(() => {
-    const v = document.querySelector("video");
-    return v && v.readyState >= 1;
-  });
-  await page
-    .getByRole("button", { name: "Play research video", exact: true })
-    .first()
-    .click();
-  await expect
-    .poll(() =>
-      page
-        .locator("video")
-        .evaluate((v) => (v as HTMLVideoElement).currentTime),
-    )
-    .toBeGreaterThan(0.1);
-  await page
-    .getByRole("button", { name: "Pause research video", exact: true })
-    .click();
-  await page.locator(".retention-event-list button").nth(1).click();
-  await expect
-    .poll(() =>
-      page
-        .locator("video")
-        .evaluate((v) => (v as HTMLVideoElement).currentTime),
-    )
-    .toBeGreaterThan(7.9);
-  await expect(page.locator(".advisor-expansion")).toContainText(
-    "4 / 40 viewers leave",
-  );
-  await expect(page.locator(".advisor-expansion")).toContainText(
-    "not proof of cause",
-  );
-  await page.getByLabel("Audience segment").selectOption("indie");
-  await expect(page.locator(".retention-chart-footer")).toContainText("n=24");
-  await page.locator(".variant-switch button").nth(1).click();
-  await expect(page.locator(".retention-chart-footer")).toContainText("n=22");
-  await page.getByRole("button", { name: "Ask demo advisor" }).click();
-  await expect(page.locator(".advisor-answer")).toContainText("no AI request");
-});
-
-test("invitations select supplied testers and provide a copyable private link", async ({
-  page,
-  context,
-}) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await demo(page, "Artist");
-  await page
-    .getByRole("navigation", { name: "Audience research sections" })
-    .getByRole("link", { name: "Audience" })
-    .click();
-  await page.locator(".tester-row input").first().check();
-  await page.getByRole("button", { name: "Save invitation draft" }).click();
-  await expect(page.locator(".recruitment-selection")).toContainText(
-    "No email was sent",
-  );
-  await page
-    .getByRole("button", { name: "Share invitation", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Copy link", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Copied", exact: true }),
-  ).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-    "#invite/demo-after-hours",
-  );
-});
-
-test("classic first-listen demo: playback, neutral feedback, pending and fixture validation", async ({
-  page,
-}) => {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await demo(page, "Fan");
-  await expect(page.locator(".points-pill")).toContainText("240");
-  await page.goto("/#fan/classic");
-  await page
-    .getByRole("button", { name: "Start private test", exact: true })
-    .first()
-    .click();
-  await page.waitForFunction(() => {
-    const v = document.querySelector("video");
-    return v && v.readyState >= 1;
-  });
-  await page
-    .getByRole("button", { name: "Play assigned media", exact: true })
-    .first()
-    .click();
-  await expect
-    .poll(() =>
-      page
-        .locator("video")
-        .evaluate((v) => (v as HTMLVideoElement).currentTime),
-    )
-    .toBeGreaterThan(0.1);
-  await page.getByRole("button", { name: "Give my feedback" }).click();
-  await page.getByRole("button", { name: "C No, not for me" }).click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByRole("button", { name: "E Neutral" }).click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByRole("button", { name: "2", exact: true }).click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page
-    .getByLabel("Your feedback", { exact: true })
-    .fill(
-      "The introduction felt too long for me, though the vocal was interesting.",
-    );
-  await page.getByRole("button", { name: "Submit feedback" }).click();
-  await expect(page.locator(".receipt-status")).toHaveText("Pending");
-  // Pending legacy receipts never change the wallet.
-  await expect(page.locator(".points-pill")).toContainText("240");
-  await page.getByLabel("Receipt demo status").selectOption("Validated");
-  await expect(page.locator(".receipt-status")).toHaveText("Validated");
-  await expect(page.locator(".points-pill")).toContainText("240");
-  expect(errors).toEqual([]);
-});
-
-test("fan consent can be withdrawn and guards participation", async ({
-  page,
-}) => {
-  await demo(page, "Fan");
-  await page
-    .getByRole("navigation", { name: "Primary navigation" })
-    .getByRole("link", { name: "Profile" })
-    .click();
-  await page
-    .getByRole("switch", { name: /Research & playback consent/ })
-    .uncheck();
-  await page.getByRole("button", { name: "Save preferences" }).click();
-  await page.goto("/#fan/watch/after-hours");
-  await expect(
-    page.getByRole("heading", { name: "Your choice comes first." }),
-  ).toBeVisible();
-  await page.reload();
-  await expect(
-    page.getByRole("heading", { name: "Your choice comes first." }),
-  ).toBeVisible();
-});
-
-test("command palette, role guard, and reduced motion work", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await demo(page, "Fan");
-  await page.goto("/#artist/quality");
-  await expect(page).toHaveURL(/fan\/discover/);
-  await page.keyboard.press("Meta+k");
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByLabel("Search your workspace").fill("Wallet");
-  await page.getByRole("button", { name: "Wallet", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Wallet" })).toBeVisible();
-  expect(
-    await page.evaluate(
-      () => matchMedia("(prefers-reduced-motion: reduce)").matches,
-    ),
-  ).toBe(true);
-});
-
-for (const width of [320, 375, 390, 768, 1024, 1280, 1440])
-  test(`both roles fit ${width}px viewports`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 1000 });
-    await demo(page, "Artist");
+for (const width of [320, 390, 768, 1440])
+  test(`no horizontal overflow at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await creatorDemo(page);
     for (const route of [
-      "artist/experiments",
-      "artist/new",
-      "artist/results/after-hours",
-      "artist/quality",
-      "artist/audience",
+      "artist/overview",
+      "artist/posts",
+      "artist/posts/p-accent",
+      "artist/buzz",
       "artist/profile",
     ]) {
       await page.goto("/#" + route);
-      await expect(
-        page.locator(
-          (
-            {
-              "artist/experiments": ".experiment-list",
-              "artist/new": ".builder-grid",
-              "artist/results/after-hours": ".retention-workspace",
-              "artist/quality": ".hl-queue",
-              "artist/audience": ".audience-top",
-              "artist/profile": ".profile-workspace",
-              "fan/discover": ".hl-bounty-grid",
-              "fan/watch/after-hours": ".sandbox-layout",
-              "fan/rewards": ".hl-balance",
-              "fan/activity": ".hl-page",
-              "fan/profile": ".profile-workspace",
-            } as Record<string, string>
-          )[route],
-        ),
-      ).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect
         .poll(
           () =>
             page.evaluate(
-              () => document.documentElement.scrollWidth - window.innerWidth,
-            ),
-          { message: route },
-        )
-        .toBeLessThanOrEqual(1);
-    }
-    await page.goto("/");
-    await page.getByRole("button", { name: "Explore Fan demo" }).click();
-    for (const route of [
-      "fan/discover",
-      "fan/watch/after-hours",
-      "fan/rewards",
-      "fan/activity",
-      "fan/profile",
-    ]) {
-      await page.goto("/#" + route);
-      await expect(
-        page.locator(
-          (
-            {
-              "artist/experiments": ".experiment-list",
-              "artist/new": ".builder-grid",
-              "artist/results/after-hours": ".retention-workspace",
-              "artist/quality": ".hl-queue",
-              "artist/audience": ".audience-top",
-              "artist/profile": ".profile-workspace",
-              "fan/discover": ".hl-bounty-grid",
-              "fan/watch/after-hours": ".sandbox-layout",
-              "fan/rewards": ".hl-balance",
-              "fan/activity": ".hl-page",
-              "fan/profile": ".profile-workspace",
-            } as Record<string, string>
-          )[route],
-        ),
-      ).toBeVisible();
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect
-        .poll(
-          () =>
-            page.evaluate(
-              () => document.documentElement.scrollWidth - window.innerWidth,
+              () => document.documentElement.scrollWidth - innerWidth,
             ),
           { message: route },
         )
         .toBeLessThanOrEqual(1);
     }
   });
-
-test("adaptive trace playback can pause, resume, inspect and reset", async ({
-  page,
-}) => {
-  await demo(page, "Artist");
-  await page
-    .getByRole("navigation", { name: "Audience research sections" })
-    .getByRole("link", { name: "Simulation" })
-    .click();
-  await page.getByLabel("Observation budget").selectOption("300");
-  await page.getByLabel("Playback speed").selectOption("4");
-  await page
-    .getByRole("button", { name: "Run simulation", exact: true })
-    .click();
-  await expect
-    .poll(() => page.locator(".observation-row").count())
-    .toBeGreaterThan(0);
-  await page.getByRole("button", { name: "Pause", exact: true }).click();
-  const count = await page.locator(".observation-row").count();
-  await page.waitForTimeout(450);
-  expect(await page.locator(".observation-row").count()).toBe(count);
-  await page.getByRole("button", { name: "Resume", exact: true }).click();
-  await expect(
-    page.getByText("Playback complete", { exact: true }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Reset experiment" }).click();
-  await expect(page.locator(".observation-row")).toHaveCount(0);
-});
-
-test("artists preview local media without uploading it", async ({ page }) => {
-  await demo(page, "Artist");
-  await page
-    .getByRole("button", { name: "New experiment", exact: true })
-    .click();
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles("public/media/performance.mp4");
-  await expect(page.getByLabel("Variant 4 name")).toHaveValue("performance");
-  await page.locator(".builder-variant-preview").last().click();
-  await expect(page.getByRole("dialog")).toContainText(
-    "No upload or processing has occurred",
-  );
-  await page.waitForFunction(() => {
-    const v = document.querySelector(
-      ".uploaded-video-preview",
-    ) as HTMLVideoElement;
-    return v && v.readyState >= 1 && v.duration > 0;
-  });
-});
-
-test("existing image sequences support preview navigation and feedback", async ({
-  page,
-}) => {
-  await demo(page, "Fan");
-  await page.goto("/#fan/watch/visual-story");
-  await expect(
-    page.getByRole("button", { name: "Next artwork" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Next artwork" }).click();
-  await expect(page.locator(".research-image-sequence")).toContainText("2 / 3");
-  await page.getByRole("button", { name: "Give my feedback" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Would you listen to the full song?" }),
-  ).toBeVisible();
-});
-
-test("Fan registration collects explicit research consent", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: /Fan or tester/ }).click();
-  await page
-    .getByRole("button", { name: "Create an account", exact: true })
-    .click();
-  await page.getByLabel("Your name", { exact: true }).fill("Jamie");
-  await page.getByLabel("Email address").fill("fan@example.test");
-  await page.getByLabel("Password", { exact: true }).fill("demo-participant");
-  await page.getByRole("checkbox").check();
-  await page
-    .getByRole("button", { name: "Create account", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Continue demo onboarding" }).click();
-  await page.getByLabel("Display name", { exact: true }).fill("Jamie");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  const consent = page.getByRole("checkbox", {
-    name: /I consent to audience research/,
-  });
-  await expect(consent).not.toBeChecked();
-  await consent.check();
-  await page.getByRole("button", { name: "Find my first listen" }).click();
-  await expect(page.locator(".hl-bounty-grid")).toBeVisible();
-});

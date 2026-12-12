@@ -169,6 +169,11 @@ export const creatorReport = z.object({
 });
 
 export const hitlabReport = z.object({
+  score: z
+    .number()
+    .describe(
+      "Publish readiness, 0-100: 75+ publish (or film) it, 60-74 fix first, below 60 hold.",
+    ),
   summary: z.string(),
   hook: z.object({
     verdict: z.string(),
@@ -301,13 +306,16 @@ export const channelInput = z.object({
 
 export const input = {
   creator: z.object({ channels: z.array(channelInput).min(1).max(8) }),
-  hitlab: z.object({
-    link: z.string().url().max(500),
-    title: z.string().max(200).default(""),
-    objective: z.string().max(1000).default(""),
-    context: z.string().max(3000).default(""),
-    channels: z.array(channelInput).max(8).default([]),
-  }),
+  hitlab: z
+    .object({
+      // No link = a video idea that is not filmed yet.
+      link: z.string().url().max(500).optional(),
+      title: z.string().max(200).default(""),
+      objective: z.string().max(3000).default(""),
+      context: z.string().max(3000).default(""),
+      channels: z.array(channelInput).max(8).default([]),
+    })
+    .refine((v) => v.link || v.context, "Send a link or describe the idea."),
   pulse: z.object({
     query: z.string().min(2).max(300),
     channels: z.array(channelInput).max(8).default([]),

@@ -58,15 +58,21 @@ export function creatorTask(channels) {
 
 export function hitlabTask(input) {
   return [
-    `Today is ${today()}. A creator is testing an unreleased (unlisted) clip before publishing it: ${input.link}`,
+    input.link
+      ? `Today is ${today()}. A creator is testing an unreleased (unlisted) clip before publishing it: ${input.link}`
+      : `Today is ${today()}. A creator is testing a video idea before filming it. Judge the title and the description below; there is no clip and the thumbnail is not attached.`,
     input.title ? `Working title: ${input.title}` : "",
     input.objective ? `What they want to learn: ${input.objective}` : "",
     input.context ? `Context: ${input.context}` : "",
     input.channels.length ? `Their channels:\n${list(input.channels)}` : "",
     "",
-    "Read what is public about the clip (page title, description, chapters) and research the creator's audience and similar formats.",
+    input.link
+      ? "Read what is public about the clip (page title, description, chapters) and research the creator's audience and similar formats."
+      : "Research the creator's audience and similar formats.",
     "Predict who it is for, how the current audience would react, what new audience it could win or lose, the strong and risky moments, and what to fix before publishing.",
-    "You cannot watch the video: only give timestamps that appear on the page, and say in limitations what could not be checked.",
+    input.link
+      ? "You cannot watch the video: only give timestamps that appear on the page, and say in limitations what could not be checked."
+      : "Give no timestamps, and say in limitations what could not be checked.",
   ]
     .filter(Boolean)
     .join("\n");

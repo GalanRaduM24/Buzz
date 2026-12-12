@@ -80,7 +80,7 @@ export default function Onboarding() {
         } catch {
           /* ignore */
         }
-      go(fan ? "fan/discover" : "artist/channels");
+      go("artist/channels");
     }
   }
   return (
@@ -304,8 +304,7 @@ export default function Onboarding() {
                     />
                   </label>
                   <p className="small muted">
-                    Your first experiment is a draft until you review the
-                    audience, rewards, and content rights.
+                    Buzz uses this to focus your first test.
                   </p>
                 </>
               )}
@@ -327,7 +326,7 @@ export default function Onboarding() {
                   {step === 2
                     ? fan
                       ? "Find my first listen"
-                      : "Create my first experiment"
+                      : "Connect my channels"
                     : "Continue"}
                   <ArrowRight size={14} />
                 </Button>

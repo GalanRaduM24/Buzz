@@ -187,7 +187,7 @@ export default function PostDetail({ id }: { id: string }) {
               </p>
             )}
             {m.action === "follow-up" ? (
-              <Button variant="primary" onClick={() => go("artist/hitlab")}>
+              <Button variant="primary" onClick={() => go("artist/buzz")}>
                 {actionLabel[m.action]}
               </Button>
             ) : m.action === "respond" || m.action === "delete-apologize" ? (

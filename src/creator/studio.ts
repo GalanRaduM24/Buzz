@@ -92,6 +92,7 @@ interface CreatorReport {
 }
 interface HitlabReport {
   meta: Meta;
+  score: number;
   summary: string;
   hook: {
     verdict: string;
@@ -424,13 +425,13 @@ export const studioAdapter: CreatorAdapter = {
     return postsFrom(await creatorReport(channels, signal));
   },
   async analyzeMedia(input: SandboxInput, on, signal) {
-    if (!input.link)
+    if (!input.link && !input.concept)
       throw new ApiError(
         "validation",
         "The LLM reads public pages, not uploaded files. Paste the unlisted YouTube or TikTok link instead.",
         { retryable: false },
       );
-    progress(on, "the clip");
+    progress(on, input.concept ? "the idea" : "the clip");
     const r = await request<HitlabReport>("/studio/hitlab", {
       body: {
         link: input.link,
@@ -443,11 +444,11 @@ export const studioAdapter: CreatorAdapter = {
     });
     const duration = input.durationSec;
     return {
-      id: `claude-${hashId(input.link + r.meta.generatedAt)}`,
+      id: `studio-${hashId((input.link ?? input.name) + r.meta.generatedAt)}`,
       createdAt: Date.now(),
       source: {
-        kind: "link",
-        name: input.name || input.link,
+        kind: input.link ? "link" : "upload",
+        name: input.name,
         url: input.link,
         durationSec: duration,
       },
@@ -455,6 +456,7 @@ export const studioAdapter: CreatorAdapter = {
       context: input.context,
       provenance: prov(r.meta),
       model: label(r.meta),
+      score: Math.round(Math.max(0, Math.min(100, r.score))),
       partial: r.limitations.length > 0,
       warnings: r.limitations,
       summary: r.summary,

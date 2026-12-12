@@ -181,3 +181,62 @@ test("without a configured LLM a real creator gets an error, never sample data",
   });
   await expect(page.getByText("Executive summary")).toHaveCount(0);
 });
+
+test("Buzz sends a clip or an idea to the configured LLM", async ({ page }) => {
+  const sent: { link?: string; context?: string }[] = [];
+  await page.route("**/api/live/health", (r) =>
+    json(r, 200, {
+      status: "ok",
+      gemini: "unconfigured",
+      models: [],
+      studio: {
+        provider: "claude",
+        configured: true,
+        model: "claude-sonnet-5-5",
+      },
+    }),
+  );
+  await page.route("**/api/live/studio/creator**", (r) => json(r, 200, report));
+  await page.route("**/api/live/studio/hitlab", (r) => {
+    sent.push(r.request().postDataJSON());
+    return json(r, 200, {
+      meta,
+      score: 81,
+      summary: "The idea is clear. Publish it.",
+      hook: { verdict: "Strong hook", detail: "Clear.", confidence: "medium" },
+      observations: [],
+      audience: { existing: [], expansion: [], mismatch: [] },
+      competitive: [],
+      recommendations: [
+        { priority: "high", action: "Open on the stake.", rationale: "Clear." },
+      ],
+      humanTestingQuestions: [],
+      limitations: ["The thumbnail was not seen."],
+    });
+  });
+  await addChannel(page, "https://www.youtube.com/@realcreator");
+  await expect(page.getByRole("heading", { name: "Real Creator" })).toBeVisible(
+    { timeout: 10000 },
+  );
+  await page.goto("/#artist/buzz");
+  await page.getByLabel("Video or image", { exact: true }).setInputFiles({
+    name: "thumb.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+      "base64",
+    ),
+  });
+  await page
+    .getByLabel("Title", { exact: true })
+    .fill("A week without a phone");
+  await page
+    .getByLabel("Describe your idea")
+    .fill("I give up my phone for a week and film everything that goes wrong.");
+  await page.getByRole("button", { name: "Test it" }).click();
+  await expect(page.locator(".bz-word")).toHaveText("Film it");
+  await expect(page.getByText("Open on the stake.")).toBeVisible();
+  await expect(page.locator(".bz-metrics")).toHaveCount(0);
+  expect(sent[0].link).toBeUndefined();
+  expect(sent[0].context).toContain("give up my phone");
+});

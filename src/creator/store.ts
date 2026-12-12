@@ -1,11 +1,5 @@
 import { create } from "zustand";
-import type {
-  Channel,
-  CreatorOverview,
-  FollowerFeedback,
-  Post,
-  SandboxResult,
-} from "./types";
+import type { Channel, CreatorOverview, FollowerFeedback, Post } from "./types";
 import type { PulseReport, SandboxAnalysis } from "./types";
 import { creatorAdapter } from "./adapters";
 import { refreshStudio } from "./studio";
@@ -13,19 +7,7 @@ import type { Progress } from "./adapters";
 import { incomingFor, makeComment } from "./mock";
 import { isSellyChannels } from "./personas/selly";
 import { describeError } from "../live/http";
-import type { BountyMedia } from "../bounty/types";
 import { useMode } from "../live/mode";
-
-export interface ExperimentSeed {
-  analysisId: string;
-  title: string;
-  objective: string;
-  media: BountyMedia | null;
-  file?: File;
-  /** Live asset already uploaded for the analysis. */
-  assetId?: string;
-  questions?: string[];
-}
 
 type Err = { title: string; message: string; retryable: boolean } | null;
 
@@ -51,15 +33,11 @@ interface CreatorState {
   analyses: SandboxAnalysis[];
   pulse: PulseReport | null;
   setAnalyses: (fn: (a: SandboxAnalysis[]) => SandboxAnalysis[]) => void;
-  /** Hand-off from a Sandbox analysis to the bounty builder. */
-  experimentSeed: ExperimentSeed | null;
-  setExperimentSeed: (s: ExperimentSeed | null) => void;
   setPulse: (p: PulseReport | null) => void;
   /** Adds a post analysed on request (LIVE content analysis). */
   addPost: (p: Post) => void;
   live: boolean;
   ticks: number;
-  sandbox: SandboxResult[];
   feedback: Record<string, FollowerFeedback[]>;
   shared: Record<string, string[]>;
   hydrate: (sessionId: string | null) => void;
@@ -68,7 +46,6 @@ interface CreatorState {
   loadPosts: () => Promise<void>;
   setLive: (live: boolean) => void;
   tick: () => void;
-  addSandbox: (r: SandboxResult) => void;
   share: (resultId: string, followerIds: string[]) => void;
   addFeedback: (resultId: string, f: FollowerFeedback) => void;
 }
@@ -91,8 +68,6 @@ export const useCreator = create<CreatorState>((set, get) => ({
   analyses: [],
   pulse: null,
   setAnalyses: (fn) => set((s) => ({ analyses: fn(s.analyses) })),
-  experimentSeed: null,
-  setExperimentSeed: (experimentSeed) => set({ experimentSeed }),
   setPulse: (pulse) => set({ pulse }),
   addPost: (p) =>
     set((s) => ({
@@ -101,7 +76,6 @@ export const useCreator = create<CreatorState>((set, get) => ({
     })),
   live: true,
   ticks: 0,
-  sandbox: [],
   feedback: {},
   shared: {},
   hydrate: (sessionId) => {
@@ -130,10 +104,8 @@ export const useCreator = create<CreatorState>((set, get) => ({
       postsError: null,
       postsFetchedAt: null,
       ticks: 0,
-      sandbox: [],
       analyses: [],
       pulse: null,
-      experimentSeed: null,
       feedback: {},
       shared: {},
     });
@@ -267,7 +239,6 @@ export const useCreator = create<CreatorState>((set, get) => ({
       });
     set({ posts: next, ticks: n });
   },
-  addSandbox: (r) => set((s) => ({ sandbox: [r, ...s.sandbox] })),
   share: (resultId, ids) =>
     set((s) => ({
       shared: { ...s.shared, [resultId]: ids },

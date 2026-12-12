@@ -1,20 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  Activity,
   ArrowRight,
   ChevronDown,
-  Coins,
   FlaskConical,
   LayoutDashboard,
   ListVideo,
   LogOut,
-  Newspaper,
   Search,
   Settings,
-  Target,
-  UserRound,
-  Wallet,
 } from "lucide-react";
 import { Button, IconButton, Modal } from "./components/ui";
 import Auth from "./auth/Auth";
@@ -25,54 +19,16 @@ import { useCreator } from "./creator/store";
 import ChannelSetup from "./creator/ChannelSetup";
 import { useMode } from "./live/mode";
 import ModeSwitch, { LiveBanner, useLiveHealth } from "./live/ModeSwitch";
-import { useFan } from "./bounty/store";
 const Overview = lazy(() => import("./creator/Overview"));
 const Posts = lazy(() => import("./creator/Posts"));
 const PostDetail = lazy(() => import("./creator/PostDetail"));
-const HitLabSandbox = lazy(() => import("./creator/HitLabSandbox"));
-const Pulse = lazy(() => import("./creator/Pulse"));
-const CreatorBounties = lazy(() => import("./bounty/CreatorBounties"));
-const ReviewQueue = lazy(() => import("./bounty/ReviewQueue"));
-const Simulation = lazy(() => import("./research/Simulation"));
-const ArtistHome = lazy(() => import("./research/ArtistHome"));
-const Builder = lazy(() => import("./research/Builder"));
-const Retention = lazy(() => import("./research/Retention"));
-const Audience = lazy(() => import("./research/Audience"));
+const Buzz = lazy(() => import("./creator/Buzz"));
 const Profile = lazy(() => import("./research/Profile"));
-const Fan = lazy(() => import("./research/Fan"));
-const artistNav = [
+const nav = [
   { label: "Overview", path: "artist/overview", Icon: LayoutDashboard },
   { label: "Posts", path: "artist/posts", Icon: ListVideo },
-  { label: "Buzz", path: "artist/hitlab", Icon: FlaskConical },
-  { label: "Pulse", path: "artist/pulse", Icon: Newspaper },
-  { label: "Bounties", path: "artist/bounties", Icon: Target },
+  { label: "Buzz", path: "artist/buzz", Icon: FlaskConical },
 ];
-// Audience research lives under Bounties as a secondary navigation.
-const researchSections = [
-  { label: "Bounties", path: "bounties", match: ["bounties"] },
-  { label: "Reviews", path: "quality", match: ["quality"] },
-  {
-    label: "Experiments",
-    path: "experiments",
-    match: ["experiments", "results", "new", "edit"],
-  },
-  { label: "Audience", path: "audience", match: ["audience"] },
-  { label: "Simulation", path: "simulation", match: ["simulation"] },
-];
-const fanNav = [
-  { label: "Bounties", path: "fan/discover", Icon: Target },
-  { label: "Activity", path: "fan/activity", Icon: Activity },
-  { label: "Wallet", path: "fan/rewards", Icon: Wallet },
-  { label: "Profile", path: "fan/profile", Icon: UserRound },
-];
-const fanAliases: Record<string, string> = {
-  "fan/bounty": "fan/discover",
-  "fan/task": "fan/activity",
-  "fan/submission": "fan/activity",
-  "fan/watch": "fan/discover",
-  "fan/feedback": "fan/discover",
-  "fan/receipt": "fan/activity",
-};
 function pathNow() {
   return location.hash.slice(1).replace(/^\//, "") || "";
 }
@@ -93,15 +49,8 @@ export default function App() {
   const live = useCreator((s) => s.live);
   const loadPosts = useCreator((s) => s.loadPosts);
   const tick = useCreator((s) => s.tick);
-  const bindFan = useFan((s) => s.bind);
-  const refreshWallet = useFan((s) => s.refreshWallet);
-  const balance = useFan((s) => s.confirmedBalance);
   useLiveHealth();
   useEffect(() => hydrate(session?.id ?? null), [session?.id, mode, hydrate]);
-  useEffect(() => {
-    bindFan(session?.role === "fan" ? `${mode}:${session.id}` : null);
-    if (session?.role === "fan") void refreshWallet();
-  }, [session?.id, session?.role, mode, bindFan, refreshWallet]);
   const creatorReady =
     session?.role === "artist" && creatorKey === `${mode}:${session.id}`;
   useEffect(() => {
@@ -135,10 +84,12 @@ export default function App() {
   }, [session, logout]);
   useEffect(() => {
     if (!session) return;
-    if (path.startsWith("artist/") && session.role !== "artist")
-      go("fan/discover");
-    if (path.startsWith("fan/") && session.role !== "fan")
-      go("artist/overview");
+    // Buzz is creator-only: drop sessions left over from the old fan side.
+    if (session.role !== "artist") {
+      logout();
+      go("");
+      return;
+    }
     if (
       creatorReady &&
       profile.onboarded &&
@@ -148,11 +99,9 @@ export default function App() {
     )
       go("artist/channels");
     if (!profile.onboarded && !path.startsWith("auth")) go("onboarding");
-  }, [path, session, profile.onboarded, creatorReady, channels.length]);
+  }, [path, session, profile.onboarded, creatorReady, channels.length, logout]);
   useEffect(() => {
-    const label = [...artistNav, ...fanNav].find((n) =>
-      path.startsWith(n.path),
-    )?.label;
+    const label = nav.find((n) => path.startsWith(n.path))?.label;
     document.title = label ? `${label} — Buzz` : "Buzz — Make some noise.";
   }, [path]);
   useEffect(() => {
@@ -165,8 +114,6 @@ export default function App() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, []);
-  const fan = session?.role === "fan";
-  const nav = fan ? fanNav : artistNav;
   const isAuth =
     !session ||
     path.startsWith("auth") ||
@@ -178,41 +125,20 @@ export default function App() {
     );
   if (path === "onboarding" || !profile.onboarded) return <Onboarding />;
   const [, section = "", sub] = path.split("/");
-  if (!fan && section === "channels") return <ChannelSetup />;
-  const activePath = fan
-    ? (fanAliases[`fan/${section}`] ?? `fan/${section || "discover"}`)
-    : researchSections.some((r) => r.match.includes(section))
-      ? "artist/bounties"
-      : `artist/${section || "overview"}`;
-  const content = fan ? (
-    <Fan section={section || "discover"} id={sub} />
-  ) : section === "posts" && sub ? (
-    <PostDetail id={sub} />
-  ) : section === "posts" ? (
-    <Posts />
-  ) : section === "hitlab" ? (
-    <HitLabSandbox />
-  ) : section === "pulse" ? (
-    <Pulse />
-  ) : section === "bounties" ? (
-    <CreatorBounties id={sub} />
-  ) : section === "experiments" ? (
-    <ArtistHome />
-  ) : section === "new" || section === "edit" ? (
-    <Builder id={sub} />
-  ) : section === "results" ? (
-    <Retention id={sub} />
-  ) : section === "quality" ? (
-    <ReviewQueue />
-  ) : section === "audience" ? (
-    <Audience />
-  ) : section === "simulation" ? (
-    <Simulation />
-  ) : section === "profile" ? (
-    <Profile />
-  ) : (
-    <Overview />
-  );
+  if (section === "channels") return <ChannelSetup />;
+  const activePath = `artist/${section || "overview"}`;
+  const content =
+    section === "posts" && sub ? (
+      <PostDetail id={sub} />
+    ) : section === "posts" ? (
+      <Posts />
+    ) : section === "buzz" ? (
+      <Buzz />
+    ) : section === "profile" ? (
+      <Profile />
+    ) : (
+      <Overview />
+    );
   return (
     <>
       <a
@@ -225,10 +151,10 @@ export default function App() {
       >
         Skip to content
       </a>
-      <header className={`hitlab-header hl-header ${fan ? "fan-header" : ""}`}>
+      <header className="hitlab-header hl-header">
         <a
           className="hitlab-wordmark"
-          href={`#${fan ? "fan/discover" : "artist/overview"}`}
+          href="#artist/overview"
           aria-label="Buzz home"
         >
           buzz<span aria-hidden="true">✦</span>
@@ -254,22 +180,6 @@ export default function App() {
         </nav>
         <div className="header-utility">
           <ModeSwitch />
-          {fan && (
-            <button
-              className="points-pill"
-              onClick={() => go("fan/rewards")}
-              aria-label={`Wallet: ${balance ?? "unknown"} points`}
-            >
-              <Coins size={13} aria-hidden="true" />
-              <motion.span
-                key={balance ?? "none"}
-                initial={{ y: 5, opacity: 0.3 }}
-                animate={{ y: 0, opacity: 1 }}
-              >
-                {balance ?? "—"}
-              </motion.span>
-            </button>
-          )}
           <IconButton
             aria-label="Open command palette"
             onClick={() => setCommand(true)}
@@ -296,18 +206,14 @@ export default function App() {
                   onClick={() => setMenu(false)}
                 />
                 <div className="dropdown">
-                  <button
-                    onClick={() => go(`${fan ? "fan" : "artist"}/profile`)}
-                  >
+                  <button onClick={() => go("artist/profile")}>
                     <Settings size={14} />
                     Profile & settings
                   </button>
-                  {!fan && (
-                    <button onClick={() => go("artist/channels")}>
-                      <ListVideo size={14} />
-                      Channels
-                    </button>
-                  )}
+                  <button onClick={() => go("artist/channels")}>
+                    <ListVideo size={14} />
+                    Channels
+                  </button>
                   <button
                     onClick={() => {
                       setHelp(true);
@@ -316,22 +222,6 @@ export default function App() {
                   >
                     About DEMO and LIVE
                   </button>
-                  {import.meta.env.DEV && (
-                    <button
-                      onClick={() => {
-                        const role = fan ? "artist" : "fan";
-                        startDemo(role);
-                        go(
-                          role === "artist"
-                            ? "artist/overview"
-                            : "fan/discover",
-                        );
-                      }}
-                    >
-                      Switch to {fan ? "Creator" : "Fan"} demo
-                      <ArrowRight size={13} />
-                    </button>
-                  )}
                   <button
                     onClick={() => {
                       setLogout(true);
@@ -348,30 +238,7 @@ export default function App() {
         </div>
       </header>
       <LiveBanner />
-      {!fan && activePath === "artist/bounties" && (
-        <div className="research-subnav hl-subnav">
-          <nav aria-label="Audience research sections">
-            {researchSections.map((n) => {
-              const active = n.match.includes(section);
-              return (
-                <a
-                  href={`#artist/${n.path}`}
-                  key={n.path}
-                  className={active ? "active" : ""}
-                  aria-current={active ? "page" : undefined}
-                >
-                  {n.label}
-                </a>
-              );
-            })}
-          </nav>
-        </div>
-      )}
-      <main
-        id="main"
-        tabIndex={-1}
-        className={`main hitlab-main ${fan ? "fan-main" : ""}`}
-      >
+      <main id="main" tabIndex={-1} className="main hitlab-main">
         <Suspense
           fallback={
             <div
@@ -392,24 +259,6 @@ export default function App() {
           </AnimatePresence>
         </Suspense>
       </main>
-      {fan && (
-        <nav className="fan-bottom-nav" aria-label="Mobile navigation">
-          {fanNav.map((n) => (
-            <a
-              href={`#${n.path}`}
-              key={n.path}
-              className={activePath === n.path ? "active" : ""}
-              aria-current={activePath === n.path ? "page" : undefined}
-            >
-              <n.Icon size={19} />
-              <span>{n.label}</span>
-              {activePath === n.path && (
-                <motion.i layoutId="fan-bottom-indicator" />
-              )}
-            </a>
-          ))}
-        </nav>
-      )}
       <footer className="hitlab-footer hl-footer">
         <span>
           {mode === "live"
@@ -433,22 +282,8 @@ export default function App() {
         <div className="command-list">
           {[
             ...nav,
-            ...(!fan
-              ? [
-                  { label: "Channels", path: "artist/channels" },
-                  { label: "New bounty", path: "artist/bounties/new" },
-                  { label: "Review queue", path: "artist/quality" },
-                  { label: "Panel experiments", path: "artist/experiments" },
-                  { label: "Audience & invitations", path: "artist/audience" },
-                  { label: "Adaptive simulation", path: "artist/simulation" },
-                  { label: "Profile", path: "artist/profile" },
-                ]
-              : [
-                  {
-                    label: "Classic first-listen demo",
-                    path: "fan/classic",
-                  },
-                ]),
+            { label: "Channels", path: "artist/channels" },
+            { label: "Profile", path: "artist/profile" },
           ]
             .filter((n) => n.label.toLowerCase().includes(query.toLowerCase()))
             .map((n) => (
@@ -492,11 +327,6 @@ export default function App() {
         title="DEMO and LIVE"
         description="DEMO uses labelled sample data in this browser. LIVE talks to the Buzz service, including Gemini analysis; if it fails you see the error, never sample data."
       >
-        <p className="muted">
-          Participants earn points per validated review, whether their opinion
-          is positive or negative. Points appear only after the service confirms
-          them.
-        </p>
         <div className="modal-actions">
           <Button onClick={() => setHelp(false)}>Got it</Button>
         </div>

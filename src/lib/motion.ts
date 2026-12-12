@@ -10,4 +10,3 @@ export const pageMotion = {
   exit: { opacity: 0, y: -8 },
   transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] as const },
 };
-export const stagger = { animate: { transition: { staggerChildren: 0.045 } } };

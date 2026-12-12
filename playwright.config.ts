@@ -3,7 +3,8 @@ export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
   workers: 2,
-  timeout: 30000,
+  // The first test also waits for Vite to compile the app.
+  timeout: 60000,
   use: {
     baseURL: "http://127.0.0.1:5173",
     headless: true,

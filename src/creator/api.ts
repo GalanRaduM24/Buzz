@@ -1,18 +1,18 @@
 // Integration seam for the creator studio. The mock implementation below
 // stands in for: an LLM with web search (overview), platform APIs/scrapers
-// plus comment classification (posts), and a video-understanding model
-// (HitLab). Replace `creatorApi` with a real client; the UI only uses this.
+// plus comment classification (posts), and a model that checks an idea
+// against those comments. Replace `creatorApi` with a real client; the UI
+// only uses this.
 import type {
   Advice,
   Channel,
   CreatorOverview,
-  FollowerFeedback,
+  Idea,
+  IdeaResult,
   Post,
-  SandboxResult,
-  TopFollower,
 } from "./types";
-import { isSellyChannels } from "./personas/selly";
-import { mockFeedback, mockOverview, mockPosts, mockSandbox } from "./mock";
+import { mockOverview, mockPosts, signalsFor } from "./mock";
+import { mockIdea } from "./mockIdea";
 
 export type Progress = (step: number) => void;
 
@@ -22,29 +22,22 @@ export interface CreatorApi {
     onStep?: Progress,
   ) => Promise<CreatorOverview>;
   listPosts: (channels: Channel[]) => Promise<Post[]>;
-  analyzeClip: (
-    input: { link: string; title: string; goal: string; channels: Channel[] },
+  testIdea: (
+    input: { idea: Idea; channels: Channel[] },
     onStep?: Progress,
-  ) => Promise<SandboxResult>;
-  requestFeedback: (
-    resultId: string,
-    followers: TopFollower[],
-    onFeedback: (f: FollowerFeedback) => void,
-  ) => () => void;
+  ) => Promise<IdeaResult>;
 }
 
 export const overviewSteps = [
-  "Searching the web for coverage",
-  "Reading public profiles",
-  "Sampling comments across channels",
-  "Clustering audience and discussions",
-  "Writing conclusion and advice",
+  "Reading your public profiles",
+  "Sampling comments on your posts",
+  "Sorting what viewers love, dislike and ask for",
+  "Finding ideas worth testing",
 ];
-export const sandboxSteps = [
-  "Fetching the unlisted clip",
-  "Transcribing and detecting scenes",
-  "Matching against your audience segments",
-  "Simulating reactions per segment",
+export const ideaSteps = [
+  "Reading your idea",
+  "Checking it against your comments",
+  "Working out who may object",
 ];
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -64,23 +57,9 @@ export const creatorApi: CreatorApi = {
     await wait(300);
     return mockPosts(channels);
   },
-  async analyzeClip(input, onStep) {
-    await staged(sandboxSteps.length, onStep, 800);
-    return mockSandbox(
-      input.link,
-      input.title,
-      input.goal,
-      isSellyChannels(input.channels),
-    );
-  },
-  requestFeedback(_id, followers, onFeedback) {
-    const timers = followers.map((f, i) =>
-      setTimeout(
-        () => onFeedback(mockFeedback(f, i)),
-        1800 + i * 1500 + Math.random() * 900,
-      ),
-    );
-    return () => timers.forEach(clearTimeout);
+  async testIdea({ idea, channels }, onStep) {
+    await staged(ideaSteps.length, onStep);
+    return mockIdea(idea, signalsFor(channels), mockPosts(channels));
   },
 };
 
@@ -89,57 +68,65 @@ export const creatorApi: CreatorApi = {
 export function adviseFor(post: Post): Advice {
   const { positive, negative } = post.sentiment;
   const ageH = (Date.now() - post.publishedAt) / 3600_000;
-  const recent = post.viewsTimeline.slice(-3);
-  const accelerating = recent.length === 3 && recent[2] > recent[0] * 1.15;
-  const ask = post.themes.find((t) => /next|series|part|weekly/i.test(t.label));
+  const complaint = post.themes.find((t) => t.sentiment === "negative");
+  const ask = post.themes.find((t) => t.ask);
   if (post.flag || negative >= 35)
     return {
       status: "alert",
       label: "Action needed",
-      action: negative >= 45 ? "delete-apologize" : "respond",
-      headline:
-        negative >= 45
-          ? "Consider taking it down and posting a short apology"
-          : "Respond quickly before this becomes the story",
-      detail:
-        negative >= 45
-          ? "Criticism now outweighs support and is concentrated in one group. Archive the clip and post a sincere, short apology video in the next few hours."
-          : `A specific group feels hurt (${post.themes.find((t) => t.sentiment === "negative")?.label ?? "negative cluster"}). Pin a reply that acknowledges it, or record a 30-second follow-up today. If negative share passes 45%, take it down.`,
+      action: "respond",
+      headline: "Answer before this becomes the story",
+      detail: "Pin a reply, or record a 30-second answer today.",
     };
   if (ageH < 1)
     return {
       status: "ok",
-      label: "Collecting",
+      label: "Too early to say",
       action: "continue",
-      headline: "Early signal is collecting",
-      detail:
-        "Too few comments for a reliable read. Check back after the first hour.",
+      headline: "Comments are still coming in",
+      detail: "Check back an hour after posting.",
     };
   if (negative >= 20)
     return {
       status: "watch",
       label: "Watch",
       action: "respond",
-      headline: "A complaint is building up",
-      detail: `“${post.themes.find((t) => t.sentiment === "negative")?.example ?? "criticism"}” keeps coming back. Reply to the top critical comment and keep an eye on it.`,
+      headline: "A complaint is growing",
+      detail: `${complaint ? `${complaint.share}% of comments are about “${complaint.label}”. ` : ""}Reply to the most liked one.`,
     };
-  if (positive >= 75 && (accelerating || ask))
+  if (positive >= 75 && ask)
     return {
       status: "rising",
-      label: "Rising",
+      label: "Follow up",
       action: "follow-up",
-      headline: ask
-        ? "Audience is asking for more: post a follow-up fast"
-        : "Momentum is accelerating",
-      detail: ask
-        ? `${ask.share}% of comments ask for a continuation. A follow-up within 24–48 hours usually captures most of this demand.`
-        : "Views per hour are still climbing. Pin a comment and reply to early fans to keep it in feeds.",
+      headline: "Viewers ask for more",
+      detail: `${ask.share}% of comments are about “${ask.label}”.`,
     };
   return {
     status: "ok",
     label: "On track",
     action: "continue",
-    headline: "Performing as expected",
-    detail: "Sentiment is healthy. No action needed; keep the format going.",
+    headline: "Nothing to do",
+    detail: "The comments are healthy.",
   };
+}
+
+/** An idea to test, built from what viewers of this post ask for. */
+export function followUpFor(post: Post): Idea {
+  const ask = post.themes.find((t) => t.ask);
+  return {
+    title: `Follow-up: ${post.title}`,
+    text: `A follow-up to “${post.title}”. ${ask ? `Viewers ask: “${ask.comments[0].text}”` : ""}`,
+  };
+}
+
+/** A sample reply. It is a fixed template filled from the post; a real
+ *  backend would write it with an LLM. */
+export function draftFor(post: Post): string {
+  const concern = post.themes.find((t) => t.sentiment === "negative")?.label;
+  return `Thank you for being honest with me. I’ve read your comments${concern ? ` about “${concern}”` : ""} and I understand why it matters to you.
+
+[Say what you will check or change, and by when.]
+
+I’m reading the replies here today, so tell me if I missed something.`;
 }

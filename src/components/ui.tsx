@@ -1,13 +1,12 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { X, ChevronDown, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { X, ChevronDown, CheckCircle2 } from "lucide-react";
 import { createContext, useContext, useState, useCallback } from "react";
 import type {
   ReactNode,
   ButtonHTMLAttributes,
   SelectHTMLAttributes,
 } from "react";
-import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import type { HTMLMotionProps } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 export function Button({
   children,
   variant = "secondary",
@@ -89,37 +88,20 @@ export function Modal({
 export function PageHeader({
   title,
   subtitle,
-  eyebrow,
   children,
 }: {
   title: string;
   subtitle: string;
-  eyebrow: string;
   children?: ReactNode;
 }) {
   return (
     <header className="page-header">
       <div>
-        <div className="eyebrow">{eyebrow}</div>
         <h1>{title}</h1>
         <p className="muted">{subtitle}</p>
       </div>
       <div className="header-actions">{children}</div>
     </header>
-  );
-}
-export function SectionHeading({
-  title,
-  children,
-}: {
-  title: string;
-  children?: ReactNode;
-}) {
-  return (
-    <div className="section-heading">
-      <h2>{title}</h2>
-      <div className="row">{children}</div>
-    </div>
   );
 }
 export function Empty({
@@ -149,20 +131,6 @@ export function DemoLabel({
       <span />
       {children}
     </span>
-  );
-}
-export function TextLink({
-  children,
-  onClick,
-}: {
-  children: ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <button className="text-link" onClick={onClick}>
-      {children}
-      <ArrowUpRight size={15} />
-    </button>
   );
 }
 const ToastContext = createContext<(text: string) => void>(() => {});
@@ -202,16 +170,3 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 export const useToast = () => useContext(ToastContext);
-
-// An outgoing step must stop receiving input while the next form enters.
-export function AnimatedStepForm({
-  children,
-  ...props
-}: HTMLMotionProps<"form">) {
-  const present = useIsPresent();
-  return (
-    <motion.form {...props} inert={!present}>
-      {children}
-    </motion.form>
-  );
-}

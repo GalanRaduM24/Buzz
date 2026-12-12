@@ -1,141 +1,144 @@
-import { ArrowLeft, Flag, Heart, MessageCircle, Play } from "lucide-react";
-import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
-import { Button, Empty, useToast } from "../components/ui";
-import { go } from "../research/state";
+import { useRef, useState } from "react";
+import { ArrowLeft, Copy, Heart, MessageCircle, Play } from "lucide-react";
+import { Button, DemoLabel, Empty, Modal, useToast } from "../components/ui";
+import { go } from "../lib/session";
 import { useCreator } from "./store";
-import { adviseFor } from "./api";
+import { adviseFor, draftFor, followUpFor } from "./api";
 import {
+  LoadError,
+  Loading,
   PlatformBadge,
   SentimentBar,
-  SentimentTag,
   StatusBadge,
   ago,
   compact,
 } from "./shared";
+import type { Post } from "./types";
 
-const actionLabels = {
-  continue: "Keep going",
-  "follow-up": "Plan follow-up in HitLab",
-  respond: "Draft a pinned reply",
-  "delete-apologize": "Draft apology script",
-};
+function DraftDialog({ post, onClose }: { post: Post; onClose: () => void }) {
+  const [draft, setDraft] = useState(() => draftFor(post));
+  const field = useRef<HTMLTextAreaElement>(null);
+  const notify = useToast();
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(draft);
+      notify("Draft copied. Nothing was posted.");
+    } catch {
+      // No clipboard access, e.g. when the demo is opened over plain http.
+      field.current?.select();
+      notify("Copy the selected text with Ctrl+C or ⌘C.");
+    }
+  }
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title="Pinned reply"
+      description="Replace the part in [brackets] with your own words."
+    >
+      <DemoLabel>Sample text · not posted anywhere</DemoLabel>
+      <label className="field-label">
+        Your draft
+        <textarea
+          ref={field}
+          rows={9}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+        />
+      </label>
+      <div className="modal-actions">
+        <Button onClick={onClose}>Close</Button>
+        <Button variant="primary" onClick={copy}>
+          <Copy size={14} /> Copy draft
+        </Button>
+      </div>
+    </Modal>
+  );
+}
 
 export default function PostDetail({ id }: { id: string }) {
   const post = useCreator((s) => s.posts.find((p) => p.id === id));
-  const notify = useToast();
+  const status = useCreator((s) => s.postsStatus);
+  const loadPosts = useCreator((s) => s.loadPosts);
+  const setForm = useCreator((s) => s.setForm);
+  const [drafting, setDrafting] = useState(false);
+  if (!post && status === "error")
+    return (
+      <LoadError
+        title="We couldn’t load this post."
+        description="Check your connection and try again."
+        onRetry={loadPosts}
+      >
+        <Button onClick={() => go("artist/posts")}>Back to posts</Button>
+      </LoadError>
+    );
+  if (!post && status !== "ready") return <Loading label="Loading post" />;
   if (!post)
     return (
       <Empty
         title="Post not found."
-        description="It may still be loading, or it was removed from the stream."
+        description="It isn’t in your list any more. It may belong to a channel you removed."
       >
         <Button onClick={() => go("artist/posts")}>Back to posts</Button>
       </Empty>
     );
   const a = adviseFor(post);
-  const verdict =
-    post.sentiment.positive >= 70
-      ? "Seen well"
-      : post.sentiment.negative >= 35
-        ? "Seen badly"
-        : "Mixed reception";
   return (
     <div className="cr-page">
       <button className="back-link" onClick={() => go("artist/posts")}>
-        <ArrowLeft size={14} /> All posts
+        <ArrowLeft size={14} aria-hidden="true" /> All posts
       </button>
       <header className="cr-detail-head">
-        <div className="row">
-          <PlatformBadge platform={post.platform} withLabel />
-          <span className="muted small">
-            {ago(post.publishedAt)} · {Math.floor(post.durationSec / 60)}:
-            {String(post.durationSec % 60).padStart(2, "0")}
-          </span>
-        </div>
         <h1>{post.title}</h1>
         <div className="row cr-kpis">
+          <PlatformBadge platform={post.platform} withLabel />
+          <span>{ago(post.publishedAt)}</span>
           <span>
-            <Play size={13} /> {compact(post.views)} views
+            <Play size={13} aria-hidden="true" /> {compact(post.views)} views
           </span>
           <span>
-            <Heart size={13} /> {compact(post.likes)}
+            <Heart size={13} aria-hidden="true" /> {compact(post.likes)} likes
           </span>
           <span>
-            <MessageCircle size={13} /> {compact(post.comments)} comments
+            <MessageCircle size={13} aria-hidden="true" />{" "}
+            {compact(post.comments)} comments
           </span>
-          <StatusBadge status={a.status} label={verdict} />
+          <DemoLabel>Simulated data</DemoLabel>
         </div>
       </header>
 
-      <section
-        className={`cr-card cr-advice-card ${a.status}`}
-        aria-live="polite"
-      >
-        <div className="row between">
+      <section className={`cr-card cr-advice-card ${a.status}`}>
+        <div>
           <StatusBadge status={a.status} label={a.label} />
-          <Button
-            variant={a.status === "alert" ? "primary" : "secondary"}
-            onClick={() =>
-              a.action === "follow-up"
-                ? go("artist/hitlab")
-                : notify(`${actionLabels[a.action]}: draft prepared.`)
-            }
-          >
-            {actionLabels[a.action]}
-          </Button>
-        </div>
-        <h2>{a.headline}</h2>
-        <p>{a.detail}</p>
-        {post.flag && (
-          <p className="cr-flag">
-            <Flag size={14} /> {post.flag}
+          <h2>{a.headline}</h2>
+          <p>
+            {post.flag} {a.detail}
           </p>
+        </div>
+        {a.action === "respond" && (
+          <Button variant="primary" onClick={() => setDrafting(true)}>
+            Draft a pinned reply
+          </Button>
+        )}
+        {a.action === "follow-up" && (
+          <Button
+            variant="primary"
+            onClick={() => {
+              setForm({ idea: followUpFor(post) });
+              go("artist/hitlab");
+            }}
+          >
+            Test a follow-up
+          </Button>
         )}
       </section>
+      {drafting && (
+        <DraftDialog post={post} onClose={() => setDrafting(false)} />
+      )}
 
-      <div className="cr-grid-2">
+      <div className="cr-detail">
         <section className="cr-card">
-          <h2>How it’s going</h2>
-          <p>{post.summary}</p>
-          <div
-            className="cr-chart"
-            role="img"
-            aria-label="Views per hour since publishing"
-          >
-            <ResponsiveContainer width="100%" height={160}>
-              <AreaChart
-                data={post.viewsTimeline.map((v, i) => ({ h: `${i + 1}h`, v }))}
-              >
-                <XAxis
-                  dataKey="h"
-                  tickLine={false}
-                  axisLine={false}
-                  fontSize={10}
-                />
-                <Tooltip formatter={(v: number) => [compact(v), "views"]} />
-                <Area
-                  dataKey="v"
-                  stroke="#b74a2d"
-                  fill="#f5e7de"
-                  strokeWidth={2}
-                  isAnimationActive={false}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-          <h3 className="cr-subhead">Key moments in the clip</h3>
-          <ul className="cr-moments">
-            {post.keyMoments.map((m) => (
-              <li key={m.time}>
-                <code>{m.time}</code>
-                {m.note}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="cr-card">
-          <h2>What the comments agree on</h2>
+          <h2>What the comments say</h2>
           <SentimentBar {...post.sentiment} />
           <p className="small muted">
             {post.sentiment.positive}% positive · {post.sentiment.neutral}%
@@ -143,30 +146,34 @@ export default function PostDetail({ id }: { id: string }) {
           </p>
           <ul className="cr-themes">
             {post.themes.map((t) => (
-              <li key={t.label}>
+              <li key={t.label} className={t.sentiment}>
                 <div className="row between">
-                  <strong>{t.label}</strong>
-                  <span className="row">
-                    <SentimentTag sentiment={t.sentiment} />{" "}
-                    <span className="small">{t.share}%</span>
-                  </span>
+                  <h3>{t.label}</h3>
+                  <strong>{t.share}%</strong>
                 </div>
-                <q className="muted small">{t.example}</q>
+                {t.comments.map((c) => (
+                  <p key={c.text}>
+                    <q>{c.text}</q>{" "}
+                    <span className="muted small">
+                      {compact(c.likes)} likes
+                    </span>
+                  </p>
+                ))}
               </li>
             ))}
           </ul>
-          <h3 className="cr-subhead">Latest comments</h3>
-          <ul className="cr-comments">
-            {post.recentComments.length ? (
-              post.recentComments.map((c) => (
-                <li key={c.id} className={c.sentiment}>
-                  <strong>@{c.author}</strong> {c.text}
-                  <span className="muted small"> · {c.likes} likes</span>
-                </li>
-              ))
-            ) : (
-              <li className="muted small">No comments yet.</li>
-            )}
+        </section>
+        <section className="cr-card">
+          <h2>How it’s going</h2>
+          <p>{post.summary}</p>
+          <h3>Key moments</h3>
+          <ul className="cr-moments">
+            {post.keyMoments.map((m) => (
+              <li key={m.time}>
+                <code>{m.time}</code>
+                {m.note}
+              </li>
+            ))}
           </ul>
         </section>
       </div>

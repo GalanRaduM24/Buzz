@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-test("authentication and fully rendered research screens meet automated WCAG AA checks", async ({
+test("authentication and every creator page meet automated WCAG AA checks", async ({
   page,
 }) => {
   test.setTimeout(90000);
@@ -27,25 +27,20 @@ test("authentication and fully rendered research screens meet automated WCAG AA 
       });
   };
   await check("welcome");
-  await page.getByRole("button", { name: "Explore Artist demo" }).click();
+  await page.goto("/#auth/signup");
+  await expect(page.getByLabel("Your name")).toBeVisible();
+  await check("auth/signup");
+  await page.getByRole("button", { name: "Try the demo" }).click();
   await page.getByRole("button", { name: "Use demo channels" }).click();
   await check("artist/channels");
   await page.getByRole("button", { name: /Analyse my channels/ }).click();
-  await expect(page.locator(".cr-conclusion")).toBeVisible({ timeout: 10000 });
+  await expect(page.locator(".cr-voices")).toBeVisible({ timeout: 10000 });
   await check("artist/overview");
-  await page.goto("/#artist/experiments");
-  await expect(page.locator(".featured-experiment")).toBeVisible();
-  await check("artist");
   for (const [path, selector] of [
     ["artist/posts", ".cr-post-list"],
     ["artist/posts/p-accent", ".cr-advice-card"],
-    ["artist/hitlab", ".cr-lab"],
-    ["artist/new", ".builder-grid"],
-    ["artist/results/after-hours", ".retention-workspace"],
-    ["artist/quality", ".quality-workspace"],
-    ["artist/audience", ".audience-top"],
-    ["artist/profile", ".profile-workspace"],
-    ["artist/simulation", ".lab-experiment-header"],
+    ["artist/compare", ".empty"],
+    ["artist/hitlab", ".cr-idea-form"],
   ]) {
     await page.goto("/#" + path);
     await expect(page.locator(selector)).toBeVisible();
@@ -53,21 +48,18 @@ test("authentication and fully rendered research screens meet automated WCAG AA 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await check(path);
   }
-  await page.goto("/");
-  await page.getByRole("button", { name: "Explore Fan demo" }).click();
-  await expect(page.locator(".opportunities-grid")).toBeVisible();
-  await check("fan");
-  for (const [path, selector] of [
-    ["fan/watch/after-hours", ".sandbox-layout"],
-    ["fan/rewards", ".points-balance"],
-    ["fan/profile", ".profile-workspace"],
-  ]) {
-    await page.goto("/#" + path);
-    await expect(page.locator(selector)).toBeVisible();
-    await expect(page.locator(".skeleton")).toHaveCount(0);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await check(path);
+  for (const version of ["A", "B"]) {
+    if (version === "B")
+      await page.getByRole("button", { name: "Add version B" }).click();
+    await page.getByRole("button", { name: "Use an example" }).click();
+    await check(`form ${version}`);
+    await page.getByRole("button", { name: "Test this idea" }).click();
+    await expect(page.locator(".cr-verdict")).toBeVisible({ timeout: 10000 });
+    await check(`result ${version}`);
   }
+  await page.getByRole("button", { name: "Compare versions" }).click();
+  await expect(page.locator(".cr-compare")).toBeVisible();
+  await check("artist/compare, filled");
   console.log(JSON.stringify(failures));
   expect(failures).toEqual([]);
 });

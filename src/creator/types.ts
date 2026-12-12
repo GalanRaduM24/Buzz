@@ -1,5 +1,5 @@
-// Creator studio domain model. Everything here is fed by mocks in mock.ts
-// through the CreatorApi seam in api.ts; swap that seam for real services.
+// Creator studio domain model. Everything here is fed by mocks through the
+// CreatorApi seam in api.ts; swap that seam for real services.
 export type Platform =
   | "instagram"
   | "tiktok"
@@ -22,68 +22,58 @@ export interface AudienceSegment {
   name: string;
   /** Share of the current audience, 0–100. */
   share: number;
+  /** One short line. */
   detail: string;
   /** Growth over the last 90 days, percent. */
   growth: number;
-  platforms: Platform[];
 }
 
-export interface Discussion {
+/** What the creator types in step 3. */
+export interface Idea {
+  text: string;
   title: string;
-  summary: string;
-  sentiment: Sentiment;
-  /** Mentions found during the scan, when known. */
-  volume?: number;
-  sources: string[];
+  /** Image address; an uploaded file stays in the browser. */
+  thumbnail?: string;
 }
 
-export interface Tip {
+export interface IdeaTip {
   title: string;
   detail: string;
-  priority: "high" | "medium" | "low";
+  /** Fills in the form when the creator picks “Test this”. */
+  idea: Idea;
 }
-
-export type ViewsPoint = { month: string } & Partial<Record<Platform, number>>;
 
 export interface CreatorOverview {
   name: string;
+  /** One sentence. */
   description: string;
-  tags: string[];
-  totalFollowers: number;
   mainAudience: AudienceSegment[];
   emergingAudience: AudienceSegment[];
-  discussions: Discussion[];
-  views: ViewsPoint[];
+  /** Two sentences. */
   conclusion: string;
-  tips: Tip[];
-  /** Date the public data was collected. */
-  asOf?: string;
-  viewsNote?: string;
+  ideas: IdeaTip[];
   sources?: { label: string; url: string }[];
   generatedAt: number;
 }
 
 export type PostStatus = "rising" | "ok" | "watch" | "alert";
 
-export type AdviceAction =
-  | "continue"
-  | "follow-up"
-  | "respond"
-  | "delete-apologize";
+export type AdviceAction = "continue" | "follow-up" | "respond";
+
+export interface ThemeComment {
+  text: string;
+  likes: number;
+}
 
 export interface CommentTheme {
   label: string;
+  /** Share of this post’s comments, 0–100. */
   share: number;
   sentiment: Sentiment;
-  example: string;
-}
-
-export interface PostComment {
-  id: string;
-  author: string;
-  text: string;
-  sentiment: Sentiment;
-  likes: number;
+  /** Viewers ask for something here. */
+  ask?: boolean;
+  /** Proof, most liked first. */
+  comments: ThemeComment[];
 }
 
 export interface Post {
@@ -97,17 +87,11 @@ export interface Post {
   comments: number;
   /** Shares of comments, sum to 100. */
   sentiment: { positive: number; neutral: number; negative: number };
-  /** Views per hour since publish, newest last. */
-  viewsTimeline: number[];
   summary: string;
   keyMoments: { time: string; note: string }[];
   themes: CommentTheme[];
-  recentComments: PostComment[];
   /** Flagged pattern, e.g. a group of people feeling offended. */
   flag?: string;
-  /** Simulation only: negative share this post's criticism grows to. */
-  escalateTo?: number;
-  isNew?: boolean;
 }
 
 export interface Advice {
@@ -118,49 +102,24 @@ export interface Advice {
   detail: string;
 }
 
-export interface SegmentReaction {
-  segment: string;
-  /** Predicted reaction, -100 (hostile) to 100 (love). */
-  score: number;
-  stayProbability: number;
-  quote: string;
+export interface IdeaReaction {
+  who: string;
+  why: string;
+  /** A viewer comment from step 2 that supports it. */
+  comment?: string;
 }
 
-export interface SandboxResult {
+export interface IdeaResult {
   id: string;
-  link: string;
-  title: string;
+  idea: Idea;
   createdAt: number;
-  verdict: string;
+  /** 0–100. */
   score: number;
-  predictedViews: [number, number];
-  targetAudience: { name: string; fit: number; why: string }[];
-  reactions: SegmentReaction[];
-  gains: { segment: string; size: string; why: string }[];
-  risks: { segment: string; size: string; why: string }[];
-  moments: { time: string; note: string; tone: Sentiment }[];
-  suggestions: string[];
-  /** Optional richer read used for series pilots. */
-  thumbnail?: string;
-  kind?: string;
-  premise?: string;
-  perception?: { opinion: string; share: number; tone: Sentiment }[];
-  impact?: { label: string; value: string; detail: string }[];
-}
-
-export interface TopFollower {
-  id: string;
-  name: string;
-  handle: string;
-  platform: Platform;
-  segment: string;
-  engagement: number;
-}
-
-export interface FollowerFeedback {
-  followerId: string;
-  rating: number;
-  text: string;
-  wouldShare: boolean;
-  receivedAt: number;
+  /** Two sentences. */
+  verdict: string;
+  /** The one thing to improve. */
+  improve: string;
+  likes: IdeaReaction[];
+  objections: IdeaReaction[];
+  opinions: { text: string; share: number; tone: Sentiment }[];
 }

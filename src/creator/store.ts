@@ -1,14 +1,19 @@
 import { create } from "zustand";
-import type {
-  Channel,
-  CreatorOverview,
-  FollowerFeedback,
-  Post,
-  SandboxResult,
-} from "./types";
+import type { Channel, CreatorOverview, Idea, IdeaResult, Post } from "./types";
 import { creatorApi } from "./api";
-import { incomingFor, makeComment } from "./mock";
-import { isSellyChannels } from "./personas/selly";
+
+/** Request state for data the UI can retry. */
+export type LoadStatus = "idle" | "loading" | "ready" | "error";
+
+/** The form in step 3. `slot` is the version it fills; without one, the idea
+ *  starts a new set of versions. */
+export interface IdeaForm {
+  idea: Idea;
+  slot?: number;
+}
+
+export const maxVersions = 3;
+export const emptyIdea: Idea = { title: "", text: "" };
 
 const key = (sessionId: string) => `hitlab-creator-channels-${sessionId}`;
 
@@ -18,35 +23,61 @@ interface CreatorState {
   overview: CreatorOverview | null;
   overviewStep: number;
   analyzing: boolean;
+  overviewError: boolean;
   posts: Post[];
-  live: boolean;
-  ticks: number;
-  sandbox: SandboxResult[];
-  feedback: Record<string, FollowerFeedback[]>;
-  shared: Record<string, string[]>;
+  postsStatus: LoadStatus;
+  /** Tested versions of one idea: A, B and C. */
+  versions: IdeaResult[];
+  shown: number;
+  form: IdeaForm | null;
+  testing: boolean;
+  testStep: number;
+  testError: boolean;
   hydrate: (sessionId: string | null) => void;
   setChannels: (channels: Channel[]) => void;
   analyze: () => Promise<void>;
   loadPosts: () => Promise<void>;
-  setLive: (live: boolean) => void;
-  tick: () => void;
-  addSandbox: (r: SandboxResult) => void;
-  share: (resultId: string, followerIds: string[]) => void;
-  addFeedback: (resultId: string, f: FollowerFeedback) => void;
+  show: (version: number) => void;
+  setForm: (form: IdeaForm | null) => void;
+  runTest: () => Promise<void>;
+}
+
+// A reply is only applied if its request is still the latest one, so data for
+// previous channels or a changed idea can never land in the wrong place.
+let overviewRequest = 0;
+let postsRequest = 0;
+let testRequest = 0;
+
+/** Drops everything derived from the channels, including pending requests. */
+function emptyChannelData() {
+  overviewRequest++;
+  postsRequest++;
+  return {
+    overview: null,
+    overviewStep: 0,
+    analyzing: false,
+    overviewError: false,
+    posts: [],
+    postsStatus: "idle" as LoadStatus,
+  };
+}
+function emptyTests() {
+  testRequest++;
+  return {
+    versions: [],
+    shown: 0,
+    form: null,
+    testing: false,
+    testStep: 0,
+    testError: false,
+  };
 }
 
 export const useCreator = create<CreatorState>((set, get) => ({
   sessionId: null,
   channels: [],
-  overview: null,
-  overviewStep: 0,
-  analyzing: false,
-  posts: [],
-  live: true,
-  ticks: 0,
-  sandbox: [],
-  feedback: {},
-  shared: {},
+  ...emptyChannelData(),
+  ...emptyTests(),
   hydrate: (sessionId) => {
     if (sessionId === get().sessionId) return;
     let channels: Channel[] = [];
@@ -57,114 +88,78 @@ export const useCreator = create<CreatorState>((set, get) => ({
     } catch {
       channels = [];
     }
-    set({
-      sessionId,
-      channels,
-      overview: null,
-      posts: [],
-      ticks: 0,
-      sandbox: [],
-      feedback: {},
-      shared: {},
-    });
+    set({ sessionId, channels, ...emptyChannelData(), ...emptyTests() });
   },
   setChannels: (channels) => {
     const id = get().sessionId;
     if (id) sessionStorage.setItem(key(id), JSON.stringify(channels));
-    set({ channels, overview: null, posts: [], ticks: 0 });
+    // Editing a list keeps the channel ids. No id in common means another
+    // creator, whose tests must not stay.
+    const previous = get().channels;
+    const sameCreator =
+      !previous.length ||
+      previous.some((p) => channels.some((c) => c.id === p.id));
+    set({
+      channels,
+      ...emptyChannelData(),
+      ...(sameCreator ? {} : emptyTests()),
+    });
   },
   analyze: async () => {
     if (get().analyzing) return;
-    set({ analyzing: true, overviewStep: 0 });
-    const overview = await creatorApi.analyzeCreator(get().channels, (s) =>
-      set({ overviewStep: s }),
-    );
-    set({ overview, analyzing: false });
+    const request = ++overviewRequest;
+    const current = () => request === overviewRequest;
+    set({ analyzing: true, overviewStep: 0, overviewError: false });
+    try {
+      const overview = await creatorApi.analyzeCreator(get().channels, (s) => {
+        if (current()) set({ overviewStep: s });
+      });
+      if (current()) set({ overview, analyzing: false });
+    } catch {
+      if (current()) set({ analyzing: false, overviewError: true });
+    }
   },
   loadPosts: async () => {
-    const posts = await creatorApi.listPosts(get().channels);
-    set({ posts, ticks: 0 });
+    if (get().postsStatus === "loading") return;
+    const request = ++postsRequest;
+    set({ postsStatus: "loading" });
+    try {
+      const posts = await creatorApi.listPosts(get().channels);
+      if (request === postsRequest) set({ posts, postsStatus: "ready" });
+    } catch {
+      if (request === postsRequest) set({ postsStatus: "error" });
+    }
   },
-  setLive: (live) => set({ live }),
-  // Simulates the real-time stream: new views/comments, one post whose
-  // criticism keeps growing, and fresh posts arriving every ~30 seconds.
-  tick: () => {
-    const { posts, channels, ticks } = get();
-    if (!posts.length) return;
-    const n = ticks + 1;
-    const selly = isSellyChannels(channels);
-    const next = posts.map((p) => {
-      const ageH = (Date.now() - p.publishedAt) / 3600_000;
-      const pace = p.isNew
-        ? 1800
-        : ageH < 12
-          ? p.viewsTimeline.at(-1)! / 60
-          : p.viewsTimeline.at(-1)! / 400;
-      const inc = Math.round(pace * (0.6 + Math.random() * 0.8));
-      const timeline = [...p.viewsTimeline];
-      timeline[timeline.length - 1] += inc;
-      if (n % 5 === 0)
-        timeline.push(Math.round(timeline.at(-1)! * (p.isNew ? 1.4 : 0.92)));
-      let sentiment = p.sentiment;
-      if (p.escalateTo && sentiment.negative < p.escalateTo) {
-        const neg = sentiment.negative + 1;
-        sentiment = {
-          positive: 100 - neg - sentiment.neutral,
-          neutral: sentiment.neutral,
-          negative: neg,
-        };
-      }
-      const newComments = Math.max(0, Math.round(inc / 120));
-      const roll = Math.random() * 100;
-      const kind =
-        roll < sentiment.negative
-          ? "negative"
-          : roll < sentiment.negative + sentiment.neutral
-            ? "neutral"
-            : "positive";
-      return {
-        ...p,
-        views: p.views + inc,
-        likes: p.likes + Math.round(inc / 9),
-        comments: p.comments + newComments,
-        viewsTimeline: timeline.slice(-24),
-        sentiment,
-        recentComments:
-          newComments > 0 && Math.random() < 0.5
-            ? [
-                makeComment(kind, Math.random, selly),
-                ...p.recentComments,
-              ].slice(0, 6)
-            : p.recentComments,
-      };
-    });
-    const arriving = incomingFor(channels)[Math.floor(n / 8) - 1];
-    if (
-      n % 8 === 0 &&
-      arriving &&
-      channels.length &&
-      !posts.some((p) => p.id === arriving.id)
-    )
-      next.unshift({
-        ...arriving,
-        platform: channels[(n / 8) % channels.length].platform,
-        publishedAt: Date.now(),
-        recentComments: [],
-        isNew: true,
+  show: (shown) => {
+    testRequest++;
+    set({ shown, form: null, testing: false });
+  },
+  setForm: (form) => {
+    testRequest++;
+    set({ form, testing: false, testError: false });
+  },
+  runTest: async () => {
+    const { form, channels } = get();
+    if (!form || get().testing) return;
+    const request = ++testRequest;
+    const current = () => request === testRequest;
+    const idea = {
+      ...form.idea,
+      title: form.idea.title.trim(),
+      text: form.idea.text.trim(),
+    };
+    set({ testing: true, testStep: 0, testError: false });
+    try {
+      const result = await creatorApi.testIdea({ idea, channels }, (s) => {
+        if (current()) set({ testStep: s });
       });
-    set({ posts: next, ticks: n });
+      if (!current()) return;
+      const versions = form.slot === undefined ? [] : [...get().versions];
+      const shown = form.slot ?? 0;
+      versions[shown] = result;
+      set({ versions, shown, form: null, testing: false });
+    } catch {
+      if (current()) set({ testing: false, testError: true });
+    }
   },
-  addSandbox: (r) => set((s) => ({ sandbox: [r, ...s.sandbox] })),
-  share: (resultId, ids) =>
-    set((s) => ({
-      shared: { ...s.shared, [resultId]: ids },
-      feedback: { ...s.feedback, [resultId]: [] },
-    })),
-  addFeedback: (resultId, f) =>
-    set((s) => ({
-      feedback: {
-        ...s.feedback,
-        [resultId]: [...(s.feedback[resultId] || []), f],
-      },
-    })),
 }));

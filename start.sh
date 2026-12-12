@@ -38,5 +38,5 @@ fi
 ) &
 
 echo "Starting HitLab on ${URL}  (Ctrl+C to stop)"
-echo "Click 'Explore Artist demo', then 'Use demo channels'."
+echo "Click 'Try the demo', then 'Use demo channels'."
 exec npx vite --host 0.0.0.0 --port "$PORT" --strictPort

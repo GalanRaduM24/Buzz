@@ -1,6 +1,9 @@
+import type { ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Eye, TrendingUp } from "lucide-react";
-import type { Platform, PostStatus, Sentiment } from "./types";
+import type { Platform, PostStatus } from "./types";
 import { platformMeta } from "./mock";
+import { PlatformIcon } from "./PlatformIcon";
+import { Button, Empty } from "../components/ui";
 
 export function PlatformBadge({
   platform,
@@ -9,13 +12,11 @@ export function PlatformBadge({
   platform: Platform;
   withLabel?: boolean;
 }) {
-  const m = platformMeta(platform);
+  const { label } = platformMeta(platform);
   return (
-    <span className="cr-platform" title={m.label}>
-      <i style={{ background: m.color }} aria-hidden="true">
-        {m.short}
-      </i>
-      {withLabel ? m.label : <span className="sr-only">{m.label}</span>}
+    <span className="cr-platform" title={label}>
+      <PlatformIcon platform={platform} />
+      {withLabel ? label : <span className="sr-only">{label}</span>}
     </span>
   );
 }
@@ -42,8 +43,20 @@ export function StatusBadge({
   );
 }
 
-export function SentimentTag({ sentiment }: { sentiment: Sentiment }) {
-  return <span className={`cr-sentiment ${sentiment}`}>{sentiment}</span>;
+export const versionName = (index: number) => "ABC"[index];
+
+export function Score({ value }: { value: number }) {
+  const level = value >= 75 ? "high" : value >= 50 ? "middle" : "low";
+  return (
+    <div
+      className={`cr-score ${level}`}
+      role="img"
+      aria-label={`Score ${value} out of 100`}
+    >
+      <strong>{value}</strong>
+      <span>/100</span>
+    </div>
+  );
 }
 
 export function SentimentBar({
@@ -80,6 +93,38 @@ export function ago(ts: number) {
   if (m < 60) return `${m} min ago`;
   const h = Math.round(m / 60);
   return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
+}
+
+export function Loading({ label }: { label: string }) {
+  return (
+    <div className="skeleton" role="status" aria-busy="true" aria-label={label}>
+      <div />
+      <div />
+    </div>
+  );
+}
+
+export function LoadError({
+  title,
+  description,
+  onRetry,
+  children,
+}: {
+  title: string;
+  description: string;
+  onRetry: () => void;
+  children?: ReactNode;
+}) {
+  return (
+    <div role="alert">
+      <Empty title={title} description={description}>
+        <Button variant="primary" onClick={onRetry}>
+          Try again
+        </Button>{" "}
+        {children}
+      </Empty>
+    </div>
+  );
 }
 
 export function Steps({

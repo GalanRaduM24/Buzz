@@ -2,12 +2,26 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Plus, Sparkles, X } from "lucide-react";
 import { Button } from "../components/ui";
-import { go, useResearch } from "../research/state";
-import { isSellyChannels } from "./personas/selly";
+import { go, useSession } from "../lib/session";
 import { useCreator } from "./store";
-import { demoChannels, followersFor, parseChannel, platforms } from "./mock";
+import {
+  creatorName,
+  demoChannels,
+  followersFor,
+  parseChannel,
+  platformMeta,
+  platforms,
+} from "./mock";
+import type { ChannelError } from "./mock";
 import { PlatformBadge, compact } from "./shared";
 import type { Channel, Platform } from "./types";
+
+const errorText: Record<ChannelError, string> = {
+  "unknown-site": `We can’t read that site. Use ${new Intl.ListFormat("en", { type: "disjunction" }).format(platforms.map((p) => p.label))}. If it’s a handle, start it with @.`,
+  "not-a-profile":
+    "That link isn’t a profile. Open the creator’s profile page and paste its link, or type @name.",
+  "invalid-handle": "Paste a profile link or type a handle like @name.",
+};
 
 export default function ChannelSetup() {
   const saved = useCreator((s) => s.channels);
@@ -21,8 +35,8 @@ export default function ChannelSetup() {
   function add(e: React.FormEvent) {
     e.preventDefault();
     const parsed = parseChannel(value, platform);
-    if (!parsed) {
-      setError("Paste a profile link or a handle like @name.");
+    if ("error" in parsed) {
+      setError(errorText[parsed.error]);
       return;
     }
     if (
@@ -50,8 +64,7 @@ export default function ChannelSetup() {
 
   function finish() {
     setChannels(channels);
-    if (isSellyChannels(channels))
-      useResearch.getState().updateProfile({ name: "Selly" });
+    useSession.getState().suggestName(creatorName(channels));
     go("artist/overview");
   }
 
@@ -79,17 +92,12 @@ export default function ChannelSetup() {
           clips against your real audience.
         </p>
 
-        <div
-          className="cr-platform-picker"
-          role="radiogroup"
-          aria-label="Platform"
-        >
+        <div className="cr-platform-picker" role="group" aria-label="Platform">
           {platforms.map((p) => (
             <button
               key={p.id}
               type="button"
-              role="radio"
-              aria-checked={platform === p.id}
+              aria-pressed={platform === p.id}
               className={platform === p.id ? "active" : ""}
               onClick={() => setPlatform(p.id)}
             >
@@ -106,6 +114,7 @@ export default function ChannelSetup() {
               onChange={(e) => setValue(e.target.value)}
               placeholder={`https://${platforms.find((p) => p.id === platform)!.host}/@yourname  or  @yourname`}
               aria-invalid={!!error}
+              aria-describedby={error ? "channel-error" : undefined}
             />
           </label>
           <Button type="submit" variant="secondary">
@@ -113,7 +122,7 @@ export default function ChannelSetup() {
           </Button>
         </form>
         {error && (
-          <p className="cr-error" role="alert">
+          <p className="cr-error" id="channel-error" role="alert">
             {error}
           </p>
         )}
@@ -138,9 +147,9 @@ export default function ChannelSetup() {
                 <button
                   type="button"
                   className="icon-button"
-                  aria-label={`Remove ${c.handle}`}
+                  aria-label={`Remove @${c.handle} on ${platformMeta(c.platform).label}`}
                   onClick={() =>
-                    setLocal(channels.filter((x) => x.id !== c.id))
+                    setLocal((list) => list.filter((x) => x.id !== c.id))
                   }
                 >
                   <X size={15} />

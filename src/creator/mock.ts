@@ -1,74 +1,25 @@
-// Synthetic data for the creator studio. Values are seeded from the
-// channel handles / link so the same input always gives the same mock.
-import type {
-  Channel,
-  CreatorOverview,
-  FollowerFeedback,
-  Platform,
-  Post,
-  PostComment,
-  SandboxResult,
-  TopFollower,
-} from "./types";
+// Synthetic data for the creator studio. Values are seeded from the channel
+// handles, so the same input always gives the same mock.
+import type { Channel, CreatorOverview, Idea, Platform, Post } from "./types";
+import type { Signal } from "./mockIdea";
 import {
   isSellyChannels,
   sellyChannels,
-  sellyComments,
-  sellyFeedback,
   sellyFollowers,
   sellyHandles,
-  sellyIncoming,
   sellyOverview,
-  sellyPilotPrediction,
-  sellyPilotVideoId,
   sellyPosts,
-  sellySandboxAudience,
-  sellyTopFollowers,
+  sellySignals,
+  sellyVersions,
 } from "./personas/selly";
 
-export const platforms: {
-  id: Platform;
-  label: string;
-  color: string;
-  short: string;
-  host: string;
-}[] = [
-  {
-    id: "tiktok",
-    label: "TikTok",
-    color: "#111111",
-    short: "TT",
-    host: "tiktok.com",
-  },
-  {
-    id: "instagram",
-    label: "Instagram",
-    color: "#c13584",
-    short: "IG",
-    host: "instagram.com",
-  },
-  {
-    id: "youtube",
-    label: "YouTube",
-    color: "#d93025",
-    short: "YT",
-    host: "youtube.com",
-  },
-  { id: "x", label: "X", color: "#3b3b3b", short: "X", host: "x.com" },
-  {
-    id: "twitch",
-    label: "Twitch",
-    color: "#7b4ae2",
-    short: "TW",
-    host: "twitch.tv",
-  },
-  {
-    id: "facebook",
-    label: "Facebook",
-    color: "#1d63d6",
-    short: "FB",
-    host: "facebook.com",
-  },
+export const platforms: { id: Platform; label: string; host: string }[] = [
+  { id: "tiktok", label: "TikTok", host: "tiktok.com" },
+  { id: "instagram", label: "Instagram", host: "instagram.com" },
+  { id: "youtube", label: "YouTube", host: "youtube.com" },
+  { id: "x", label: "X", host: "x.com" },
+  { id: "twitch", label: "Twitch", host: "twitch.tv" },
+  { id: "facebook", label: "Facebook", host: "facebook.com" },
 ];
 export const platformMeta = (p: Platform) => platforms.find((x) => x.id === p)!;
 
@@ -85,34 +36,98 @@ export function seeded(seed: number) {
   };
 }
 
-/** Guess the platform and handle from a pasted URL or "@handle". */
+export type ParsedChannel = { platform: Platform; handle: string; url: string };
+/** Why a pasted value is not a channel; the UI turns this into a message. */
+export type ChannelError = "unknown-site" | "not-a-profile" | "invalid-handle";
+
+const hostPlatform = new Map<string, Platform>([
+  ...platforms.map((p) => [p.host, p.id] as const),
+  ["twitter.com", "x"],
+  ["fb.com", "facebook"],
+  ["youtu.be", "youtube"],
+]);
+
+// First path segments that are pages or posts, never a profile name.
+const notProfiles: Record<Platform, string[]> = {
+  tiktok: [],
+  instagram: "p reel reels tv stories explore accounts direct share".split(" "),
+  youtube:
+    "watch shorts live playlist embed clip post feed results hashtag gaming premium about".split(
+      " ",
+    ),
+  x: "home i explore search hashtag intent share messages notifications settings".split(
+    " ",
+  ),
+  twitch: "videos directory clip collections settings search".split(" "),
+  facebook:
+    "watch groups events marketplace gaming photo photo.php video.php story.php permalink.php profile.php pages people reel share sharer stories hashtag login help".split(
+      " ",
+    ),
+};
+// "/<profile>/<segment>/<id>" is a post on every platform we read.
+const postSegments = /^(status|video|videos|photo|photos|posts|p|reel|clip|v)$/;
+
+const profileUrl = (platform: Platform, path: string) =>
+  `https://${platformMeta(platform).host}/${path}`;
+const atSign = (platform: Platform) =>
+  platform === "youtube" || platform === "tiktok" ? "@" : "";
+
+/** Reads a profile link or a handle. A link decides the platform; a bare
+ *  handle uses the one picked in the form. */
 export function parseChannel(
   input: string,
-  fallback: Platform,
-): { platform: Platform; handle: string; url: string } | null {
+  picked: Platform,
+): ParsedChannel | { error: ChannelError } {
   const raw = input.trim();
-  if (!raw) return null;
-  const found = platforms.find((p) => raw.toLowerCase().includes(p.host));
-  const platform =
-    found?.id ?? (raw.includes("youtu.be") ? "youtube" : fallback);
-  const isUrl = /^(https?:\/\/)?(www\.|m\.)?[\w-]+\.[a-z]{2,}\//i.test(raw);
-  const handle = isUrl
-    ? (raw
-        .replace(/^https?:\/\//, "")
-        .split(/[?#]/)[0]
-        .split("/")
-        .slice(1)
-        .filter(Boolean)
-        .map((seg) => seg.replace(/^@/, ""))
-        .filter((seg) => !["channel", "c", "user", "in"].includes(seg))[0] ??
-      "")
-    : raw.replace(/^@/, "");
-  if (!/^[\w.-]{2,40}$/.test(handle)) return null;
-  const host = platformMeta(platform).host;
-  const url = /^https?:\/\//.test(raw)
-    ? raw
-    : `https://${host}/${platform === "youtube" || platform === "tiktok" ? "@" : ""}${handle}`;
-  return { platform, handle, url };
+  const validHandle = (handle: string) =>
+    /^[\p{L}\p{N}_.-]{2,40}$/u.test(handle);
+  // "ana.ro" could be either; with "@" it is always read as a handle.
+  const isLink =
+    !raw.startsWith("@") &&
+    (raw.includes("/") || /\.(com|net|org|tv|be|io|ro)$/i.test(raw));
+  if (!isLink) {
+    const handle = raw.replace(/^@/, "");
+    if (!validHandle(handle)) return { error: "invalid-handle" };
+    return {
+      platform: picked,
+      handle,
+      url: profileUrl(picked, atSign(picked) + handle),
+    };
+  }
+
+  let host: string, segments: string[];
+  try {
+    const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    host = url.hostname.replace(/^(www|m|mobile)\./, "");
+    segments = decodeURIComponent(url.pathname).split("/").filter(Boolean);
+  } catch {
+    return { error: "unknown-site" };
+  }
+  const platform = hostPlatform.get(host);
+  if (!platform) {
+    const subdomain = [...hostPlatform.keys()].some((h) =>
+      host.endsWith(`.${h}`),
+    );
+    return { error: subdomain ? "not-a-profile" : "unknown-site" };
+  }
+
+  // youtube.com/channel/<id>, /c/<name> and /user/<name> keep their prefix.
+  const prefix =
+    platform === "youtube" && /^(channel|c|user)$/.test(segments[0] ?? "")
+      ? `${segments.shift()}/`
+      : atSign(platform);
+  const [first = "", second = "", third] = segments;
+  const handle = first.replace(/^@/, "");
+  if (
+    !handle ||
+    host === "youtu.be" ||
+    notProfiles[platform].includes(first.toLowerCase()) ||
+    (platform === "tiktok" && !first.startsWith("@")) ||
+    (third && postSegments.test(second.toLowerCase()))
+  )
+    return { error: "not-a-profile" };
+  if (!validHandle(handle)) return { error: "invalid-handle" };
+  return { platform, handle, url: profileUrl(platform, prefix + handle) };
 }
 
 export function followersFor(platform: Platform, handle: string) {
@@ -150,316 +165,137 @@ function displayName(handle: string) {
   return name || handle;
 }
 
-const months = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** The name the overview gives this creator. */
+export const creatorName = (channels: Channel[]) =>
+  isSellyChannels(channels)
+    ? "Selly"
+    : displayName(channels[0]?.handle ?? "Creator");
 
 export function mockOverview(channels: Channel[]): CreatorOverview {
-  if (isSellyChannels(channels)) return sellyOverview(channels);
-  const r = seeded(hash(channels.map((c) => c.platform + c.handle).join("|")));
-  const name = displayName(channels[0]?.handle ?? "Creator");
-  const total = channels.reduce((s, c) => s + c.followers, 0);
-  const ps = channels.map((c) => c.platform);
-  const has = (p: Platform) => ps.includes(p);
+  if (isSellyChannels(channels)) return sellyOverview();
   const lead = [...channels].sort((a, b) => b.followers - a.followers)[0];
-  const views = months.map((month, i) => {
-    const point: CreatorOverview["views"][number] = { month };
-    channels.forEach((c, k) => {
-      const trend =
-        c.platform === "tiktok"
-          ? 1.22
-          : c.platform === "youtube"
-            ? 1.09
-            : 1.04 - k * 0.02;
-      const dip = i === 3 && c.platform === "instagram" ? 0.78 : 1;
-      point[c.platform] = Math.round(
-        c.followers * (1.6 + r() * 0.8) * Math.pow(trend, i) * dip,
-      );
-    });
-    return point;
-  });
   return {
-    name,
-    description: `${name} is a lifestyle and comedy creator best known for short, unscripted day-in-the-life clips and recurring characters. Most reach comes from ${platformMeta(lead.platform).label}${
-      channels.length > 1
-        ? `, with ${channels
-            .filter((c) => c !== lead)
-            .map((c) => platformMeta(c.platform).label)
-            .join(" and ")} used for longer stories and community`
-        : ""
-    }. Coverage describes the tone as warm, self-ironic and fast-paced; brand work so far is mostly beauty, food delivery and mobile.`,
-    tags: [
-      "Lifestyle",
-      "Comedy skits",
-      "Day-in-the-life",
-      "Romanian / English",
-    ],
-    totalFollowers: total,
+    name: creatorName(channels),
+    description: `A lifestyle and comedy creator known for short, unscripted clips. Most viewers come from ${platformMeta(lead.platform).label}.`,
     mainAudience: [
       {
-        name: "Gen Z students",
+        name: "Students 18–24",
         share: 38,
         growth: 6,
-        detail:
-          "18–24, urban, watch in the evening; comment a lot, mostly inside jokes and tags to friends.",
-        platforms: ps.filter((p) => p !== "facebook").slice(0, 2),
+        detail: "Watch in the evening; comment the most.",
       },
       {
         name: "Young professionals",
         share: 27,
         growth: 3,
-        detail:
-          "25–34, save and share relatable office and budget content; lowest comment rate, highest saves.",
-        platforms: has("instagram") ? ["instagram"] : ps.slice(0, 1),
+        detail: "Save and share office and budget clips.",
       },
       {
-        name: "Beauty & routine fans",
+        name: "Beauty and routine fans",
         share: 16,
         growth: -2,
-        detail:
-          "Came for GRWM clips in early 2026; engagement softening as those formats got rarer.",
-        platforms: has("instagram")
-          ? ["instagram", ...(has("tiktok") ? ["tiktok" as Platform] : [])]
-          : ps.slice(0, 1),
+        detail: "Miss the older morning-routine clips.",
       },
     ],
     emergingAudience: [
       {
-        name: "Diaspora (UK, DE, IT)",
+        name: "Romanians abroad",
         share: 7,
         growth: 41,
-        detail:
-          "Romanians abroad reacting to ‘home’ references; strong sharers, ask for more subtitled content.",
-        platforms: ps.slice(0, 1),
+        detail: "Share clips about home; ask for subtitles.",
       },
       {
-        name: "Budget & side-hustle viewers",
+        name: "Budget viewers",
         share: 5,
         growth: 33,
-        detail:
-          "Found you via the ‘one month on minimum wage’ series; follow for practical, money-related episodes.",
-        platforms: has("youtube") ? ["youtube"] : ps.slice(0, 1),
+        detail: "Came for the minimum-wage series.",
       },
     ],
-    discussions: [
+    conclusion:
+      "Growth comes from honest stories about money, and viewers already ask for the next episode. Ads and the accent joke are the main complaints, so space out sponsored posts.",
+    ideas: [
       {
-        title: "The minimum-wage series is the breakout",
-        summary:
-          "Widely shared and praised as honest; several outlets and threads quote it. Viewers ask for a part two.",
-        sentiment: "positive",
-        volume: 1840,
-        sources: ["TikTok comments", "Reddit r/Romania", "YouTube"],
+        title: "The last week on minimum wage",
+        detail: "The most requested follow-up.",
+        idea: {
+          title: "One month on minimum wage: the last week",
+          text: "The final episode of the minimum-wage series. I show every receipt, what I could not afford, and answer the most liked questions.",
+        },
       },
       {
-        title: "Too many sponsored posts lately",
-        summary:
-          "A recurring complaint since October: viewers count ads in a row and say the tone feels less personal.",
-        sentiment: "negative",
-        volume: 920,
-        sources: ["Instagram comments", "X"],
+        title: "Tanti Geta every Friday",
+        detail: "Viewers ask to make the character a weekly series.",
+        idea: {
+          title: "Tanti Geta goes to the gym",
+          text: "A weekly Friday sketch with Tanti Geta. In the first one she tries a treadmill and gives advice to the trainer.",
+        },
       },
       {
-        title: "Recurring character ‘Tanti Geta’",
-        summary:
-          "Fans love the character, quote lines and make duets; some ask for a separate series.",
-        sentiment: "positive",
-        volume: 760,
-        sources: ["TikTok duets", "Instagram"],
-      },
-      {
-        title: "Debate about a joke on regional accents",
-        summary:
-          "A September clip split viewers: most found it affectionate, a vocal minority felt mocked. Mostly settled.",
-        sentiment: "mixed",
-        volume: 430,
-        sources: ["TikTok comments", "Facebook groups"],
-      },
-      {
-        title: "Posting consistency",
-        summary:
-          "Fans notice gaps on YouTube; ‘where is the weekly vlog?’ appears under most recent posts.",
-        sentiment: "mixed",
-        volume: 310,
-        sources: ["YouTube comments"],
-      },
-    ],
-    views,
-    conclusion: `${name} is growing, but unevenly: ${platformMeta(lead.platform).label} carries most of the momentum while the other channels mainly re-use it. The core audience is young and loyal, and the clearest growth signals come from viewers who want honest, money-related stories and from Romanians abroad. The main risk is trust: the complaint about sponsored content is the largest negative conversation and the beauty audience is drifting. Leaning into the formats that earned praise, while spacing out brand work, should keep growth without eroding the core.`,
-    tips: [
-      {
-        title: "Ship part two of the minimum-wage series",
-        detail:
-          "It is the most-discussed topic and the source of both emerging audiences. Announce it in a pinned comment this week.",
-        priority: "high",
-      },
-      {
-        title: "Space out sponsored posts",
-        detail:
-          "Keep at least two organic posts between ads and say so openly; it answers the biggest complaint directly.",
-        priority: "high",
-      },
-      {
-        title: "Add English subtitles to top clips",
-        detail:
-          "The diaspora segment grows fastest and asks for them; it also opens non-Romanian reach.",
-        priority: "medium",
-      },
-      {
-        title: "Give Tanti Geta a recurring slot",
-        detail:
-          "A fixed day for the character turns duets and quotes into a habit.",
-        priority: "medium",
-      },
-      {
-        title: "Repurpose to YouTube weekly",
-        detail:
-          "Compile the week’s shorts into one vlog to close the consistency gap with little extra work.",
-        priority: "low",
+        title: "Accents, with locals in the video",
+        detail: "Answers the people who felt mocked.",
+        idea: {
+          title: "Locals rate my accent",
+          text: "I repeat the accent video, but with guests from each region. They correct me and teach me one real phrase.",
+        },
       },
     ],
     generatedAt: Date.now(),
   };
 }
 
-const commentPool: Record<string, Omit<PostComment, "id">[]> = {
-  positive: [
-    {
-      author: "andreea.p",
-      text: "this is literally me every monday 😭",
-      sentiment: "positive",
-      likes: 412,
-    },
-    {
-      author: "vlad_m",
-      text: "part 2 please, I need to know how it ends",
-      sentiment: "positive",
-      likes: 233,
-    },
-    {
-      author: "irina.c",
-      text: "sent this to my whole group chat",
-      sentiment: "positive",
-      likes: 187,
-    },
-    {
-      author: "rares.d",
-      text: "the editing on this one is next level",
-      sentiment: "positive",
-      likes: 96,
-    },
-  ],
-  neutral: [
-    {
-      author: "bianca.t",
-      text: "what song is this?",
-      sentiment: "mixed",
-      likes: 41,
-    },
-    {
-      author: "cosmin88",
-      text: "where was this filmed?",
-      sentiment: "mixed",
-      likes: 18,
-    },
-  ],
-  negative: [
-    {
-      author: "ioana.r",
-      text: "not funny for people who actually live there tbh",
-      sentiment: "negative",
-      likes: 301,
-    },
-    {
-      author: "mihai_s",
-      text: "another ad… unfollowing soon",
-      sentiment: "negative",
-      likes: 144,
-    },
-    {
-      author: "elena.v",
-      text: "this stereotype is getting old",
-      sentiment: "negative",
-      likes: 220,
-    },
-  ],
-};
-let commentSeq = 0;
-export function makeComment(
-  kind: "positive" | "neutral" | "negative",
-  r = Math.random,
-  selly = false,
-): PostComment {
-  const pool = (selly ? sellyComments : commentPool)[kind];
-  return { ...pool[Math.floor(r() * pool.length)], id: `c${++commentSeq}` };
-}
-
 const hour = 3600_000;
 export function mockPosts(channels: Channel[], now = Date.now()): Post[] {
   if (isSellyChannels(channels)) {
-    const r = seeded(hash("selly"));
     const own = new Set(channels.map((c) => c.platform));
-    return sellyPosts(now)
-      .filter((p) => own.has(p.platform))
-      .map((p) => ({
-        ...p,
-        recentComments: [
-          makeComment(
-            p.sentiment.negative > 30 ? "negative" : "positive",
-            r,
-            true,
-          ),
-          makeComment("positive", r, true),
-          makeComment("neutral", r, true),
-          makeComment(
-            p.sentiment.negative > 20 ? "negative" : "positive",
-            r,
-            true,
-          ),
-        ],
-      }));
+    return sellyPosts(now).filter((p) => own.has(p.platform));
   }
   const ps = channels.map((c) => c.platform);
   const pick = (i: number) => ps[i % ps.length];
-  const r = seeded(hash(ps.join()));
-  const timeline = (n: number, peak: number) =>
-    Array.from({ length: n }, (_, i) =>
-      Math.round(peak * Math.min(1, (i + 1) / 4) * (0.7 + r() * 0.5)),
-    );
-  const base: Omit<Post, "recentComments">[] = [
+  return [
     {
       id: "p-wage2",
       platform: pick(0),
-      title: "One month on minimum wage — week 3",
+      title: "One month on minimum wage: week 3",
       publishedAt: now - 5 * hour,
       durationSec: 74,
-      views: 412000,
-      likes: 51000,
-      comments: 3120,
+      views: 412_000,
+      likes: 51_000,
+      comments: 3_120,
       sentiment: { positive: 81, neutral: 12, negative: 7 },
-      viewsTimeline: timeline(5, 90000),
-      summary:
-        "Performing well above your average. Viewers relate to the grocery-budget segment and are tagging friends; the main request is for the final episode.",
+      summary: "Well above your average. Viewers want the final episode.",
       keyMoments: [
-        { time: "0:04", note: "Receipt reveal hook — retention spike" },
-        { time: "0:31", note: "Grocery haul, most quoted line" },
-        { time: "1:02", note: "Cliffhanger ending, drives ‘part 4?’ comments" },
+        { time: "0:04", note: "The receipt: most people stay to watch" },
+        { time: "0:31", note: "Grocery shopping: the most quoted line" },
+        { time: "1:02", note: "Open ending: starts the ‘part 4?’ comments" },
       ],
       themes: [
         {
-          label: "Asking for the next episode",
+          label: "The next episode",
           share: 34,
           sentiment: "positive",
-          example: "part 4 when??",
+          ask: true,
+          comments: [
+            { text: "part 4 when??", likes: 412 },
+            { text: "I need to know how the month ends", likes: 233 },
+          ],
         },
         {
-          label: "Relatable money struggles",
+          label: "Honest about money",
           share: 29,
           sentiment: "positive",
-          example: "this is my exact budget",
+          comments: [
+            { text: "this is my exact budget", likes: 318 },
+            { text: "finally someone shows real prices", likes: 150 },
+          ],
         },
         {
-          label: "Price comparisons abroad",
+          label: "Prices abroad",
           share: 11,
           sentiment: "mixed",
-          example: "in Germany this is 3x",
+          comments: [
+            { text: "in Germany this is 3x", likes: 96 },
+            { text: "do this in London next", likes: 44 },
+          ],
         },
       ],
     },
@@ -469,43 +305,39 @@ export function mockPosts(channels: Channel[], now = Date.now()): Post[] {
       title: "Ordering coffee in every region of Romania",
       publishedAt: now - 9 * hour,
       durationSec: 48,
-      views: 268000,
-      likes: 19000,
-      comments: 2410,
+      views: 268_000,
+      likes: 19_000,
+      comments: 2_410,
       sentiment: { positive: 46, neutral: 16, negative: 38 },
-      viewsTimeline: timeline(9, 30000),
-      summary:
-        "High reach but comments are splitting. A growing group from Moldova and the north-east say the accent impression is mocking, and their comments get many likes.",
+      summary: "Many views, but the comments are splitting into two camps.",
       keyMoments: [
-        { time: "0:09", note: "Transylvania bit — well received" },
-        {
-          time: "0:22",
-          note: "Moldova impression — most negative replies point here",
-        },
-        { time: "0:40", note: "Ending — neutral" },
+        { time: "0:09", note: "Transylvania part: well received" },
+        { time: "0:22", note: "Moldova part: most complaints point here" },
       ],
       themes: [
         {
-          label: "Feeling mocked (Moldova accent)",
+          label: "Feeling mocked",
           share: 31,
           sentiment: "negative",
-          example: "not funny for people who actually live there",
+          comments: [
+            {
+              text: "not funny for people who actually live there",
+              likes: 301,
+            },
+            { text: "this stereotype is getting old", likes: 220 },
+          ],
         },
         {
-          label: "Loving the impressions",
+          label: "The impressions",
           share: 37,
           sentiment: "positive",
-          example: "the Cluj one is spot on 😂",
-        },
-        {
-          label: "Defending the creator",
-          share: 12,
-          sentiment: "mixed",
-          example: "it’s a joke, relax",
+          comments: [
+            { text: "the Cluj one is spot on 😂", likes: 264 },
+            { text: "sent this to my whole family", likes: 187 },
+          ],
         },
       ],
-      escalateTo: 48,
-      flag: "Offence pattern: 31% of comments from one region say they feel mocked; the top 3 most-liked comments are critical.",
+      flag: "31% of comments come from people who feel mocked.",
     },
     {
       id: "p-sponsor",
@@ -513,35 +345,33 @@ export function mockPosts(channels: Channel[], now = Date.now()): Post[] {
       title: "My night routine (ad)",
       publishedAt: now - 26 * hour,
       durationSec: 62,
-      views: 96000,
-      likes: 4100,
+      views: 96_000,
+      likes: 4_100,
       comments: 690,
       sentiment: { positive: 41, neutral: 27, negative: 32 },
-      viewsTimeline: timeline(12, 4000),
-      summary:
-        "Below average. The product itself gets neutral reactions; the negative share comes from viewers tired of consecutive sponsored posts.",
+      summary: "Below average. Viewers are tired of ads in a row.",
       keyMoments: [
-        { time: "0:03", note: "Product shown immediately — early drop-off" },
-        { time: "0:35", note: "Personal story part — retention recovers" },
+        { time: "0:03", note: "Product first: many leave early" },
+        { time: "0:35", note: "Personal story: viewers come back" },
       ],
       themes: [
         {
           label: "Too many ads",
           share: 28,
           sentiment: "negative",
-          example: "another ad… unfollowing soon",
+          comments: [
+            { text: "another ad… unfollowing soon", likes: 144 },
+            { text: "third sponsored post this week", likes: 89 },
+          ],
         },
         {
-          label: "Product questions",
-          share: 22,
-          sentiment: "mixed",
-          example: "is it good for oily skin?",
-        },
-        {
-          label: "Liked the personal part",
+          label: "The personal part",
           share: 18,
           sentiment: "positive",
-          example: "loved the story about your mom",
+          comments: [
+            { text: "loved the story about your mom", likes: 73 },
+            { text: "more of this, less product", likes: 52 },
+          ],
         },
       ],
     },
@@ -551,319 +381,173 @@ export function mockPosts(channels: Channel[], now = Date.now()): Post[] {
       title: "Tanti Geta discovers ChatGPT",
       publishedAt: now - 50 * hour,
       durationSec: 55,
-      views: 731000,
-      likes: 98000,
-      comments: 5400,
+      views: 731_000,
+      likes: 98_000,
+      comments: 5_400,
       sentiment: { positive: 88, neutral: 9, negative: 3 },
-      viewsTimeline: timeline(16, 60000),
-      summary:
-        "One of your best posts this quarter. Duets and quotes keep it circulating two days later.",
+      summary: "One of your best posts this quarter. People keep quoting it.",
       keyMoments: [
-        { time: "0:06", note: "First prompt — big laugh moment" },
-        { time: "0:44", note: "Punchline, most duetted segment" },
+        { time: "0:06", note: "First question: the biggest laugh" },
+        { time: "0:44", note: "Last line: the most repeated" },
       ],
       themes: [
         {
-          label: "Quoting Tanti Geta",
+          label: "Tanti Geta",
           share: 41,
           sentiment: "positive",
-          example: "„dragă, e deștept ăsta”",
+          comments: [
+            { text: "dragă, e deștept ăsta 😂😂", likes: 702 },
+            { text: "Geta for president", likes: 388 },
+          ],
         },
         {
-          label: "Asking for a series",
+          label: "A weekly Geta series",
           share: 23,
           sentiment: "positive",
-          example: "make this a weekly thing",
+          ask: true,
+          comments: [
+            { text: "make this a weekly thing", likes: 455 },
+            { text: "send her to the gym next", likes: 167 },
+          ],
         },
       ],
     },
     {
       id: "p-vlog",
-      platform: pick(3) ?? pick(1),
+      platform: pick(3),
       title: "Weekly vlog: moving flats",
       publishedAt: now - 76 * hour,
       durationSec: 840,
-      views: 54000,
-      likes: 3900,
+      views: 54_000,
+      likes: 3_900,
       comments: 410,
       sentiment: { positive: 70, neutral: 24, negative: 6 },
-      viewsTimeline: timeline(20, 900),
-      summary:
-        "Steady. Long-form fans are happy it is back; reach is limited mostly to existing subscribers.",
+      summary: "Steady. Long-time viewers are happy the vlog is back.",
       keyMoments: [
-        { time: "2:10", note: "Apartment tour — highest retention" },
-        { time: "9:40", note: "Drop-off during furniture shopping" },
+        { time: "2:10", note: "Flat tour: the most watched part" },
+        { time: "9:40", note: "Furniture shopping: many leave here" },
       ],
       themes: [
         {
-          label: "Glad the vlog is back",
+          label: "The vlog is back",
           share: 36,
           sentiment: "positive",
-          example: "missed these!",
+          comments: [
+            { text: "missed these!", likes: 61 },
+            { text: "perfect with my Sunday coffee", likes: 33 },
+          ],
         },
         {
-          label: "Shorter please",
+          label: "Shorter vlogs",
           share: 12,
           sentiment: "mixed",
-          example: "could be 8 minutes",
+          ask: true,
+          comments: [
+            { text: "could be 8 minutes", likes: 27 },
+            { text: "skip the shopping part", likes: 12 },
+          ],
         },
       ],
     },
   ];
-  return base.map((p) => ({
-    ...p,
-    recentComments: [
-      makeComment(p.sentiment.negative > 30 ? "negative" : "positive", r),
-      makeComment("positive", r),
-      makeComment("neutral", r),
-      makeComment(p.sentiment.negative > 25 ? "negative" : "positive", r),
-    ],
-  }));
 }
 
-/** New posts that “arrive” while the Posts tab is open. */
-export const incomingFor = (channels: Channel[]) =>
-  isSellyChannels(channels) ? sellyIncoming : incomingPosts;
-const incomingPosts: Omit<
-  Post,
-  "platform" | "publishedAt" | "recentComments"
->[] = [
+const localsJoin = /\blocals?\b|guests?\b|from each region/i;
+const genericSignals: Signal[] = [
   {
-    id: "p-live-1",
-    title: "Reacting to your comments about my accent video",
-    durationSec: 39,
-    views: 0,
-    likes: 0,
-    comments: 0,
-    sentiment: { positive: 60, neutral: 30, negative: 10 },
-    viewsTimeline: [0],
-    summary: "Just published. Early signal is collecting.",
-    keyMoments: [{ time: "0:05", note: "Direct address to viewers" }],
-    themes: [
-      {
-        label: "Appreciate the response",
-        share: 40,
-        sentiment: "positive",
-        example: "respect for addressing it",
-      },
-    ],
+    when: /minimum wage|receipt|budget|money|salary|\bcosts?\b|bani/i,
+    points: 14,
+    who: "Budget viewers",
+    why: "Honest money stories are what they praise most.",
+    theme: "Honest about money",
+    opinion: "“This is my exact budget.”",
+    tone: "positive",
   },
   {
-    id: "p-live-2",
-    title: "Tanti Geta goes to the gym",
-    durationSec: 51,
-    views: 0,
-    likes: 0,
-    comments: 0,
-    sentiment: { positive: 75, neutral: 20, negative: 5 },
-    viewsTimeline: [0],
-    summary: "Just published. Early signal is collecting.",
-    keyMoments: [{ time: "0:12", note: "Treadmill gag" }],
-    themes: [
-      {
-        label: "Quoting Tanti Geta",
-        share: 45,
-        sentiment: "positive",
-        example: "Geta for president",
-      },
-    ],
+    when: /next|final|last week|\bpart\b|weekly|series|episode|every friday/i,
+    points: 10,
+    who: "Students 18–24",
+    why: "They already ask for the next episode.",
+    theme: "The next episode",
+    opinion: "“Finally, the next one.”",
+    tone: "positive",
+  },
+  {
+    when: /geta|sketch|character/i,
+    points: 12,
+    who: "Fans of Tanti Geta",
+    why: "They quote the character under every clip.",
+    theme: "Tanti Geta",
+    opinion: "“Geta for president.”",
+    tone: "positive",
+  },
+  {
+    when: localsJoin,
+    points: 12,
+    who: "People from the regions",
+    why: "They get a voice instead of being the joke.",
+    theme: "Feeling mocked",
+    opinion: "“Respect for inviting real people.”",
+    tone: "positive",
+  },
+  {
+    when: /abroad|london|germany|italy|subtitles/i,
+    points: 8,
+    who: "Romanians abroad",
+    why: "They compare prices and share clips about home.",
+    theme: "Prices abroad",
+    opinion: "“Do this in London next.”",
+    tone: "positive",
+  },
+  {
+    when: /vlog|day in|morning|routine/i,
+    points: 6,
+    who: "Long-time viewers",
+    why: "They are happy when the vlog returns.",
+    theme: "The vlog is back",
+    opinion: "“Missed these!”",
+    tone: "positive",
+  },
+  {
+    when: /\bads?\b|sponsor|\bbrand|\bapp\b|promo|discount/i,
+    points: -14,
+    who: "Viewers tired of ads",
+    why: "They count sponsored posts and say so.",
+    theme: "Too many ads",
+    improve:
+      "Say it is sponsored at the start, and post two clips without ads first.",
+    opinion: "“Another ad.” Some stop watching.",
+    tone: "negative",
+  },
+  {
+    when: /accent|region|moldova|stereotyp/i,
+    unless: localsJoin,
+    points: -15,
+    who: "People from the regions",
+    why: "The last accent video made them feel mocked.",
+    theme: "Feeling mocked",
+    improve: "Put someone from each region in the video.",
+    opinion: "“Not funny for people who live there.”",
+    tone: "negative",
+  },
+];
+const genericVersions: Idea[] = [
+  {
+    title: "My last week on minimum wage",
+    text: "The final episode of the minimum-wage series. I show every receipt from the last week and what I could not afford.",
+  },
+  {
+    title: "Minimum wage, paid with one app",
+    text: "The final episode of the minimum-wage series. A budget app sponsors it, and I pay for everything with the app.",
+  },
+  {
+    title: "Minimum wage in the capital",
+    text: "I repeat the minimum-wage challenge in an expensive city and compare the prices side by side.",
   },
 ];
 
-export const topFollowersFor = (channels: Channel[]) =>
-  isSellyChannels(channels) ? sellyTopFollowers : topFollowers;
-const topFollowers: TopFollower[] = [
-  {
-    id: "f1",
-    name: "Andreea Pop",
-    handle: "andreea.p",
-    platform: "tiktok",
-    segment: "Gen Z students",
-    engagement: 96,
-  },
-  {
-    id: "f2",
-    name: "Vlad Marin",
-    handle: "vlad_m",
-    platform: "instagram",
-    segment: "Young professionals",
-    engagement: 91,
-  },
-  {
-    id: "f3",
-    name: "Irina Costea",
-    handle: "irina.c",
-    platform: "tiktok",
-    segment: "Gen Z students",
-    engagement: 88,
-  },
-  {
-    id: "f4",
-    name: "Radu Dinu",
-    handle: "radu.london",
-    platform: "instagram",
-    segment: "Diaspora (UK, DE, IT)",
-    engagement: 84,
-  },
-  {
-    id: "f5",
-    name: "Bianca Toma",
-    handle: "bianca.t",
-    platform: "youtube",
-    segment: "Budget & side-hustle viewers",
-    engagement: 80,
-  },
-  {
-    id: "f6",
-    name: "Elena Vasile",
-    handle: "elena.v",
-    platform: "instagram",
-    segment: "Beauty & routine fans",
-    engagement: 77,
-  },
-];
-
-export function mockSandbox(
-  link: string,
-  title: string,
-  goal: string,
-  selly = false,
-): SandboxResult {
-  const r = seeded(hash(link + title));
-  const score = Math.round(58 + r() * 30);
-  const reach = Math.round((selly ? 300 : 180) + r() * 400);
-  if (link.includes(sellyPilotVideoId)) return sellyPilotPrediction(link);
-  const persona = selly ? sellySandboxAudience(r) : {};
-  return {
-    id: crypto.randomUUID(),
-    link,
-    title: title || "Untitled clip",
-    createdAt: Date.now(),
-    score,
-    verdict:
-      score >= 75
-        ? "Likely to land well with your core audience and to pull in new viewers. Publish, ideally in the evening slot."
-        : "Promising, but the first seconds and one joke carry risk. Fix the opening and re-test before publishing.",
-    predictedViews: [reach * 1000, Math.round(reach * 2.3) * 1000],
-    targetAudience: [
-      {
-        name: "Gen Z students",
-        fit: Math.round(78 + r() * 18),
-        why: "Fast pacing, relatable everyday situation, quotable line at 0:18.",
-      },
-      {
-        name: "Diaspora (UK, DE, IT)",
-        fit: Math.round(60 + r() * 25),
-        why: "Strong ‘home’ references; would share with family abroad.",
-      },
-      {
-        name: "Young professionals",
-        fit: Math.round(45 + r() * 25),
-        why: "Topic fits, but the length may be too long for a lunch-break scroll.",
-      },
-    ],
-    reactions: [
-      {
-        segment: "Gen Z students",
-        score: Math.round(55 + r() * 35),
-        stayProbability: 97,
-        quote: "This is so us, tagging the whole group.",
-      },
-      {
-        segment: "Young professionals",
-        score: Math.round(20 + r() * 40),
-        stayProbability: 93,
-        quote: "Funny, but I would skip the intro.",
-      },
-      {
-        segment: "Beauty & routine fans",
-        score: Math.round(-25 + r() * 30),
-        stayProbability: 82,
-        quote: "Miss the routine videos, this isn’t for me.",
-      },
-    ],
-    gains: [
-      {
-        segment: "Diaspora viewers",
-        size: "+3–6k followers",
-        why: "Shareable nostalgia; mostly reached through family group chats.",
-      },
-      {
-        segment: goal
-          ? `People interested in ${goal.toLowerCase()}`
-          : "Comedy-sketch fans",
-        size: "+1–3k followers",
-        why: "Format matches what they already follow on the For You feed.",
-      },
-    ],
-    risks: [
-      {
-        segment: "Beauty & routine fans",
-        size: "−0.5–1k followers",
-        why: "Another non-beauty post continues their drift; not caused by this clip alone.",
-      },
-    ],
-    moments: [
-      {
-        time: "0:00–0:03",
-        note: "Opening is slow; predicted 28% swipe-away",
-        tone: "negative",
-      },
-      {
-        time: "0:18",
-        note: "Strongest line, likely to be quoted in comments",
-        tone: "positive",
-      },
-      {
-        time: "0:34",
-        note: "Regional joke — could read as mocking to some viewers",
-        tone: "mixed",
-      },
-      {
-        time: "0:50",
-        note: "Ending invites a follow-up, good for a series",
-        tone: "positive",
-      },
-    ],
-    suggestions: [
-      "Start on the 0:18 line and cut the first three seconds.",
-      "Soften or reframe the 0:34 regional joke so the region is in on it.",
-      "Add English captions; the diaspora segment is the most likely to share.",
-      "Pin a question comment that invites viewers to suggest part two.",
-    ],
-    ...persona,
-  };
-}
-
-const feedbackPool = [
-  {
-    rating: 5,
-    text: "Loved it, the line at 0:18 is going to be everywhere.",
-    wouldShare: true,
-  },
-  {
-    rating: 4,
-    text: "Funny! The start felt a bit slow though.",
-    wouldShare: true,
-  },
-  {
-    rating: 3,
-    text: "Good, but the joke about the region might annoy some people.",
-    wouldShare: false,
-  },
-  { rating: 5, text: "Sent it to my mom immediately 😂", wouldShare: true },
-  { rating: 4, text: "Would watch a part two for sure.", wouldShare: true },
-  {
-    rating: 2,
-    text: "Not my kind of video, I follow you for the routines.",
-    wouldShare: false,
-  },
-];
-export function mockFeedback(
-  follower: TopFollower,
-  i: number,
-): FollowerFeedback {
-  const pool = follower.id.startsWith("s-") ? sellyFeedback : feedbackPool;
-  const f = pool[(hash(follower.id) + i) % pool.length];
-  return { ...f, followerId: follower.id, receivedAt: Date.now() };
-}
+export const signalsFor = (channels: Channel[]) =>
+  isSellyChannels(channels) ? sellySignals : genericSignals;
+/** Sample versions of one idea, for trying the test and the comparison. */
+export const exampleVersions = (channels: Channel[]) =>
+  isSellyChannels(channels) ? sellyVersions : genericVersions;

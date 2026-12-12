@@ -924,3 +924,63 @@
 .cr-moments > li {
   color: var(--ink);
 }
+.cr-about .cr-lead a {
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+}
+.cr-about .cr-lead a:hover {
+  text-decoration-color: var(--accent);
+}
+.cr-more > summary {
+  cursor: pointer;
+  margin-top: 4px;
+  list-style-position: inside;
+}
+.cr-more[open] > summary {
+  margin-bottom: 4px;
+}
+.cr-more > p {
+  margin: 2px 0 4px;
+}
+.cr-more-link {
+  display: block;
+  margin-top: 4px;
+  color: var(--accent);
+  text-decoration: underline;
+}
+.cr-tips > li {
+  align-items: baseline;
+}
+.cr-tips .cr-more > summary {
+  margin-top: 0;
+}
+.cr-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 240px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  font-size: 11px;
+}
+.cr-tooltip em {
+  margin-top: 4px;
+  font-style: normal;
+  color: var(--muted);
+}
+.hl-about-link {
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+}
+.hl-about-link:hover {
+  text-decoration-color: var(--accent);
+}
+.hl-recs > li .hl-disclosure,
+.hl-recs > li details {
+  min-width: 0;
+}

@@ -200,8 +200,22 @@ export function mockOverview(channels: Channel[]): CreatorOverview {
     });
     return point;
   });
+  const reactions = months.map((month, i) => {
+    const negative = i === 3 ? 21 : Math.round(8 + r() * 8);
+    const mixed = Math.round(18 + r() * 8);
+    return {
+      month,
+      positive: 100 - negative - mixed,
+      mixed,
+      negative,
+      event: i === 3 ? "Complaints about too many sponsored posts" : undefined,
+    };
+  });
   return {
     name,
+    role: "lifestyle and comedy creator",
+    reactions,
+    reactionsNote: "Tone of comments and mentions, AI estimate.",
     description: `${name} is a lifestyle and comedy creator best known for short, unscripted day-in-the-life clips and recurring characters. Most reach comes from ${platformMeta(lead.platform).label}${
       channels.length > 1
         ? `, with ${channels
@@ -306,7 +320,7 @@ export function mockOverview(channels: Channel[]): CreatorOverview {
       },
     ],
     views,
-    conclusion: `${name} is growing, but unevenly: ${platformMeta(lead.platform).label} carries most of the momentum while the other channels mainly re-use it. The core audience is young and loyal, and the clearest growth signals come from viewers who want honest, money-related stories and from Romanians abroad. The main risk is trust: the complaint about sponsored content is the largest negative conversation and the beauty audience is drifting. Leaning into the formats that earned praise, while spacing out brand work, should keep growth without eroding the core.`,
+    conclusion: `${name} is growing, mostly through ${platformMeta(lead.platform).label}, with a young and loyal core audience. The biggest opportunity is honest, money-related stories; the biggest risk is trust, driven by complaints about too many sponsored posts.`,
     tips: [
       {
         title: "Ship part two of the minimum-wage series",

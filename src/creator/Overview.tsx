@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { ArrowDownRight, ArrowUpRight, RefreshCw } from "lucide-react";
 import {
+  Bar,
+  BarChart,
   CartesianGrid,
   Line,
   LineChart,
@@ -15,8 +17,54 @@ import { go } from "../research/state";
 import { useMode } from "../live/mode";
 import { useCreator } from "./store";
 import { platformMeta } from "./mock";
-import { PlatformBadge, Steps, compact } from "./shared";
-import type { AudienceSegment, CreatorOverview, Sentiment } from "./types";
+import { Steps, compact } from "./shared";
+import type {
+  AudienceSegment,
+  CreatorOverview,
+  ReactionsPoint,
+  Sentiment,
+} from "./types";
+
+const precise = (n: number) =>
+  new Intl.NumberFormat("en", {
+    notation: "compact",
+    maximumFractionDigits: 2,
+  }).format(n);
+
+function TipItem({
+  t,
+}: {
+  t: { title: string; detail: string; priority: string };
+}) {
+  return (
+    <li>
+      <span className={`cr-priority ${t.priority}`}>{t.priority}</span>
+      <Disclosure summary={<strong>{t.title}</strong>}>
+        <small>{t.detail}</small>
+      </Disclosure>
+    </li>
+  );
+}
+
+function ReactionsTooltip({
+  active,
+  payload,
+}: {
+  active?: boolean;
+  payload?: { payload: ReactionsPoint }[];
+}) {
+  const p = payload?.[0]?.payload;
+  if (!active || !p) return null;
+  return (
+    <div className="cr-tooltip">
+      <strong>{p.month}</strong>
+      <span className="cr-up">{p.positive}% positive</span>
+      <span>{p.mixed}% mixed</span>
+      <span className="cr-down">{p.negative}% negative</span>
+      {p.event && <em>{p.event}</em>}
+    </div>
+  );
+}
 
 function Growth({ value }: { value: number }) {
   return (
@@ -154,7 +202,6 @@ function OverviewBody({
   errorTitle?: string;
 }) {
   const channels = useCreator((s) => s.channels);
-  const [about, setAbout] = useState(false);
   const p = o.provenance ?? {};
   const series = channels.filter((c) =>
     o.views.some((v) => v[c.platform] != null),
@@ -176,29 +223,27 @@ function OverviewBody({
       <header className="hl-identity">
         <div>
           <h1>{o.name}</h1>
-          <p className={`hl-about ${about ? "open" : ""}`}>{o.description}</p>
-          {o.description.length > 180 && (
-            <button
-              className="text-link"
-              onClick={() => setAbout(!about)}
-              aria-expanded={about}
-            >
-              {about ? "Less" : "More"}
-            </button>
-          )}
-          <div className="hl-channels">
-            {channels.map((c) => (
-              <a
-                key={c.id}
-                href={c.url}
-                target="_blank"
-                rel="noreferrer"
-                className="hl-channel"
-              >
-                <PlatformBadge platform={c.platform} /> @{c.handle}
-                <span className="muted">{compact(c.followers)}</span>
-              </a>
+          <p className="hl-about open">
+            {o.name} is {/^[aeiou]/i.test(o.role ?? "creator") ? "an" : "a"}{" "}
+            {o.role ?? "creator"} with{" "}
+            {channels.map((c, i) => (
+              <span key={c.id}>
+                {i > 0 && (i === channels.length - 1 ? " and " : ", ")}
+                <a
+                  className="hl-about-link"
+                  href={c.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {precise(c.followers)}{" "}
+                  {c.platform === "youtube" ? "subscribers" : "followers"} on{" "}
+                  {platformMeta(c.platform).label}
+                </a>
+              </span>
             ))}
+            .
+          </p>
+          <div className="hl-channels">
             <button className="text-link" onClick={() => go("artist/channels")}>
               Edit channels
             </button>
@@ -254,43 +299,27 @@ function OverviewBody({
         ))}
       </dl>
 
-      <div className="hl-ov-grid">
-        <section className="hl-ov-summary">
-          <h2 className="hl-h3">Executive summary</h2>
-          <p className="hl-editorial">{o.conclusion}</p>
-          <h2 className="hl-h3">Recommendations</h2>
-          <ol className="hl-recs">
-            {tips.slice(0, 3).map((t) => (
-              <li key={t.title}>
-                <span className={`cr-priority ${t.priority}`}>
-                  {t.priority}
-                </span>
-                <div>
-                  <strong>{t.title}</strong>
-                  <small>{t.detail}</small>
-                </div>
-              </li>
-            ))}
-          </ol>
-          {tips.length > 3 && (
-            <Disclosure summary={`${tips.length - 3} more`}>
-              <ol className="hl-recs">
-                {tips.slice(3).map((t) => (
-                  <li key={t.title}>
-                    <span className={`cr-priority ${t.priority}`}>
-                      {t.priority}
-                    </span>
-                    <div>
-                      <strong>{t.title}</strong>
-                      <small>{t.detail}</small>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </Disclosure>
-          )}
-        </section>
+      <section className="hl-ov-summary">
+        <h2 className="hl-h3">Executive summary</h2>
+        <p className="hl-editorial">{o.conclusion}</p>
+        <h2 className="hl-h3">Recommendations</h2>
+        <ol className="hl-recs">
+          {tips.slice(0, 3).map((t) => (
+            <TipItem key={t.title} t={t} />
+          ))}
+        </ol>
+        {tips.length > 3 && (
+          <Disclosure summary={`${tips.length - 3} more`}>
+            <ol className="hl-recs">
+              {tips.slice(3).map((t) => (
+                <TipItem key={t.title} t={t} />
+              ))}
+            </ol>
+          </Disclosure>
+        )}
+      </section>
 
+      <div className="hl-ov-grid even">
         <section className="hl-ov-chart">
           <div className="row between">
             <h2 className="hl-h3">Views per month</h2>
@@ -344,6 +373,62 @@ function OverviewBody({
           )}
           <p className="small muted">{o.viewsNote ?? "Last 6 months."}</p>
         </section>
+        {o.reactions && (
+          <section className="hl-ov-chart">
+            <h2 className="hl-h3">Reactions per month</h2>
+            <div
+              className="cr-chart"
+              role="img"
+              aria-label="Stacked bar chart of positive, mixed and negative reactions per month"
+            >
+              <ResponsiveContainer width="100%" height={190}>
+                <BarChart
+                  data={o.reactions}
+                  margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+                >
+                  <CartesianGrid stroke="#e7e2d9" vertical={false} />
+                  <XAxis
+                    dataKey="month"
+                    tickLine={false}
+                    axisLine={false}
+                    fontSize={10}
+                  />
+                  <YAxis
+                    tickFormatter={(v: number) => `${v}%`}
+                    tickLine={false}
+                    axisLine={false}
+                    fontSize={10}
+                    width={36}
+                    domain={[0, 100]}
+                  />
+                  <Tooltip content={<ReactionsTooltip />} />
+                  <Bar
+                    dataKey="positive"
+                    name="Positive"
+                    stackId="r"
+                    fill="#357a57"
+                  />
+                  <Bar
+                    dataKey="mixed"
+                    name="Mixed"
+                    stackId="r"
+                    fill="#d8c3a0"
+                  />
+                  <Bar
+                    dataKey="negative"
+                    name="Negative"
+                    stackId="r"
+                    fill="#b74a2d"
+                    radius={[3, 3, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <p className="small muted">
+              {o.reactionsNote ?? "Tone of comments and mentions."}
+            </p>
+          </section>
+        )}
       </div>
 
       <div className="hl-ov-grid even">
@@ -394,6 +479,16 @@ function OverviewBody({
                   <small className="muted">
                     Sources: {d.sources.join(", ") || "not supplied"}
                   </small>
+                  {d.link && (
+                    <a
+                      className="cr-more-link small"
+                      href={d.link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {d.link.label}
+                    </a>
+                  )}
                 </Disclosure>
               </li>
             ))}

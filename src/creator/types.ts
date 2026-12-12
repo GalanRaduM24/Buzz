@@ -38,6 +38,8 @@ export interface Discussion {
   /** Mentions found during the scan, when known. */
   volume?: number;
   sources: string[];
+  /** Where to read it: a comment thread, video or article. */
+  link?: { label: string; url: string };
 }
 
 export interface Tip {
@@ -48,8 +50,20 @@ export interface Tip {
 
 export type ViewsPoint = { month: string } & Partial<Record<Platform, number>>;
 
+/** Tone of comments and mentions in a month, shares summing to 100. */
+export interface ReactionsPoint {
+  month: string;
+  positive: number;
+  mixed: number;
+  negative: number;
+  /** What drove the reactions that month. */
+  event?: string;
+}
+
 export interface CreatorOverview {
   name: string;
+  /** e.g. "Romanian influencer", "artist". */
+  role?: string;
   description: string;
   tags: string[];
   totalFollowers: number;
@@ -62,6 +76,8 @@ export interface CreatorOverview {
   /** Date the public data was collected. */
   asOf?: string;
   viewsNote?: string;
+  reactions?: ReactionsPoint[];
+  reactionsNote?: string;
   sources?: { label: string; url: string }[];
   generatedAt: number;
   /** Where each block came from. Missing keys render as "not supplied". */

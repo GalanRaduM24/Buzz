@@ -1,7 +1,8 @@
-// Selly (Andrei Șelaru). Public data collected from the web on 12 Dec 2026:
-// vidIQ channel stats, ro.wikipedia, Webstock 2025 coverage, HypeAuditor,
-// Romanian press on Beach, Please! and his civic videos. Audience shares,
-// comment themes and the live comment stream are model estimates.
+// Selly (Andrei Șelaru). Public data collected from the web on 12 Dec 2026,
+// limited to what matters for 2026–2027: vidIQ channel stats, HypeAuditor,
+// press coverage of NIBIRU, Beach, Please! 2026/2027 and the move of
+// “Fugiți de acasă” to VOYO. Audience shares, reaction shares, comment
+// themes and the live comment stream are model estimates.
 import type {
   Channel,
   CreatorOverview,
@@ -15,8 +16,8 @@ export const sellyHandles = /^(selly|sellyshow|andreiselaru)$/i;
 export const isSellyChannels = (channels: Channel[]) =>
   channels.some((c) => sellyHandles.test(c.handle));
 
-/** Public follower counts (YouTube: vidIQ 12 Dec 2026; Instagram: HypeAuditor;
- *  TikTok and Facebook: Webstock 2025 coverage). */
+/** Public follower counts (YouTube: vidIQ, 12 Dec 2026; Instagram:
+ *  HypeAuditor; TikTok and Facebook: latest public figures, Webstock). */
 export const sellyFollowers: Record<string, number> = {
   youtube: 3_950_000,
   instagram: 2_218_203,
@@ -45,6 +46,13 @@ export const sellyChannels: Omit<Channel, "id">[] = [
   },
 ];
 
+// Audience segment names, shared by the overview, HitLab and followers.
+const TEENS = "Teens 14–17";
+const YOUNG = "Young adults 18–25";
+const RAP = "Hip-hop & trap fans";
+const ABROAD = "Festival fans abroad (Bulgaria first)";
+const OLDER = "30+ audience (VOYO & NIBIRU festivals)";
+
 // YouTube views gained per month, 2026 (vidIQ monthly history).
 const youtubeMonthlyViews = [
   { month: "Jun", youtube: 18_260_000 },
@@ -55,136 +63,201 @@ const youtubeMonthlyViews = [
   { month: "Nov", youtube: 9_595_065 },
 ];
 
+// Tone of comments and mentions per month (model estimate), with the
+// public event that drove each month.
+const monthlyReactions = [
+  {
+    month: "Jun",
+    positive: 64,
+    mixed: 24,
+    negative: 12,
+    event: "Beach, Please! 2026 countdown, NIBIRU opening date",
+  },
+  {
+    month: "Jul",
+    positive: 52,
+    mixed: 25,
+    negative: 23,
+    event:
+      "Beach, Please! 2026: 600K+ participants, 9 criminal cases, 359 medical cases on day 3",
+  },
+  {
+    month: "Aug",
+    positive: 49,
+    mixed: 26,
+    negative: 25,
+    event: "NIBIRU season: traffic, noise and ‘airport prices’ in Costinești",
+  },
+  {
+    month: "Sep",
+    positive: 61,
+    mixed: 24,
+    negative: 15,
+    event: "NIBIRU closes with 2M+ visits (2.6M with the festival)",
+  },
+  {
+    month: "Oct",
+    positive: 47,
+    mixed: 27,
+    negative: 26,
+    event: "“Fugiți de acasă” S3 moves from YouTube to VOYO",
+  },
+  {
+    month: "Nov",
+    positive: 66,
+    mixed: 21,
+    negative: 13,
+    event:
+      "Lil Uzi Vert for 2027, Black Friday passes at 1 leu, Sofia tour stop",
+  },
+];
+
 export function sellyOverview(channels: Channel[]): CreatorOverview {
   const total = channels.reduce((s, c) => s + c.followers, 0);
   return {
     name: "Selly",
+    role: "Romanian influencer and entrepreneur",
     description:
-      "Andrei Șelaru (born 28 February 2001, Craiova) is one of Romania’s best-known YouTubers, posting since December 2012. He grew up on comedy sketch series such as “Tipuri de profesori” and “Dacă Google ar fi om”, formed the group 5GANG in 2017 and starred in the films “5GANG: Un altfel de Crăciun” (2019) and “Buzz House: The Movie” (2024). Today his channel is driven by formats like TESTUL POLIGRAF, and he is the founder and sole shareholder of Beach, Please!, the urban music festival in Costinești that opened the NIBIRU resort in July 2026. Webstock named him the most-followed public person in Romania for the second year running in 2025, with more than 8.5 million followers across platforms.",
-    tags: [
-      "Entertainment & formats",
-      "TESTUL POLIGRAF",
-      "Beach, Please! founder",
-      "Romanian",
-      "Since 2012",
-    ],
+      "Romanian YouTuber and founder of Beach, Please! and the NIBIRU resort in Costinești; in 2026 he moved “Fugiți de acasă” to VOYO and started an international tour for the 2027 festival.",
+    tags: ["TESTUL POLIGRAF", "Beach, Please!", "NIBIRU", "Fugiți de acasă"],
     totalFollowers: total,
     asOf: "12 Dec 2026",
-    viewsNote:
-      "YouTube views gained per month (vidIQ). Instagram and TikTok do not publish monthly view totals.",
+    viewsNote: "YouTube views gained per month, 2026 (vidIQ).",
+    reactions: monthlyReactions,
+    reactionsNote: "Tone of comments and mentions, AI estimate.",
     mainAudience: [
       {
-        name: "Teens 14–17",
-        share: 38,
-        growth: -2,
+        name: TEENS,
+        share: 36,
+        growth: -3,
         detail:
-          "The audience that grew up with the channel’s sketches and 5GANG; watches YouTube formats and TikTok clips, comments the most.",
+          "Grew up with the channel and watches TESTUL POLIGRAF; Beach, Please! keeps the minimum age at 14 in 2027 (14–15 only with a parent).",
         platforms: ["youtube", "tiktok"],
       },
       {
-        name: "Young adults 18–25",
-        share: 34,
-        growth: 4,
+        name: YOUNG,
+        share: 35,
+        growth: 5,
         detail:
-          "Core of the Beach, Please! crowd (Selly put minors at about 20% of festival attendees, the rest mostly 18–25); follows Instagram for festival news.",
-        platforms: ["instagram", "youtube"],
+          "The core of the 600,000+ people at Beach, Please! 2026 and NIBIRU’s summer crowd; follows every line-up announcement.",
+        platforms: ["instagram", "tiktok"],
       },
       {
-        name: "Romanian hip-hop & trap fans",
-        share: 15,
-        growth: 6,
+        name: RAP,
+        share: 16,
+        growth: 9,
         detail:
-          "Come for the guests on TESTUL POLIGRAF and the festival line-ups; share clips featuring artists.",
+          "Comes for the headliners: Yeat returns in 2027, Lil Uzi Vert is the first artist with a fee above €1M, plus Swae Lee.",
         platforms: ["tiktok", "instagram"],
       },
     ],
     emergingAudience: [
       {
-        name: "Summer & seaside travellers (NIBIRU)",
-        share: 6,
-        growth: 28,
+        name: ABROAD,
+        share: 5,
+        growth: 46,
         detail:
-          "NIBIRU stays open all summer, not just for the festival: a new, slightly older audience that follows for resort and travel content.",
+          "About 30,000 foreigners came in 2026, 6,000 from Bulgaria; almost 500 fans waited for Selly in the street in Sofia, and the tour continues to the UK and the US.",
         platforms: ["instagram"],
       },
       {
-        name: "First-time voters & civic-minded youth",
+        name: OLDER,
         share: 4,
-        growth: 19,
+        growth: 31,
         detail:
-          "Reached by his calls to vote in 2024–2025 and his long-running criticism of the education system; share these videos well beyond his usual audience.",
-        platforms: ["youtube", "instagram"],
+          "Reached by “Fugiți de acasă” on VOYO and by NIBIRU 2027’s Rock Days, Stardust and Retrograde festivals (Alternosfera, IRIS, ATC, Robin Thicke).",
+        platforms: ["instagram", "facebook"],
       },
     ],
     discussions: [
       {
-        title: "TESTUL POLIGRAF is the channel’s engine",
+        title: "NIBIRU’s first season beat expectations",
         summary:
-          "“MELEK vs. MELEK” (Apr 2026) reached 3.19M views, 7.1× the channel’s usual performance, and “Bogdan IBM vs. Danu” is the all-time top video with 3.95M. The latest episode, “BIE vs. ALIN” (6 Dec), passed 576K in under a week.",
+          "Over 2 million visits (2.6M with Beach, Please!), about 42,000 people a day and roughly 300 events between 16 July and early September. Organisers claim a €400M impact for Constanța county, with no public methodology.",
         sentiment: "positive",
-        sources: ["vidIQ channel stats"],
+        sources: ["Oficiul de Știri"],
+        link: {
+          label: "Read on Oficiul de Știri",
+          url: "https://oficiuldestiri.ro/cati-oameni-au-fost-la-nibiru-2026-si-cati-bani-ar-fi-adus-proiectul-in-economia-locala-selly-ne-am-depasit-toate-asteptarile",
+        },
       },
       {
-        title: "Beach, Please! 2026: biggest edition, opened NIBIRU",
+        title: "Costinești at its limits: traffic, prices, safety",
         summary:
-          "Fifth edition, 8–12 July 2026 in Costinești, with Playboi Carti, Future, Yeat, Don Toliver, Tyla and Quavo. Praised for scale; the press also reported many medical interventions, fines and nine criminal cases.",
-        sentiment: "mixed",
-        sources: ["Zile și Nopți", "iConcert", "Bugetul.ro"],
-      },
-      {
-        title: "Safety and minors after the 2025 edition",
-        summary:
-          "A teenager was badly hurt after jumping from the stage when urged by Destroy Loney; Selly called it irresponsible and said the artist would not be invited again. Explicit lyrics and parental waivers were debated widely.",
+          "The mayor says the resort was built for 50,000 people, not 150,000 at once; visitors complained about traffic, noise and ‘airport prices’ (beer at 18–24 lei). At Beach, Please! 2026, police opened 9 criminal cases and reported 359 medical cases on day three.",
         sentiment: "negative",
-        sources: ["Ziare.com", "Playtech", "DailyBusiness"],
+        sources: ["HotNews", "Bugetul.ro"],
+        link: {
+          label: "Read on HotNews",
+          url: "https://hotnews.ro/o-ciocnire-dintre-generatii-care-nu-a-mai-avut-loc-reportaj-de-la-nibiru-noua-statiune-de-pe-litoralul-romanesc-2323207",
+        },
       },
       {
-        title: "Most-followed public person in Romania",
+        title: "“Fugiți de acasă” leaves YouTube for VOYO",
         summary:
-          "Named at Webstock 2025 for the second year running, with 8.5M+ followers across YouTube, Instagram, TikTok and Facebook.",
-        sentiment: "positive",
-        sources: ["G4Media", "Zile și Nopți"],
-      },
-      {
-        title: "Civic voice: voting and education",
-        summary:
-          "Urged young people to vote, and to inform themselves first, in the 2024 and 2025 elections; has criticised the education system since 2020, including a speech at the European Parliament. Praised by many, attacked by others.",
+          "Season 3 streams on VOYO from 20 November 2026 with five influencer teams. Many fans pushed back: “On YouTube, the platform that made you grow, you don’t like it anymore?”",
         sentiment: "mixed",
-        sources: ["Digi24", "Euronews", "Adevărul", "EVZ"],
+        sources: ["Ziare.com", "VOYO"],
+        link: {
+          label: "Read on Ziare.com",
+          url: "https://ziare.com/selly/semnat-pro-tv-emisiune-premiera-2040387",
+        },
+      },
+      {
+        title: "Beach, Please! 2027 hype is already high",
+        summary:
+          "7–11 July 2027 in Costinești, with Lil Uzi Vert, Yeat and Swae Lee announced. The Black Friday drop sold 350 five-day passes at 1 leu; regular passes start at 758 lei.",
+        sentiment: "positive",
+        sources: ["Adevărul", "Funky Travel"],
+        link: {
+          label: "Read on Adevărul",
+          url: "https://adevarul.ro/showbiz/muzica/lil-uzi-vert-vine-la-beach-please-2027-de-black-2569332.html",
+        },
+      },
+      {
+        title: "TESTUL POLIGRAF carries the YouTube channel",
+        summary:
+          "“MELEK vs. MELEK” (April 2026) reached 3.19M views, 7.1× the channel’s usual performance; “BIE vs. ALIN” (6 December) passed 576K in under a week. Most other uploads stay far below that.",
+        sentiment: "positive",
+        sources: ["vidIQ"],
+        link: {
+          label: "Channel stats on vidIQ",
+          url: "https://vidiq.com/youtube-stats/channel/@selly/",
+        },
       },
     ],
     views: youtubeMonthlyViews,
     conclusion:
-      "Selly’s reach is huge and stable, but the YouTube channel has stopped growing: subscribers moved only from 3.91M to 3.95M since May, with zero net gain in August–October, and monthly views fell from 18M in June to under 6M in September before recovering to 9.6M in November. Growth now comes in spikes from one format, TESTUL POLIGRAF, while daily volume is high (61 videos in the last 28 days). Beach, Please! has become the bigger brand and brings a young-adult audience, but it also carries the main reputational risk: safety and minors are the most negative conversation about him. The best path is to build around the formats that spike, turn festival fans into year-round viewers, and get ahead of safety questions before 2027.",
+      "In 2026 Selly became a business more than a YouTuber: NIBIRU passed 2.6M visits and Beach, Please! 2027 already has Lil Uzi Vert, while the channel gained only about 90k subscribers all year (3.86M → 3.95M) and lives on TESTUL POLIGRAF spikes. The risks for 2027 are Costinești’s limits and fans who feel he is leaving YouTube for VOYO.",
     tips: [
+      {
+        title: "Give YouTube a “Fugiți de acasă” companion",
+        detail:
+          "Behind-the-scenes and team reactions on YouTube for each VOYO episode answer the ‘you left YouTube’ criticism and bring viewers to VOYO.",
+        priority: "high",
+      },
       {
         title: "Make TESTUL POLIGRAF a fixed weekly slot",
         detail:
-          "It produces the outliers (3.19M, 3.95M). A predictable day and a public guest wishlist turn one-off spikes into a habit.",
+          "It produces the outliers of 2026 (3.19M in April, 576K in a week in December); a fixed day turns spikes into a habit.",
         priority: "high",
       },
       {
-        title: "Fewer, stronger uploads",
+        title: "Publish a Costinești plan before NIBIRU opens on 24 June 2027",
         detail:
-          "61 videos in 28 days at ~324K views/day: cut the weakest daily uploads and put that effort into formats that reach 500K+.",
+          "Traffic, prices and safety were the most negative topics of the summer; answering them early, in his own voice, protects the 2027 season.",
         priority: "high",
       },
       {
-        title: "Lead the safety conversation before Beach, Please! 2027",
+        title: "Film the international tour",
         detail:
-          "Publish the measures for minors and crowd safety early, in your own voice, instead of reacting after incidents.",
-        priority: "high",
-      },
-      {
-        title: "Off-season festival content",
-        detail:
-          "Line-up hints, behind-the-scenes from NIBIRU and artist episodes in winter keep the 18–25 festival crowd subscribed all year.",
+          "Sofia drew almost 500 fans in the street; tour vlogs with English subtitles reach the fastest-growing segment before the UK and US stops.",
         priority: "medium",
       },
       {
-        title: "Keep civic videos rare and well-sourced",
+        title: "Use the 30+ festivals to reach an older audience",
         detail:
-          "They reach new audiences and build trust; spacing them out keeps them credible and avoids fatigue.",
+          "Rock Days, Stardust and Retrograde bring a different public to NIBIRU; dedicated Instagram and Facebook content keeps them after the summer.",
         priority: "low",
       },
     ],
@@ -194,32 +267,32 @@ export function sellyOverview(channels: Channel[]): CreatorOverview {
         url: "https://vidiq.com/youtube-stats/channel/@selly/",
       },
       {
-        label: "Wikipedia: Andrei Șelaru",
-        url: "https://ro.wikipedia.org/wiki/Andrei_%C8%98elaru",
+        label: "HypeAuditor: @selly",
+        url: "https://hypeauditor.com/fr/instagram/selly/",
       },
       {
-        label: "Zile și Nopți: Webstock 2025",
-        url: "https://zilesinopti.ro/2025/10/17/selly-cea-mai-urmarita-persoana-publica/",
+        label: "Oficiul de Știri: NIBIRU 2026",
+        url: "https://oficiuldestiri.ro/cati-oameni-au-fost-la-nibiru-2026-si-cati-bani-ar-fi-adus-proiectul-in-economia-locala-selly-ne-am-depasit-toate-asteptarile",
       },
       {
-        label: "Zile și Nopți: Beach, Please! 2026",
-        url: "https://zilesinopti.ro/2026/07/07/start-beach-please-2026/",
+        label: "HotNews: reportaj NIBIRU",
+        url: "https://hotnews.ro/o-ciocnire-dintre-generatii-care-nu-a-mai-avut-loc-reportaj-de-la-nibiru-noua-statiune-de-pe-litoralul-romanesc-2323207",
       },
       {
-        label: "Bugetul.ro: amenzi și dosare",
+        label: "Bugetul.ro: Beach, Please! 2026",
         url: "https://www.bugetul.ro/motivul-pentru-care-a-curs-cu-amenzi-la-beach-please-s-au-facut-si-9-dosare-476807/",
       },
       {
-        label: "Ziare.com: răspunsul lui Selly",
-        url: "https://ziare.com/beach-please/selly-raspuns-critici-acord-parinti-1953666",
+        label: "Ziare.com: Fugiți de acasă pe VOYO",
+        url: "https://ziare.com/selly/semnat-pro-tv-emisiune-premiera-2040387",
       },
       {
-        label: "Digi24: apel la vot",
-        url: "https://www.digi24.ro/alegeri-prezidentiale-2024/selly-incurajeaza-tinerii-sa-mearga-la-vot-ganditi-va-la-viitorul-vostru-are-insa-si-un-avertisment-nu-va-faceti-mari-sperante-3017851",
+        label: "Adevărul: Lil Uzi Vert 2027",
+        url: "https://adevarul.ro/showbiz/muzica/lil-uzi-vert-vine-la-beach-please-2027-de-black-2569332.html",
       },
       {
-        label: "HypeAuditor: @selly",
-        url: "https://hypeauditor.com/fr/instagram/selly/",
+        label: "Funky Travel: Yeat 2027, Sofia",
+        url: "https://funkytravel.ro/2026/11/20/yeat-beach-please-2027-costinesti-selly-sofia/",
       },
     ],
     generatedAt: Date.now(),
@@ -233,9 +306,9 @@ export const sellyComments: Record<
   positive: [
     {
       author: "rares.bv",
-      text: "cel mai bun format de pe youtube romanesc 🔥",
+      text: "lil uzi la costinesti, nu cred ce vad 😭🔥",
       sentiment: "positive",
-      likes: 1240,
+      likes: 1420,
     },
     {
       author: "ioana_17",
@@ -251,7 +324,7 @@ export const sellyComments: Record<
     },
     {
       author: "dianaa.m",
-      text: "nibiru a fost cea mai tare vara, abia astept 2027",
+      text: "nibiru a fost cea mai tare vara, abia astept iunie",
       sentiment: "positive",
       likes: 403,
     },
@@ -259,35 +332,35 @@ export const sellyComments: Record<
   neutral: [
     {
       author: "vlad.cj",
-      text: "cand se anunta line-up-ul pentru 2027?",
+      text: "cand se anunta restul line-up-ului pe 2027?",
       sentiment: "mixed",
       likes: 97,
     },
     {
       author: "bianca.r",
-      text: "unde se filmeaza poligraful?",
+      text: "pe voyo e in fiecare saptamana sau toate odata?",
       sentiment: "mixed",
-      likes: 31,
+      likes: 64,
     },
   ],
   negative: [
     {
       author: "mihai_tm",
-      text: "prea multi minori la festival, cine raspunde daca se intampla ceva?",
+      text: "pe youtube, platforma care te-a crescut, nu mai e loc de fugiti de acasa?",
       sentiment: "negative",
-      likes: 690,
-    },
-    {
-      author: "elena.p",
-      text: "iar reclama... mai multe clipuri normale va rog",
-      sentiment: "negative",
-      likes: 245,
+      likes: 1180,
     },
     {
       author: "cosmin.is",
-      text: "preturile la NIBIRU au fost prea mari pentru un liceean",
+      text: "18 lei berea la nibiru, nu mai vin cu prietenii anul asta",
       sentiment: "negative",
       likes: 388,
+    },
+    {
+      author: "elena.p",
+      text: "2 ore in trafic pana in costinesti, rezolvati drumul",
+      sentiment: "negative",
+      likes: 445,
     },
   ],
 };
@@ -312,17 +385,14 @@ export function sellyPosts(now = Date.now()): Omit<Post, "recentComments">[] {
         1_900, 1_400, 1_100,
       ],
       summary:
-        "Strong episode: 576K views in under six days and 1.25× the channel’s usual performance. Viewers love the head-to-head format and are already nominating the next guests.",
+        "Strong episode: 576K views in under six days, 1.25× the channel’s usual performance. Bie and Alin are also a team in “Fugiți de acasă” season 3, so the episode doubles as a bridge to the VOYO show.",
       keyMoments: [
+        { time: "Opening", note: "First ‘FALS’ verdict: retention spike" },
         {
-          time: "0:45",
-          note: "Cold open with the first ‘FALS’ verdict: retention spike",
+          time: "Middle",
+          note: "Questions about the VOYO season: most replayed part",
         },
-        {
-          time: "11:20",
-          note: "Question about their friendship: most replayed segment",
-        },
-        { time: "27:40", note: "Final reveal: drives ‘who’s next?’ comments" },
+        { time: "Final reveal", note: "Drives ‘who’s next?’ comments" },
       ],
       themes: [
         {
@@ -333,68 +403,68 @@ export function sellyPosts(now = Date.now()): Omit<Post, "recentComments">[] {
         },
         {
           label: "Funniest questions",
-          share: 28,
+          share: 27,
           sentiment: "positive",
           example: "am ras 10 minute la intrebarea cu telefonul",
         },
         {
-          label: "Is the polygraph real?",
-          share: 9,
+          label: "Asking about Fugiți de acasă on VOYO",
+          share: 12,
           sentiment: "mixed",
-          example: "e real aparatul sau e scenariu?",
+          example: "deci ii vedem doar pe voyo acum?",
         },
       ],
     },
     {
       id: "p-accent",
       platform: "instagram",
-      title: "Beach, Please! 2027: primele detalii",
+      title: "Fugiți de acasă S3: episod nou pe VOYO",
       publishedAt: now - 7 * hour,
-      durationSec: 34,
-      views: 1_240_000,
-      likes: 96_000,
-      comments: 4_870,
-      sentiment: { positive: 49, neutral: 13, negative: 38 },
+      durationSec: 30,
+      views: 940_000,
+      likes: 61_000,
+      comments: 5_320,
+      sentiment: { positive: 44, neutral: 18, negative: 38 },
       viewsTimeline: [
-        210_000, 260_000, 230_000, 180_000, 140_000, 120_000, 100_000,
+        160_000, 210_000, 180_000, 140_000, 110_000, 85_000, 70_000,
       ],
       summary:
-        "Very high reach, but the comment section is turning into a debate about safety and minors. The most-liked comments reference the 2025 stage-jump incident and the criminal cases reported after 2026.",
+        "High reach, but the comments are dominated by fans who want the show back on YouTube and don’t want to pay for VOYO. The most-liked comments are all about the platform, not the episode.",
       keyMoments: [
-        { time: "0:03", note: "NIBIRU drone shot: strong positive reactions" },
+        { time: "0:03", note: "Team teaser: positive reactions" },
         {
-          time: "0:19",
-          note: "‘Bilete de la 1 ianuarie’: questions about prices and age limits",
+          time: "0:24",
+          note: "‘Doar pe VOYO’ end card: where the negative replies start",
         },
       ],
       themes: [
         {
-          label: "Safety & minors at the festival",
-          share: 29,
+          label: "Wants it back on YouTube",
+          share: 31,
           sentiment: "negative",
           example:
-            "prea multi minori la festival, cine raspunde daca se intampla ceva?",
+            "pe youtube, platforma care te-a crescut, nu mai e loc de fugiti de acasa?",
         },
         {
-          label: "Hype for 2027",
-          share: 41,
+          label: "Excited for the teams",
+          share: 34,
           sentiment: "positive",
-          example: "nibiru a fost cea mai tare vara, abia astept 2027",
+          example: "Iorga si Elicopter castiga tot",
         },
         {
-          label: "Ticket and resort prices",
-          share: 14,
-          sentiment: "negative",
-          example: "preturile la NIBIRU au fost prea mari pentru un liceean",
+          label: "Questions about VOYO price",
+          share: 15,
+          sentiment: "mixed",
+          example: "cat costa voyo?",
         },
       ],
-      flag: "Concern pattern: 29% of comments are parents and older followers asking about minors’ safety; 4 of the top 5 most-liked comments are on this topic.",
+      flag: "Backlash pattern: 31% of comments ask for the show back on YouTube; 4 of the 5 most-liked comments are on this topic.",
       escalateTo: 44,
     },
     {
       id: "p-sponsor",
       platform: "youtube",
-      title: "Cum îmi gestionez banii (aplicația băncii)",
+      title: "Video din 27 noiembrie: aplicația băncii",
       publishedAt: at("2026-11-27T17:00:00+02:00"),
       durationSec: 760,
       views: 688_000,
@@ -405,13 +475,10 @@ export function sellyPosts(now = Date.now()): Omit<Post, "recentComments">[] {
         120_000, 90_000, 40_000, 21_000, 12_000, 8_000, 5_000, 3_600,
       ],
       summary:
-        "Solid reach on the day it went up (the channel’s best day of the month), but a quarter of comments are about it feeling like an ad.",
+        "Gave the channel its best day of the past month, but a quarter of the comments say it feels like an ad.",
       keyMoments: [
-        { time: "0:30", note: "First on-screen app mention: early drop-off" },
-        {
-          time: "6:10",
-          note: "Personal story about his first income: retention recovers",
-        },
+        { time: "Start", note: "First on-screen app mention: early drop-off" },
+        { time: "Middle", note: "Personal money story: retention recovers" },
       ],
       themes: [
         {
@@ -429,6 +496,35 @@ export function sellyPosts(now = Date.now()): Omit<Post, "recentComments">[] {
       ],
     },
     {
+      id: "p-uzi",
+      platform: "instagram",
+      title: "Lil Uzi Vert vine la Beach, Please! 2027",
+      publishedAt: at("2026-11-05T21:00:00+02:00"),
+      durationSec: 24,
+      views: 2_100_000,
+      likes: 182_000,
+      comments: 11_400,
+      sentiment: { positive: 77, neutral: 14, negative: 9 },
+      viewsTimeline: [9_000, 7_500, 6_200, 5_000, 4_100, 3_500],
+      summary:
+        "The biggest announcement of the autumn: the first artist with a fee above €1M for the festival, plus the Black Friday drop of 350 passes at 1 leu the next morning.",
+      keyMoments: [{ time: "0:08", note: "Name reveal: most shared moment" }],
+      themes: [
+        {
+          label: "Hype for the headliner",
+          share: 46,
+          sentiment: "positive",
+          example: "lil uzi la costinesti, nu cred ce vad",
+        },
+        {
+          label: "Couldn’t get the 1 leu passes",
+          share: 11,
+          sentiment: "negative",
+          example: "s-au terminat in 2 minute...",
+        },
+      ],
+    },
+    {
       id: "p-clip",
       platform: "tiktok",
       title: "Poligraf: cel mai tare moment din BIE vs. ALIN",
@@ -440,13 +536,13 @@ export function sellyPosts(now = Date.now()): Omit<Post, "recentComments">[] {
       sentiment: { positive: 83, neutral: 12, negative: 5 },
       viewsTimeline: [60_000, 95_000, 120_000, 110_000, 90_000, 85_000, 82_000],
       summary:
-        "The short is outperforming the full episode’s first day and sends viewers to YouTube. Comments ask for the full episode link and for more cut-downs.",
+        "The short is outperforming the full episode’s first day and sends viewers to YouTube. Comments ask for the full episode and more cut-downs.",
       keyMoments: [
         { time: "0:02", note: "Starts on the verdict: almost no swipe-away" },
       ],
       themes: [
         {
-          label: "Asking for part two / more clips",
+          label: "Asking for more clips",
           share: 31,
           sentiment: "positive",
           example: "mai pune clipuri din asta",
@@ -471,10 +567,13 @@ export function sellyPosts(now = Date.now()): Omit<Post, "recentComments">[] {
       sentiment: { positive: 84, neutral: 12, negative: 4 },
       viewsTimeline: [7_000, 6_200, 5_800, 5_100, 4_700, 4_400],
       summary:
-        "The year’s breakout (7.1× the usual performance) and still pulling views eight months later. Use it as the benchmark for new episodes.",
+        "The channel’s breakout of 2026 (7.1× the usual performance) and still pulling views eight months later. The benchmark for every new episode.",
       keyMoments: [
-        { time: "1:10", note: "Setup of the twin format: unique hook" },
-        { time: "18:30", note: "Most clipped moment on TikTok" },
+        {
+          time: "Opening",
+          note: "The twin setup: a hook no other episode had",
+        },
+        { time: "Middle", note: "Most clipped moment on TikTok" },
       ],
       themes: [
         {
@@ -514,21 +613,26 @@ export const sellyIncoming: Omit<
   },
   {
     id: "p-live-2",
-    title: "Un an de NIBIRU: behind the scenes",
-    durationSec: 58,
+    title: "NIBIRU 2027: 74 de zile, de pe 24 iunie",
+    durationSec: 35,
     views: 0,
     likes: 0,
     comments: 0,
-    sentiment: { positive: 70, neutral: 22, negative: 8 },
+    sentiment: { positive: 68, neutral: 20, negative: 12 },
     viewsTimeline: [0],
     summary: "Just published. Early signal is collecting.",
-    keyMoments: [{ time: "0:15", note: "Construction timelapse" }],
+    keyMoments: [
+      {
+        time: "0:10",
+        note: "Festival calendar: Galaxia, Rock Days, Stardust, Retrograde",
+      },
+    ],
     themes: [
       {
-        label: "Hype for 2027",
-        share: 44,
+        label: "Planning the summer",
+        share: 41,
         sentiment: "positive",
-        example: "abia astept vara",
+        example: "rock days cu alternosfera, vin sigur",
       },
     ],
   },
@@ -540,7 +644,7 @@ export const sellyTopFollowers: TopFollower[] = [
     name: "Ioana",
     handle: "ioana_17",
     platform: "youtube",
-    segment: "Teens 14–17",
+    segment: TEENS,
     engagement: 97,
   },
   {
@@ -548,7 +652,7 @@ export const sellyTopFollowers: TopFollower[] = [
     name: "Rareș",
     handle: "rares.bv",
     platform: "tiktok",
-    segment: "Young adults 18–25",
+    segment: YOUNG,
     engagement: 93,
   },
   {
@@ -556,7 +660,7 @@ export const sellyTopFollowers: TopFollower[] = [
     name: "Diana",
     handle: "dianaa.m",
     platform: "instagram",
-    segment: "Young adults 18–25",
+    segment: YOUNG,
     engagement: 90,
   },
   {
@@ -564,23 +668,23 @@ export const sellyTopFollowers: TopFollower[] = [
     name: "Andrei",
     handle: "andrei.ct",
     platform: "tiktok",
-    segment: "Romanian hip-hop & trap fans",
+    segment: RAP,
     engagement: 86,
   },
   {
     id: "s-f5",
-    name: "Vlad",
-    handle: "vlad.cj",
+    name: "Nikolay",
+    handle: "niko.sofia",
     platform: "instagram",
-    segment: "Summer & seaside travellers (NIBIRU)",
-    engagement: 81,
+    segment: ABROAD,
+    engagement: 82,
   },
   {
     id: "s-f6",
     name: "Bianca",
     handle: "bianca.r",
     platform: "youtube",
-    segment: "Teens 14–17",
+    segment: OLDER,
     engagement: 78,
   },
 ];
@@ -605,7 +709,7 @@ export const sellyFeedback = [
   { rating: 4, text: "Vreau și partea a doua cu ei doi!", wouldShare: true },
   {
     rating: 2,
-    text: "Nu e pentru mine, prefer vlogurile de la festival.",
+    text: "Prefer să fie pe YouTube, nu pe altă platformă.",
     wouldShare: false,
   },
 ];
@@ -616,39 +720,39 @@ export function sellySandboxAudience(
   return {
     targetAudience: [
       {
-        name: "Teens 14–17",
+        name: TEENS,
         fit: Math.round(80 + r() * 16),
         why: "Fast head-to-head format and guests they already follow.",
       },
       {
-        name: "Romanian hip-hop & trap fans",
+        name: RAP,
         fit: Math.round(62 + r() * 25),
         why: "Artist guests and festival references; likely to clip it on TikTok.",
       },
       {
-        name: "Young adults 18–25",
+        name: YOUNG,
         fit: Math.round(50 + r() * 25),
         why: "Topic fits, but they skip long intros; a TikTok cut-down reaches them better.",
       },
     ],
     reactions: [
       {
-        segment: "Teens 14–17",
+        segment: TEENS,
         score: Math.round(60 + r() * 30),
         stayProbability: 98,
         quote: "Format de 10, îl dau mai departe.",
       },
       {
-        segment: "Young adults 18–25",
+        segment: YOUNG,
         score: Math.round(25 + r() * 35),
         stayProbability: 95,
         quote: "Bun, dar aș tăia primele minute.",
       },
       {
-        segment: "First-time voters & civic-minded youth",
+        segment: OLDER,
         score: Math.round(-20 + r() * 30),
         stayProbability: 88,
-        quote: "Prefer când vorbește despre lucruri serioase.",
+        quote: "Nu e pentru mine, mă uit mai mult la ce face pe VOYO.",
       },
     ],
     gains: [
@@ -665,7 +769,7 @@ export function sellySandboxAudience(
     ],
     risks: [
       {
-        segment: "Civic-minded viewers",
+        segment: OLDER,
         size: "−1–3k followers",
         why: "Another pure entertainment piece; not driven by this clip alone.",
       },
@@ -698,39 +802,39 @@ export function sellyPilotPrediction(link = sellyPilotLink): SandboxResult {
     predictedViews: [1_200_000, 2_600_000],
     targetAudience: [
       {
-        name: "Teens 14–17",
+        name: TEENS,
         fit: 93,
         why: "Influencers they already follow, competition, and drama from day one; easiest series to binge after school.",
       },
       {
-        name: "Young adults 18–25",
+        name: YOUNG,
         fit: 81,
         why: "Reality-competition fans; will treat it like a homegrown travel race and pick a team to support.",
       },
       {
-        name: "Romanian hip-hop & trap fans",
+        name: RAP,
         fit: 58,
         why: "Interested if their favourite creators or artists are in a team; lower fit for the travel parts.",
       },
     ],
     reactions: [
       {
-        segment: "Teens 14–17",
+        segment: TEENS,
         score: 84,
         stayProbability: 99,
         quote: "Cine a făcut scandal?? Vreau episodul 2 acum.",
       },
       {
-        segment: "Young adults 18–25",
+        segment: YOUNG,
         score: 63,
         stayProbability: 97,
         quote: "Seamănă cu Asia Express, dar cu influenceri. Mă uit.",
       },
       {
-        segment: "First-time voters & civic-minded youth",
-        score: 12,
-        stayProbability: 92,
-        quote: "Ok ca divertisment, dar prefer când face conținut serios.",
+        segment: OLDER,
+        score: 22,
+        stayProbability: 93,
+        quote: "Dacă e ca sezoanele de pe VOYO, mă uit și aici.",
       },
     ],
     gains: [
@@ -759,7 +863,7 @@ export function sellyPilotPrediction(link = sellyPilotLink): SandboxResult {
       {
         segment: "Parents of younger viewers",
         size: "Reputation risk",
-        why: "Arguments and strong language in a show watched by 14–17 year olds may revive the ‘bad example’ debate around Beach, Please!.",
+        why: "Arguments and strong language in a show watched by 14–17 year olds may revive the ‘bad example’ debate around the festival.",
       },
     ],
     perception: [

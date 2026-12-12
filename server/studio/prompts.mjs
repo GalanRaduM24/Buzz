@@ -62,7 +62,9 @@ export function hitlabTask(input) {
       ? `Today is ${today()}. A creator is testing an unreleased (unlisted) clip before publishing it: ${input.link}`
       : `Today is ${today()}. A creator is testing a video idea before filming it. Judge the title and the description below; there is no clip and the thumbnail is not attached.`,
     input.title ? `Working title: ${input.title}` : "",
-    input.objective ? `What they want to learn: ${input.objective}` : "",
+    input.objective && input.objective !== input.context
+      ? `What they want to learn: ${input.objective}`
+      : "",
     input.context ? `Context: ${input.context}` : "",
     input.channels.length ? `Their channels:\n${list(input.channels)}` : "",
     "",

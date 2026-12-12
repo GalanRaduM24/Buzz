@@ -34,7 +34,6 @@ export class ClaudeStudio {
         name: "submit_report",
         description:
           "Submit the final report. Call it exactly once, after the research, with every field filled.",
-        eager_input_streaming: true,
         input_schema: jsonSchema(schema),
       },
     ];
@@ -47,6 +46,7 @@ export class ClaudeStudio {
     let container;
     let nudged = false;
     let corrections = 0;
+    let garbled = 0;
     for (let turn = 0; turn <= MAX_RESUMES; turn++) {
       let message;
       try {
@@ -65,6 +65,9 @@ export class ClaudeStudio {
           })
           .finalMessage();
       } catch (error) {
+        // The model can emit broken tool JSON; asking again usually works.
+        if (/parse tool parameter JSON/i.test(error?.message) && !garbled++)
+          continue;
         throw providerError(error);
       }
       if (message.container?.id) container = message.container.id;
@@ -136,6 +139,12 @@ export class ClaudeStudio {
 
 function providerError(error) {
   if (error instanceof LiveError) return error;
+  // The browser gets a short message; the terminal gets the real cause.
+  console.error(
+    "Claude request failed:",
+    error?.status ?? "",
+    error?.message ?? error,
+  );
   if (
     error instanceof Anthropic.AuthenticationError ||
     error instanceof Anthropic.PermissionDeniedError

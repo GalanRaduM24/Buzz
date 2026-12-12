@@ -1,0 +1,15 @@
+import { chromium } from "@playwright/test";
+const b = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
+const p = await b.newPage({ viewport: { width: 1440, height: 1000 } });
+await p.route("**/api/live/health", (r) => r.fulfill({ json: { mode: "live", data: { status: "ok", gemini: "unconfigured", models: [], studio: { provider: "claude", configured: true, model: "m" } } } }));
+const row = { segment: "Music fans aged 14-24", fit: 60, note: "Estimate: Romanian-speaking fans of her pop songs who may click out of curiosity about a vlog format." };
+await p.route("**/api/live/studio/**", (r) => r.fulfill({ json: { mode: "live", data: { meta: { provider: "claude", model: "m", generatedAt: new Date().toISOString(), seconds: 1 }, score: 58, summary: "Summary.", hook: { verdict: "Hook", detail: "Detail.", confidence: "medium" }, observations: [{ kind: "hook", title: "Police", detail: "Payoff has to be real.", confidence: "low", startSec: null, uncertainty: "x" }], audience: { existing: [row], expansion: [{ segment: "Vlog viewers", rationale: "A long rationale sentence about why they might join the audience." }], mismatch: [] }, competitive: [], recommendations: [{ priority: "high", action: "Fix it.", rationale: "r" }], humanTestingQuestions: [], limitations: [] } } }));
+await p.goto("http://127.0.0.1:5199/");
+await p.getByRole("button", { name: "Explore Artist demo" }).click();
+await p.getByRole("button", { name: "Use demo channels" }).click();
+await p.goto("http://127.0.0.1:5199/#artist/buzz");
+await p.getByRole("button", { name: "Test it" }).click();
+await p.getByText("Show details").click();
+await p.waitForTimeout(1500);
+await p.locator(".bz-more").screenshot({ path: "/private/tmp/claude-501/s/210570372361/scratchpad/details.png" });
+await b.close();

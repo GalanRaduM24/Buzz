@@ -203,7 +203,11 @@ export const hitlabReport = z.object({
   ),
   audience: z.object({
     existing: z.array(
-      z.object({ segment: z.string(), fit: z.number(), note: z.string() }),
+      z.object({
+        segment: z.string(),
+        fit: z.number().describe("Percent fit, 0-100."),
+        note: z.string(),
+      }),
     ),
     expansion: z.array(
       z.object({ segment: z.string(), rationale: z.string() }),

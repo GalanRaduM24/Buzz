@@ -1406,6 +1406,10 @@
   gap: 10px;
   align-items: baseline;
 }
+/* A row with no leading number or time takes the full width. */
+.bz-rows li > :only-child {
+  grid-column: 1 / -1;
+}
 .bz-rows q {
   display: block;
   font-size: 12px;

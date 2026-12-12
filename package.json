@@ -20,6 +20,7 @@
     "live:contract": "node server/export-contract.mjs && openapi-typescript docs/openapi.live.json -o src/lib/liveApiSchema.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
     "@google/genai": "^3.9.0",

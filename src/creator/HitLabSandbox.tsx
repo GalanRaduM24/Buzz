@@ -21,6 +21,7 @@ import {
 import { SeekableMedia, youTubeId } from "../components/media";
 import type { MediaHandle, MediaSource } from "../components/media";
 import { useMode } from "../live/mode";
+import { useStudio } from "./studio";
 import { describeError } from "../live/http";
 import { go } from "../research/state";
 import { spring } from "../lib/motion";
@@ -179,6 +180,7 @@ function Composer({
   onCancel?: () => void;
 }) {
   const channels = useCreator((s) => s.channels);
+  const studio = useStudio((s) => s.status);
   const [file, setFile] = useState<File | null>(null);
   const [fileUrl, setFileUrl] = useState<string | null>(null);
   const [link, setLink] = useState(selly ? sellyPilotLink : "");
@@ -500,7 +502,9 @@ function Composer({
             <span className="small muted">
               {mode === "live"
                 ? "Runs on Gemini through the Buzz service."
-                : "DEMO returns a sample analysis."}
+                : studio?.configured
+                  ? `Runs on ${studio.provider === "claude" ? "Claude" : "Gemini"} through the Buzz server. Paste the clip link.`
+                  : "DEMO returns a sample analysis."}
             </span>
           </div>
         )}
@@ -544,7 +548,7 @@ function Results({ a, media }: { a: SandboxAnalysis; media: MediaSource }) {
           <span className="small muted">{a.objective}</span>
         </div>
         <span className="row">
-          <ProvenanceTag p={a.provenance === "gemini" ? "estimate" : "demo"} />
+          <ProvenanceTag p={a.provenance === "demo" ? "demo" : "estimate"} />
           {a.model && <span className="small muted">{a.model}</span>}
         </span>
       </div>
@@ -887,10 +891,17 @@ function FollowerFeedback({ resultId }: { resultId: string }) {
   );
   const notify = useToast();
   const mode = useMode((s) => s.mode);
+  const studio = useStudio((s) => s.status);
   const sent = shared[resultId];
   const received = feedback[resultId] || [];
   useEffect(() => {
-    if (!sent || received.length >= sent.length || mode !== "demo") return;
+    if (
+      !sent ||
+      received.length >= sent.length ||
+      mode !== "demo" ||
+      studio?.configured
+    )
+      return;
     const pending = topFollowers.filter(
       (f) =>
         sent.includes(f.id) && !received.some((x) => x.followerId === f.id),
@@ -900,11 +911,11 @@ function FollowerFeedback({ resultId }: { resultId: string }) {
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sent]);
-  if (mode === "live")
+  if (mode === "live" || studio?.configured)
     return (
       <p className="muted small">
-        Follower invitations aren't connected in LIVE yet. Use a bounty to
-        collect feedback.
+        Follower invitations aren't connected yet. Use a bounty to collect
+        feedback.
       </p>
     );
   const avg = received.length

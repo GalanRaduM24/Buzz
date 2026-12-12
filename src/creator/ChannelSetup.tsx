@@ -137,7 +137,7 @@ export default function ChannelSetup() {
                   <span className="muted small">{c.url}</span>
                 </div>
                 <span className="muted small">
-                  {compact(c.followers)} followers
+                  {c.followers ? `${compact(c.followers)} followers` : ""}
                 </span>
                 <button
                   type="button"

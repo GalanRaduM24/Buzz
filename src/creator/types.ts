@@ -75,6 +75,8 @@ export interface CreatorOverview {
   tips: Tip[];
   /** Date the public data was collected. */
   asOf?: string;
+  /** Follower counts found by research, keyed `${platform}:${handle}`. */
+  followersByChannel?: Record<string, number>;
   viewsNote?: string;
   reactions?: ReactionsPoint[];
   reactionsNote?: string;
@@ -270,8 +272,8 @@ export interface SandboxAnalysis {
   humanTestingQuestions?: string[];
   objective: string;
   context?: string;
-  /** "gemini" for live model output; "demo" for fixtures. */
-  provenance: "gemini" | "demo";
+  /** "gemini"/"claude" for model output; "demo" for fixtures. */
+  provenance: "gemini" | "claude" | "demo";
   model?: string;
   partial?: boolean;
   warnings?: string[];
@@ -317,7 +319,7 @@ export interface PulseReport {
   id: string;
   query: string;
   createdAt: number;
-  provenance: "gemini" | "demo";
+  provenance: "gemini" | "claude" | "demo";
   partial?: boolean;
   warnings?: string[];
   story: { headline: string; dek: string; image?: string };

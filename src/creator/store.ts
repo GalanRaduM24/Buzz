@@ -8,6 +8,7 @@ import type {
 } from "./types";
 import type { PulseReport, SandboxAnalysis } from "./types";
 import { creatorAdapter } from "./adapters";
+import { refreshStudio } from "./studio";
 import type { Progress } from "./adapters";
 import { incomingFor, makeComment } from "./mock";
 import { isSellyChannels } from "./personas/selly";
@@ -152,6 +153,7 @@ export const useCreator = create<CreatorState>((set, get) => ({
   },
   analyze: async () => {
     if (get().analyzing) return;
+    if (get().overview) refreshStudio();
     const k = get().key;
     set({
       analyzing: true,
@@ -196,7 +198,12 @@ export const useCreator = create<CreatorState>((set, get) => ({
   tick: () => {
     const { posts, channels, ticks } = get();
     // Simulated activity is a DEMO-only feature; LIVE shows fetched data only.
-    if (!posts.length || useMode.getState().mode !== "demo") return;
+    if (
+      !posts.length ||
+      useMode.getState().mode !== "demo" ||
+      posts.some((p) => p.analyzedAt)
+    )
+      return;
     const n = ticks + 1;
     const selly = isSellyChannels(channels);
     const next = posts.map((p) => {

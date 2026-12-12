@@ -422,9 +422,12 @@ test("fresh accounts get empty states instead of crashes", async ({ page }) => {
     .fill("https://www.youtube.com/@newcreator");
   await page.getByRole("button", { name: "Add channel" }).click();
   await page.getByRole("button", { name: /Analyse my channels/ }).click();
-  await expect(page.getByText("Executive summary")).toBeVisible({
+  // A real creator is never shown sample data: without the studio server
+  // the overview explains how to configure it.
+  await expect(page.getByText(/npm run live/)).toBeVisible({
     timeout: 10000,
   });
+  await expect(page.getByText("Executive summary")).toHaveCount(0);
   await page.goto("/#artist/audience");
   await expect(
     page.getByRole("heading", { name: "No experiments yet." }),

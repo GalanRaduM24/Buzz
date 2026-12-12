@@ -7,6 +7,8 @@ import { Gemini } from "./gemini.mjs";
 import { Jobs } from "./jobs.mjs";
 import { Media, youtubeLink } from "./media.mjs";
 import { Workflow } from "./workflow.mjs";
+import { Studio } from "./studio/index.mjs";
+import { input as studioInput } from "./studio/schema.mjs";
 
 const maxJsonBytes = 1024 * 1024;
 
@@ -45,7 +47,7 @@ function decodeSegment(value) {
 
 export function createLiveServer(options = {}) {
   const {
-    db = openDatabase(options.dbPath), gemini = new Gemini(),
+    db = openDatabase(options.dbPath), gemini = new Gemini(), studio = new Studio(),
     allowedOrigins = (process.env.LIVE_WEB_ORIGINS ||
       "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173").split(",").map(value => value.trim()),
   } = options;
@@ -60,7 +62,16 @@ export function createLiveServer(options = {}) {
   route("GET", "/health", "public", () => ({
     status: "ok", gemini: gemini.ready() ? "configured" : "unconfigured",
     models: gemini.ready() ? [...new Set([gemini.model, gemini.fastModel])] : [],
+    studio: studio.status(),
   }));
+
+  // Studio data (Overview, Posts, HitLab, Pulse) from the LLM chosen by
+  // AI_PROVIDER. Public on purpose: the server binds to 127.0.0.1 and the
+  // API keys never leave it.
+  route("POST", "/studio/creator", "public", ({ data, url }) =>
+    studio.creator(data, url.searchParams.get("refresh") === "1"), studioInput.creator);
+  route("POST", "/studio/hitlab", "public", ({ data }) => studio.hitlab(data), studioInput.hitlab);
+  route("POST", "/studio/pulse", "public", ({ data }) => studio.pulse(data), studioInput.pulse);
   route("GET", "/session", "any", ({ user }) => user);
 
   route("POST", "/creators/analyze", "creator", ({ user, data }) => jobs.enqueue(user, "creator", data), intelligence.creator, 202);

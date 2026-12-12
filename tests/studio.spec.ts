@@ -1,0 +1,183 @@
+import { test, expect } from "@playwright/test";
+import type { Page, Route } from "@playwright/test";
+
+// The studio LLM is stubbed at the HTTP boundary with a payload in the exact
+// server contract (server/studio/schema.mjs), so these tests check the
+// mapping and the "no sample data for real creators" rule without API keys.
+const meta = {
+  provider: "claude",
+  model: "claude-sonnet-5-5",
+  generatedAt: "2026-12-12T10:00:00.000Z",
+  seconds: 74,
+};
+const seg = (name: string, share: number | null, growth: number | null) => ({
+  name,
+  kind: "estimate",
+  share,
+  growth,
+  detail: `${name} detail.`,
+  platforms: ["youtube"],
+});
+const report = {
+  status: "ok",
+  meta,
+  overview: {
+    name: "Real Creator",
+    role: "Romanian musician",
+    asOf: "12 Dec 2026",
+    channels: [
+      {
+        platform: "youtube",
+        handle: "realcreator",
+        followers: 1_234_000,
+        source: "vidIQ",
+      },
+    ],
+    mainAudience: [
+      seg("Students", 40, 5),
+      seg("Commuters", 25, null),
+      seg("Parents", 10, -2),
+    ],
+    emergingAudience: [seg("Diaspora", null, 30), seg("Gamers", null, 12)],
+    discussions: [
+      {
+        title: "New album announced",
+        summary: "Fans reacted well to the announcement.",
+        sentiment: "positive",
+        sources: ["Example News"],
+        link: {
+          label: "Read on Example News",
+          url: "https://example.com/album",
+        },
+      },
+    ],
+    views: [
+      { month: "Oct", platform: "youtube", views: 5_000_000 },
+      { month: "Nov", platform: "youtube", views: 6_000_000 },
+    ],
+    viewsNote: "YouTube monthly views (vidIQ).",
+    reactions: [
+      { month: "Oct", positive: 60, mixed: 25, negative: 15, event: "Tour" },
+      { month: "Nov", positive: 70, mixed: 20, negative: 10, event: null },
+    ],
+    reactionsNote: "Tone of comments and coverage, AI estimate.",
+    conclusion: "Growing steadily on YouTube.",
+    tips: [
+      {
+        title: "Release a teaser",
+        detail: "Before the album.",
+        priority: "high",
+      },
+    ],
+    sources: [{ label: "vidIQ", url: "https://vidiq.com/" }],
+  },
+  posts: [
+    {
+      platform: "youtube",
+      title: "Official video: Real Song",
+      url: "https://www.youtube.com/watch?v=abcdefghijk",
+      publishedAt: "2026-12-01",
+      durationSec: 210,
+      views: 900_000,
+      likes: 40_000,
+      comments: 3_000,
+      sentiment: { positive: 80, neutral: 15, negative: 5 },
+      summary: "Well received.",
+      keyMoments: [{ time: "0:45", note: "Chorus" }],
+      themes: [
+        {
+          label: "Love the chorus",
+          share: 40,
+          sentiment: "positive",
+          example: "The chorus is catchy",
+        },
+      ],
+      flag: null,
+      status: "rising",
+      headline: "Post a follow-up fast",
+      advice: "Fans ask for a live version.",
+    },
+  ],
+};
+
+const json = (route: Route, status: number, data: unknown) =>
+  route.fulfill({
+    status,
+    contentType: "application/json",
+    body: JSON.stringify(
+      status < 400 ? { mode: "live", data } : { mode: "live", error: data },
+    ),
+  });
+
+async function addChannel(page: Page, url: string) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore Artist demo" }).click();
+  await page.getByLabel("Profile link or handle").fill(url);
+  await page.getByRole("button", { name: "Add channel" }).click();
+  await page.getByRole("button", { name: /Analyse my channels/ }).click();
+}
+
+test("a real creator is filled entirely by the configured LLM", async ({
+  page,
+}) => {
+  let calls = 0;
+  await page.route("**/api/live/health", (r) =>
+    json(r, 200, {
+      status: "ok",
+      gemini: "unconfigured",
+      models: [],
+      studio: {
+        provider: "claude",
+        configured: true,
+        model: "claude-sonnet-5-5",
+      },
+    }),
+  );
+  await page.route("**/api/live/studio/creator**", (r) => {
+    calls++;
+    return json(r, 200, report);
+  });
+  await addChannel(page, "https://www.youtube.com/@realcreator");
+  await expect(page.getByRole("heading", { name: "Real Creator" })).toBeVisible(
+    { timeout: 10000 },
+  );
+  await expect(page.getByText("is a Romanian musician with")).toBeVisible();
+  await expect(page.getByText("1.23M subscribers on YouTube")).toBeVisible();
+  await expect(page.getByText("New album announced")).toBeVisible();
+  await expect(page.getByText("Reactions per month")).toBeVisible();
+  await expect(page.getByText("Growing steadily on YouTube.")).toBeVisible();
+  // Nothing from the sample personas.
+  await expect(page.getByText("Selly")).toHaveCount(0);
+  await expect(page.getByText("Demo data")).toHaveCount(0);
+
+  await page
+    .getByRole("navigation", { name: "Primary navigation" })
+    .getByRole("link", { name: "Posts" })
+    .click();
+  await expect(page.getByText("Official video: Real Song")).toBeVisible();
+  await expect(page.getByText("simulated activity")).toHaveCount(0);
+  // Overview and Posts came from the same single LLM call.
+  expect(calls).toBe(1);
+});
+
+test("without a configured LLM a real creator gets an error, never sample data", async ({
+  page,
+}) => {
+  await page.route("**/api/live/health", (r) =>
+    json(r, 200, {
+      status: "ok",
+      gemini: "unconfigured",
+      models: [],
+      studio: {
+        provider: "gemini",
+        configured: false,
+        model: "gemini-3.6-flash",
+      },
+    }),
+  );
+  await addChannel(page, "https://www.youtube.com/@realcreator");
+  await expect(page.getByText(/Set GEMINI_API_KEY in \.env/)).toBeVisible({
+    timeout: 10000,
+  });
+  await expect(page.getByText("Executive summary")).toHaveCount(0);
+});

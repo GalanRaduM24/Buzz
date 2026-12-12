@@ -47,6 +47,8 @@ export default function Posts() {
     postsFetchedAt,
   } = useCreator();
   const mode = useMode((s) => s.mode);
+  const simulated =
+    mode === "demo" && posts.length > 0 && !posts.some((p) => p.analyzedAt);
   const [platform, setPlatform] = useState("all");
   const [status, setStatus] = useState<MonitorStatus | "all">("all");
   const [sort, setSort] = useState("attention");
@@ -83,11 +85,11 @@ export default function Posts() {
             {postsFetchedAt
               ? `Updated ${ago(postsFetchedAt)}`
               : "Comment signals across your channels"}
-            {mode === "demo" && live ? " · simulated activity" : ""}
+            {simulated && live ? " · simulated activity" : ""}
           </p>
         </div>
         <div className="row">
-          {mode === "demo" && (
+          {simulated && (
             <Button
               variant="ghost"
               onClick={() => setLive(!live)}

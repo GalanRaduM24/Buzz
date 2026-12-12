@@ -15,6 +15,7 @@ import { Button } from "../components/ui";
 import { Disclosure, ErrorState, ProvenanceTag } from "../components/states";
 import { go } from "../research/state";
 import { useMode } from "../live/mode";
+import { useStudio } from "./studio";
 import { useCreator } from "./store";
 import { platformMeta } from "./mock";
 import { Steps, compact } from "./shared";
@@ -128,6 +129,7 @@ export default function Overview() {
     analyze,
   } = useCreator();
   const mode = useMode((s) => s.mode);
+  const studio = useStudio((s) => s.status);
   useEffect(() => {
     if (!overview && !analyzing && !overviewError && channels.length)
       void analyze();
@@ -170,8 +172,14 @@ export default function Overview() {
               ]}
               current={analyzing ? overviewStep : 0}
             />
-            {mode === "demo" && (
+            {mode === "demo" && !studio?.configured && (
               <p className="small muted">Demo progress with sample data.</p>
+            )}
+            {mode === "demo" && studio?.configured && (
+              <p className="small muted">
+                {studio.provider === "claude" ? "Claude" : "Gemini"} is
+                researching public sources. This takes 1–3 minutes.
+              </p>
             )}
           </div>
         )}
@@ -235,9 +243,15 @@ function OverviewBody({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {precise(c.followers)}{" "}
-                  {c.platform === "youtube" ? "subscribers" : "followers"} on{" "}
-                  {platformMeta(c.platform).label}
+                  {(() => {
+                    const n =
+                      o.followersByChannel?.[
+                        `${c.platform}:${c.handle.toLowerCase()}`
+                      ] ?? c.followers;
+                    return n
+                      ? `${precise(n)} ${c.platform === "youtube" ? "subscribers" : "followers"} on ${platformMeta(c.platform).label}`
+                      : `a ${platformMeta(c.platform).label} channel (@${c.handle})`;
+                  })()}
                 </a>
               </span>
             ))}

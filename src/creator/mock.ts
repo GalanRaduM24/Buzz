@@ -142,16 +142,8 @@ export function parseChannel(
 export function followersFor(platform: Platform, handle: string) {
   if (sellyHandles.test(handle) && sellyFollowers[platform])
     return sellyFollowers[platform];
-  const r = seeded(hash(platform + handle));
-  const base = {
-    tiktok: 420,
-    instagram: 260,
-    youtube: 180,
-    x: 60,
-    twitch: 40,
-    facebook: 90,
-  }[platform];
-  return Math.round((base + r() * base) * 1000);
+  // Real creators: the count comes from the LLM research, never invented.
+  return 0;
 }
 
 export const demoChannels: Omit<Channel, "id">[] = sellyChannels;

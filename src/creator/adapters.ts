@@ -29,6 +29,7 @@ import type {
 import { uploadAsset } from "../bounty/liveApi";
 import { youTubeId } from "../components/media";
 import { useMode } from "../live/mode";
+import { studioAdapter, studioStatus, unconfigured } from "./studio";
 import { parseTime } from "../components/states";
 import { images, momentumData, stories } from "../data/fixtures";
 
@@ -819,5 +820,60 @@ export const liveCreatorAdapter: CreatorAdapter = {
   },
 };
 
+// Outside LIVE, every creator is analysed by the studio LLM configured on
+// the server (AI_PROVIDER). Sample data is used only for the Selly demo
+// channels while no LLM is configured; a real creator never gets fixtures.
+async function pick(channels: Channel[]): Promise<CreatorAdapter> {
+  const status = await studioStatus();
+  if (status?.configured) return studioAdapter;
+  if (channels.length && isSellyChannels(channels)) return demoCreatorAdapter;
+  throw unconfigured(status);
+}
+
+const studioOrDemoAdapter: CreatorAdapter = {
+  overview: async (channels, on, signal) =>
+    (await pick(channels)).overview(channels, on, signal),
+  posts: async (channels, signal) =>
+    (await pick(channels)).posts(channels, signal),
+  analyzeMedia: async (input, on, signal) =>
+    (await pick(input.channels)).analyzeMedia(input, on, signal),
+  pulse: async (query, channels, on, signal) =>
+    (await pick(channels)).pulse(query, channels, on, signal),
+};
+
+// AI_PROVIDER=claude on the server routes creator analysis to Claude in
+// both modes; otherwise LIVE keeps the Gemini job pipeline.
+const liveOrClaudeAdapter: CreatorAdapter = {
+  overview: async (channels, on, signal) =>
+    ((await claudeChosen()) ? studioAdapter : liveCreatorAdapter).overview(
+      channels,
+      on,
+      signal,
+    ),
+  posts: async (channels, signal) =>
+    ((await claudeChosen()) ? studioAdapter : liveCreatorAdapter).posts(
+      channels,
+      signal,
+    ),
+  analyzeMedia: async (input, on, signal) =>
+    ((await claudeChosen()) && input.link
+      ? studioAdapter
+      : liveCreatorAdapter
+    ).analyzeMedia(input, on, signal),
+  pulse: async (query, channels, on, signal) =>
+    ((await claudeChosen()) ? studioAdapter : liveCreatorAdapter).pulse(
+      query,
+      channels,
+      on,
+      signal,
+    ),
+};
+async function claudeChosen() {
+  const s = await studioStatus();
+  return Boolean(s?.configured && s.provider === "claude");
+}
+
 export const creatorAdapter = (): CreatorAdapter =>
-  useMode.getState().mode === "live" ? liveCreatorAdapter : demoCreatorAdapter;
+  useMode.getState().mode === "live"
+    ? liveOrClaudeAdapter
+    : studioOrDemoAdapter;

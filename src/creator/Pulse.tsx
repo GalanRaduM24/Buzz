@@ -19,6 +19,7 @@ import {
 import { Button } from "../components/ui";
 import { Disclosure, ErrorState, ProvenanceTag } from "../components/states";
 import { useMode } from "../live/mode";
+import { useStudio } from "./studio";
 import { describeError } from "../live/http";
 import { spring } from "../lib/motion";
 import { useCreator } from "./store";
@@ -30,6 +31,7 @@ export default function Pulse() {
   const { channels, overview, pulse, setPulse } = useCreator();
   const key = useCreator((s) => s.key);
   const mode = useMode((s) => s.mode);
+  const studio = useStudio((s) => s.status);
   const [query, setQuery] = useState(
     pulse?.query ?? overview?.tags?.[0] ?? "Music & culture on short video",
   );
@@ -121,8 +123,8 @@ export default function Pulse() {
         <div className="hl-empty left">
           <strong>Start with a topic.</strong>
           <p className="muted">
-            {mode === "live"
-              ? "Gemini searches public sources and cites each narrative."
+            {mode === "live" || studio?.configured
+              ? `${studio?.provider === "claude" && mode !== "live" ? "Claude" : "Gemini"} searches public sources and cites each narrative.`
               : "DEMO uses the sample Internet Pulse story."}
           </p>
         </div>
@@ -148,7 +150,7 @@ export default function Pulse() {
               <span className="row">
                 <span className="hl-kicker">Story</span>
                 <ProvenanceTag
-                  p={r.provenance === "gemini" ? "estimate" : "demo"}
+                  p={r.provenance === "demo" ? "demo" : "estimate"}
                 />
               </span>
               <h2>{r.story.headline}</h2>

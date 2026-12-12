@@ -37,6 +37,11 @@ fi
   done
 ) &
 
+# The HitLab server (reads .env: AI_PROVIDER + API key) answers /api/*.
+node --env-file-if-exists=.env server/index.mjs &
+SERVER_PID=$!
+trap 'kill $SERVER_PID 2>/dev/null' EXIT INT TERM
+
 echo "Starting HitLab on ${URL}  (Ctrl+C to stop)"
 echo "Click 'Explore Artist demo', then 'Use demo channels'."
-exec npx vite --host 0.0.0.0 --port "$PORT" --strictPort
+npx vite --host 0.0.0.0 --port "$PORT" --strictPort

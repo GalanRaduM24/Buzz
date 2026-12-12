@@ -1,5 +1,12 @@
 import { AlertTriangle, CheckCircle2, Eye, TrendingUp } from "lucide-react";
-import type { Platform, PostStatus, Sentiment } from "./types";
+import type {
+  MonitorStatus,
+  Platform,
+  Post,
+  PostStatus,
+  Sentiment,
+} from "./types";
+import { adviseFor } from "./api";
 import { platformMeta } from "./mock";
 
 export function PlatformBadge({
@@ -101,5 +108,52 @@ export function Steps({
         </li>
       ))}
     </ol>
+  );
+}
+
+// ---- Monitor status (Content Monitor) --------------------------------------
+
+export const monitorLabel: Record<MonitorStatus, string> = {
+  healthy: "Healthy",
+  opportunity: "Opportunity",
+  warning: "Warning",
+  critical: "Critical",
+  collecting: "Collecting",
+};
+
+/** Server-supplied monitor state when present, otherwise the demo rules. */
+export function monitorOf(p: Post): {
+  status: MonitorStatus;
+  headline: string;
+  action: string;
+  detail: string;
+} {
+  if (p.monitor)
+    return {
+      status: p.monitor.status,
+      headline: p.monitor.headline,
+      action: "live",
+      detail: p.monitor.action,
+    };
+  const a = adviseFor(p);
+  const status: MonitorStatus =
+    a.label === "Collecting"
+      ? "collecting"
+      : a.status === "alert"
+        ? "critical"
+        : a.status === "watch"
+          ? "warning"
+          : a.status === "rising"
+            ? "opportunity"
+            : "healthy";
+  return { status, headline: a.headline, action: a.action, detail: a.detail };
+}
+
+export function MonitorBadge({ status }: { status: MonitorStatus }) {
+  return (
+    <span className={`hl-monitor ${status}`}>
+      <i aria-hidden="true" />
+      {monitorLabel[status]}
+    </span>
   );
 }

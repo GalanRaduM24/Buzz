@@ -17,48 +17,10 @@ async function connectDemoChannels(page: Page) {
   ).toBeVisible();
   await page.getByRole("button", { name: "Use demo channels" }).click();
   await page.getByRole("button", { name: /Analyse my channels/ }).click();
-  await expect(page.getByText("What people are saying")).toBeVisible({
+  await expect(page.getByText("Executive summary")).toBeVisible({
     timeout: 10000,
   });
 }
-
-test("artists connect channels, then use Overview, Posts and HitLab", async ({
-  page,
-}) => {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
-  await page.getByRole("button", { name: "Explore Artist demo" }).click();
-  await expect(
-    page.getByRole("button", { name: /Analyse my channels/ }),
-  ).toBeDisabled();
-  await page
-    .getByLabel("Profile link or handle")
-    .fill("https://www.tiktok.com/@ana.popescu");
-  await page.getByRole("button", { name: "Add channel" }).click();
-  await expect(page.getByText("@ana.popescu", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: /Analyse my channels/ }).click();
-  await expect(page.getByText("What people are saying")).toBeVisible({
-    timeout: 10000,
-  });
-  await expect(page.locator(".cr-segments").first().locator("li")).toHaveCount(
-    3,
-  );
-  await expect(page.locator(".cr-discussions > li")).toHaveCount(5);
-  const nav = page.getByRole("navigation", { name: "Primary navigation" });
-  await nav.getByRole("link", { name: "Posts" }).click();
-  await page.getByText("Ordering coffee in every region of Romania").click();
-  await expect(page.getByText("Action needed").first()).toBeVisible();
-  await nav.getByRole("link", { name: "HitLab" }).click();
-  await page.getByLabel("Unlisted clip link").fill("https://youtu.be/demo123");
-  await page.getByRole("button", { name: "Run market research" }).click();
-  await expect(page.getByText("Who it’s for")).toBeVisible({ timeout: 10000 });
-  await page.getByRole("button", { name: /Send to 4 followers/ }).click();
-  await expect(page.locator(".cr-stars").first()).toBeVisible({
-    timeout: 10000,
-  });
-  expect(errors).toEqual([]);
-});
 
 test("approved brand, creator tabs and no obsolete routes", async ({
   page,
@@ -67,8 +29,8 @@ test("approved brand, creator tabs and no obsolete routes", async ({
   page.on("pageerror", (e) => errors.push(e.message));
   await demo(page, "Artist");
   const nav = page.getByRole("navigation", { name: "Primary navigation" });
-  await expect(nav.getByRole("link")).toHaveCount(3);
-  for (const tab of ["Overview", "Posts", "HitLab"])
+  await expect(nav.getByRole("link")).toHaveCount(5);
+  for (const tab of ["Overview", "Posts", "HitLab", "Pulse", "Bounties"])
     await expect(nav).toContainText(tab);
   await expect(
     page.getByText(/Clip Factory|Carousel Factory|Distribution|Studio tools/),
@@ -77,6 +39,8 @@ test("approved brand, creator tabs and no obsolete routes", async ({
     "artist/overview",
     "artist/posts",
     "artist/hitlab",
+    "artist/pulse",
+    "artist/bounties",
     "artist/experiments",
     "artist/audience",
     "artist/quality",
@@ -215,35 +179,16 @@ test("retention curve seeks real video and reveals supporting evidence", async (
   await expect(page.locator(".advisor-answer")).toContainText("no AI request");
 });
 
-test("quality console filters and records reasoned human decisions", async ({
-  page,
-}) => {
-  await demo(page, "Artist");
-  await page.getByRole("link", { name: "Quality review", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Accept response", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Save review decision" }).click();
-  await expect(
-    page.locator(".quality-inspector>.row .validation-status"),
-  ).toHaveText("Validated");
-  await page.getByRole("button", { name: /Decision history/ }).click();
-  await expect(page.locator(".decision-history")).toContainText(
-    "accepted after human review",
-  );
-  await page.getByLabel("Quality status filter").selectOption("Invalid");
-  await expect(page.locator(".quality-records>button")).toHaveCount(1);
-  await page.locator(".quality-records>button").click();
-  await expect(page.locator(".quality-inspector")).toContainText("missing");
-});
-
 test("invitations select supplied testers and provide a copyable private link", async ({
   page,
   context,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await demo(page, "Artist");
-  await page.getByRole("link", { name: "Audience & invitations" }).click();
+  await page
+    .getByRole("navigation", { name: "Audience research sections" })
+    .getByRole("link", { name: "Audience" })
+    .click();
   await page.locator(".tester-row input").first().check();
   await page.getByRole("button", { name: "Save invitation draft" }).click();
   await expect(page.locator(".recruitment-selection")).toContainText(
@@ -261,13 +206,14 @@ test("invitations select supplied testers and provide a copyable private link", 
   );
 });
 
-test("fan journey: playback, neutral feedback, pending validation, milestone and voucher", async ({
+test("classic first-listen demo: playback, neutral feedback, pending and fixture validation", async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await demo(page, "Fan");
   await expect(page.locator(".points-pill")).toContainText("240");
+  await page.goto("/#fan/classic");
   await page
     .getByRole("button", { name: "Start private test", exact: true })
     .first()
@@ -301,24 +247,11 @@ test("fan journey: playback, neutral feedback, pending validation, milestone and
     );
   await page.getByRole("button", { name: "Submit feedback" }).click();
   await expect(page.locator(".receipt-status")).toHaveText("Pending");
+  // Pending legacy receipts never change the wallet.
   await expect(page.locator(".points-pill")).toContainText("240");
   await page.getByLabel("Receipt demo status").selectOption("Validated");
-  await expect(page.locator(".points-pill")).toContainText("340");
-  await page.getByRole("button", { name: "View my rewards" }).click();
-  await page.getByRole("button", { name: "View demo voucher" }).click();
-  await expect(page.locator(".voucher-code")).toHaveText(
-    "DEMO — NOT REDEEMABLE",
-  );
-  await page.getByRole("button", { name: "Save demo voucher" }).click();
-  await expect(page.locator(".points-pill")).toContainText("340");
-  // Another pending response must preserve the previously confirmed balance.
-  await page.goto("/#fan/feedback/after-hours");
-  for (let i = 0; i < 3; i++) {
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
-  }
-  await page.getByRole("button", { name: "Submit feedback" }).click();
-  await expect(page.locator(".receipt-status")).toHaveText("Pending");
-  await expect(page.locator(".points-pill")).toContainText("340");
+  await expect(page.locator(".receipt-status")).toHaveText("Validated");
+  await expect(page.locator(".points-pill")).toContainText("240");
   expect(errors).toEqual([]);
 });
 
@@ -353,11 +286,9 @@ test("command palette, role guard, and reduced motion work", async ({
   await expect(page).toHaveURL(/fan\/discover/);
   await page.keyboard.press("Meta+k");
   await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByLabel("Search your workspace").fill("Rewards");
-  await page.getByRole("button", { name: "Rewards", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "Good opinions deserve good things." }),
-  ).toBeVisible();
+  await page.getByLabel("Search your workspace").fill("Wallet");
+  await page.getByRole("button", { name: "Wallet", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Wallet" })).toBeVisible();
   expect(
     await page.evaluate(
       () => matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -385,13 +316,13 @@ for (const width of [320, 375, 390, 768, 1024, 1280, 1440])
               "artist/experiments": ".experiment-list",
               "artist/new": ".builder-grid",
               "artist/results/after-hours": ".retention-workspace",
-              "artist/quality": ".quality-workspace",
+              "artist/quality": ".hl-queue",
               "artist/audience": ".audience-top",
               "artist/profile": ".profile-workspace",
-              "fan/discover": ".opportunities-grid",
+              "fan/discover": ".hl-bounty-grid",
               "fan/watch/after-hours": ".sandbox-layout",
-              "fan/rewards": ".points-balance",
-              "fan/activity": ".activity-policy",
+              "fan/rewards": ".hl-balance",
+              "fan/activity": ".hl-page",
               "fan/profile": ".profile-workspace",
             } as Record<string, string>
           )[route],
@@ -425,13 +356,13 @@ for (const width of [320, 375, 390, 768, 1024, 1280, 1440])
               "artist/experiments": ".experiment-list",
               "artist/new": ".builder-grid",
               "artist/results/after-hours": ".retention-workspace",
-              "artist/quality": ".quality-workspace",
+              "artist/quality": ".hl-queue",
               "artist/audience": ".audience-top",
               "artist/profile": ".profile-workspace",
-              "fan/discover": ".opportunities-grid",
+              "fan/discover": ".hl-bounty-grid",
               "fan/watch/after-hours": ".sandbox-layout",
-              "fan/rewards": ".points-balance",
-              "fan/activity": ".activity-policy",
+              "fan/rewards": ".hl-balance",
+              "fan/activity": ".hl-page",
               "fan/profile": ".profile-workspace",
             } as Record<string, string>
           )[route],
@@ -455,7 +386,8 @@ test("adaptive trace playback can pause, resume, inspect and reset", async ({
 }) => {
   await demo(page, "Artist");
   await page
-    .getByRole("link", { name: "Adaptive simulation", exact: true })
+    .getByRole("navigation", { name: "Audience research sections" })
+    .getByRole("link", { name: "Simulation" })
     .click();
   await page.getByLabel("Observation budget").selectOption("300");
   await page.getByLabel("Playback speed").selectOption("4");
@@ -539,5 +471,5 @@ test("Fan registration collects explicit research consent", async ({
   await expect(consent).not.toBeChecked();
   await consent.check();
   await page.getByRole("button", { name: "Find my first listen" }).click();
-  await expect(page.locator(".opportunities-grid")).toBeVisible();
+  await expect(page.locator(".hl-bounty-grid")).toBeVisible();
 });

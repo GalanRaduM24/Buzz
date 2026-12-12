@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  ChevronRight,
   Clock,
   Gift,
   Headphones,
@@ -29,8 +28,14 @@ import type { ValidationStatus } from "./types";
 import MediaSandbox from "./MediaSandbox";
 import Feedback from "./Feedback";
 import Profile from "./Profile";
-import Rewards, { RewardProgress } from "./Rewards";
+import { RewardProgress } from "./Rewards";
 import { spring } from "../lib/motion";
+import Marketplace, { InvitationBox } from "../bounty/fan/Marketplace";
+import BountyDetail from "../bounty/fan/BountyDetail";
+import Task from "../bounty/fan/Task";
+import Submission from "../bounty/fan/Submission";
+import BountyActivity from "../bounty/fan/Activity";
+import Wallet from "../bounty/fan/Wallet";
 export default function Fan({
   section = "discover",
   id,
@@ -38,13 +43,27 @@ export default function Fan({
   section?: string;
   id?: string;
 }) {
+  if (section === "bounty" && id) return <BountyDetail id={id} />;
+  if (section === "invite" && id)
+    return (
+      <div className="hl-page">
+        <header className="hl-head">
+          <h1>Invitation</h1>
+        </header>
+        <InvitationBox initial={id} />
+      </div>
+    );
+  if (section === "task" && id) return <Task id={id} />;
+  if (section === "submission" && id) return <Submission id={id} />;
+  if (section === "rewards") return <Wallet />;
+  if (section === "profile") return <Profile />;
+  if (section === "activity") return <BountyActivity />;
+  // Original first-listen demo, kept intact.
+  if (section === "classic") return <Discover />;
   if (section === "watch") return <MediaSandbox id={id} />;
   if (section === "feedback") return <Feedback id={id} />;
   if (section === "receipt") return <Receipt id={id} />;
-  if (section === "rewards") return <Rewards />;
-  if (section === "profile") return <Profile />;
-  if (section === "activity") return <Activity />;
-  return <Discover />;
+  return <Marketplace />;
 }
 function Discover() {
   const { profile } = useResearch();
@@ -456,90 +475,5 @@ function Receipt({ id }: { id?: string }) {
         </form>
       </Modal>
     </div>
-  );
-}
-function Activity() {
-  const reviews = useResearch((s) => s.reviews);
-  const [filter, setFilter] = useState("All activity");
-  return (
-    <>
-      <PageHeader
-        eyebrow="YOUR HITLAB / RESEARCH ACTIVITY"
-        title="Every first impression."
-        subtitle="Your participation, review decisions, and the next step."
-      >
-        <Select
-          aria-label="Activity status filter"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          <option>All activity</option>
-          {[
-            "Pending",
-            "Validated",
-            "Needs clarification",
-            "Needs human review",
-            "Invalid",
-            "Appealed",
-          ].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </Select>
-      </PageHeader>
-      {reviews.filter((r) => filter === "All activity" || r.status === filter)
-        .length ? (
-        <div className="fan-activity-list">
-          {reviews
-            .filter((r) => filter === "All activity" || r.status === filter)
-            .map((r) => (
-              <motion.button
-                layout
-                key={r.id}
-                onClick={() => go(`fan/receipt/${r.id}`)}
-              >
-                <span className="activity-record-icon">
-                  <MessageSquare size={20} />
-                </span>
-                <div>
-                  <strong>
-                    {opportunities.find((o) => o.id === r.opportunity)?.title ||
-                      "Private audience test"}
-                  </strong>
-                  <span>
-                    {r.id} · Submitted{" "}
-                    {new Date(r.submittedAt).toLocaleDateString("en-GB")}
-                  </span>
-                </div>
-                <span
-                  className={`validation-status status-${r.status.toLowerCase().replaceAll(" ", "-")}`}
-                >
-                  {r.status}
-                </span>
-                <ChevronRight size={17} />
-              </motion.button>
-            ))}
-        </div>
-      ) : (
-        <Empty
-          title="The first one is always a discovery."
-          description="Your review receipts will appear here after you complete a test."
-        >
-          <Button variant="primary" onClick={() => go("fan/discover")}>
-            Find a private test
-            <ArrowRight size={14} />
-          </Button>
-        </Empty>
-      )}
-      <div className="activity-policy">
-        <ShieldCheck size={18} />
-        <div>
-          <h3>Your opinion belongs to you.</h3>
-          <p>
-            Every decision has an explanation. You can add context, ask for
-            human review, or appeal from your receipt.
-          </p>
-        </div>
-      </div>
-    </>
   );
 }

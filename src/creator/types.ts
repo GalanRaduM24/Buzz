@@ -20,6 +20,8 @@ export type Sentiment = "positive" | "mixed" | "negative";
 
 export interface AudienceSegment {
   name: string;
+  /** observed / estimate / hypothesis when supplied by live research. */
+  kind?: "observed" | "estimate" | "hypothesis";
   /** Share of the current audience, 0–100. */
   share: number;
   detail: string;
@@ -31,7 +33,8 @@ export interface AudienceSegment {
 export interface Discussion {
   title: string;
   summary: string;
-  sentiment: Sentiment;
+  /** Unknown for live narratives, which carry no sentiment. */
+  sentiment?: Sentiment;
   /** Mentions found during the scan, when known. */
   volume?: number;
   sources: string[];
@@ -61,6 +64,30 @@ export interface CreatorOverview {
   viewsNote?: string;
   sources?: { label: string; url: string }[];
   generatedAt: number;
+  /** Where each block came from. Missing keys render as "not supplied". */
+  provenance?: Partial<
+    Record<
+      "identity" | "audience" | "discussions" | "views" | "advice",
+      Provenance
+    >
+  >;
+  /** Headline metrics; only observed values are shown as facts. */
+  metrics?: OverviewMetric[];
+}
+
+/** observed = read from a platform/API; estimate = AI inference;
+ *  missing = not available; demo = fixture data. */
+export type Provenance = "observed" | "estimate" | "missing" | "demo";
+
+export interface OverviewMetric {
+  label: string;
+  value: number | null;
+  /** Change versus the previous period, percent. */
+  change?: number | null;
+  format?: "number" | "percent";
+  /** Text value when the source reports it as prose (e.g. "3.9M, Nov"). */
+  display?: string;
+  provenance: Provenance;
 }
 
 export type PostStatus = "rising" | "ok" | "watch" | "alert";
@@ -108,7 +135,33 @@ export interface Post {
   /** Simulation only: negative share this post's criticism grows to. */
   escalateTo?: number;
   isNew?: boolean;
+  /** Public URL of the post, when known. */
+  url?: string;
+  thumbnail?: string;
+  /** Directly playable media (mp4) when the backend can supply it. */
+  mediaUrl?: string;
+  /** Timestamps (seconds) the analysis refers to. */
+  evidence?: { at?: number; quote: string; source: string }[];
+  /** Server-computed monitor status; falls back to adviseFor() in demo. */
+  monitor?: { status: MonitorStatus; headline: string; action: string };
+  /** When the last analysis of this post completed. */
+  analyzedAt?: number;
+  /** Views/likes/comments were not supplied (live content analysis). */
+  metricsUnavailable?: boolean;
+  /** Recommendations from live content analysis. */
+  recommendations?: {
+    action: string;
+    priority: "high" | "medium" | "low";
+    rationale: string;
+  }[];
 }
+
+export type MonitorStatus =
+  | "healthy"
+  | "opportunity"
+  | "warning"
+  | "critical"
+  | "collecting";
 
 export interface Advice {
   status: PostStatus;
@@ -163,4 +216,118 @@ export interface FollowerFeedback {
   text: string;
   wouldShare: boolean;
   receivedAt: number;
+}
+
+// ---- HitLab Sandbox ---------------------------------------------------------
+
+export type Confidence = "low" | "medium" | "high";
+
+export interface Observation {
+  id: string;
+  /** Seconds from the start of the media. */
+  start: number;
+  end?: number;
+  kind: "hook" | "retention-risk" | "strong-moment" | "hotspot" | "mismatch";
+  title: string;
+  detail: string;
+  confidence: Confidence;
+  /** Model-stated uncertainty in its own words (live). */
+  uncertainty?: string;
+  /** No timestamp supplied; listed but not placed on the timeline. */
+  untimed?: boolean;
+}
+
+export interface SandboxAnalysis {
+  id: string;
+  createdAt: number;
+  source: {
+    kind: "upload" | "link";
+    name: string;
+    url?: string;
+    durationSec?: number;
+    /** Live asset id, reusable for an audience experiment. */
+    assetId?: string;
+  };
+  /** Live job id, passed on as analysisJobId. */
+  jobId?: string;
+  /** Questions the model suggests testing with real people. */
+  humanTestingQuestions?: string[];
+  objective: string;
+  context?: string;
+  /** "gemini" for live model output; "demo" for fixtures. */
+  provenance: "gemini" | "demo";
+  model?: string;
+  partial?: boolean;
+  warnings?: string[];
+  summary: string;
+  hook: {
+    verdict: string;
+    detail: string;
+    start: number;
+    end: number;
+    confidence: Confidence;
+  };
+  observations: Observation[];
+  audience: {
+    existing: { segment: string; fit: number; note: string }[];
+    expansion: { segment: string; rationale: string }[];
+    mismatch: { segment: string; rationale: string }[];
+  };
+  competitive: { title: string; note: string; url?: string }[];
+  recommendations: {
+    priority?: "high" | "medium" | "low";
+    action: string;
+    rationale: string;
+    at?: number;
+  }[];
+  /** Predicted attention curve: a hypothesis, never measured. 0–100. */
+  predictedAttention?: { t: number; value: number }[];
+  /** Real playback retention, only when supplied by experiment data. */
+  measuredRetention?: { t: number; value: number; n: number }[];
+  /** Legacy result kept for the original demo sections. */
+  legacy?: SandboxResult;
+}
+
+// ---- Research (Internet Pulse) ---------------------------------------------
+
+export interface PulseEvidence {
+  source: string;
+  url?: string;
+  excerpt: string;
+  at?: string;
+}
+
+export interface PulseReport {
+  id: string;
+  query: string;
+  createdAt: number;
+  provenance: "gemini" | "demo";
+  partial?: boolean;
+  warnings?: string[];
+  story: { headline: string; dek: string; image?: string };
+  conclusion: string;
+  reaction: {
+    summary: string;
+    positive: number;
+    neutral: number;
+    negative: number;
+  } | null;
+  observations: string[];
+  narratives: {
+    id: string;
+    title: string;
+    summary: string;
+    share?: number;
+    momentum?: number;
+    evidence: PulseEvidence[];
+  }[];
+  momentum: { label: string; value: number; previous?: number }[];
+  signals: {
+    label: string;
+    direction: "up" | "down" | "flat";
+    strength: Confidence;
+  }[];
+  opportunities: string[];
+  risks: string[];
+  recommendations: string[];
 }

@@ -11,10 +11,14 @@ import {
   Mic2,
   ShieldCheck,
 } from "lucide-react";
-import { Button, DemoLabel, IconButton, useToast } from "../components/ui";
+import { Button, IconButton, useToast } from "../components/ui";
 import { useResearch, go } from "../research/state";
 import type { Role } from "../research/types";
 import { spring } from "../lib/motion";
+import { useMode } from "../live/mode";
+import { describeError, request, setToken } from "../live/http";
+import type { LiveSession } from "../live/contract";
+import ModeSwitch from "../live/ModeSwitch";
 export default function Auth({ mode = "welcome" }: { mode?: string }) {
   const [role, setRole] = useState<Role>("artist");
   const [email, setEmail] = useState("");
@@ -24,6 +28,47 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const startDemo = useResearch((s) => s.startDemo);
+  const startLive = useResearch((s) => s.startLive);
+  const dataMode = useMode((s) => s.mode);
+  const [name, setName] = useState("");
+  const [liveToken, setLiveToken] = useState("");
+  async function liveSignIn(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    setToken(liveToken.trim());
+    try {
+      const me = await request<LiveSession>("/session");
+      // Testers complete onboarding (preferences and research consent) once
+      // per browser; creators go straight to channel setup.
+      let done = me.role === "creator";
+      try {
+        done ||=
+          localStorage.getItem(`hitlab-live-onboarded-${me.id}`) === "true";
+      } catch {
+        /* storage unavailable: onboard again */
+      }
+      startLive({
+        id: me.id,
+        email: "",
+        name: me.displayName,
+        role: me.role === "creator" ? "artist" : "fan",
+        onboarded: done,
+      });
+      go(
+        !done
+          ? "onboarding"
+          : me.role === "creator"
+            ? "artist/overview"
+            : "fan/discover",
+      );
+    } catch (err) {
+      setToken(null);
+      setError(describeError(err).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   const notify = useToast();
   const isDev = import.meta.env.DEV;
   const title =
@@ -54,7 +99,9 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
     setBusy(false);
     if (!isDev) {
       setError(
-        "Authentication is not connected yet. Please try again when the team enables the authentication API.",
+        dataMode === "live"
+          ? "Password recovery isn't available yet."
+          : "Switch to LIVE to sign in with your account.",
       );
       return;
     }
@@ -129,7 +176,7 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
       <section className="auth-form-side">
         <div className="auth-top">
           <span>Music deserves a real first impression.</span>
-          <DemoLabel>Frontend preview</DemoLabel>
+          <ModeSwitch />
         </div>
         <AnimatePresence mode="wait">
           <motion.div
@@ -155,52 +202,85 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
                         ? "Sign in again to continue your research."
                         : "A secure link will help you regain access."}
             </p>
-            {["welcome", "signup", "signin"].includes(mode) && (
-              <div className="role-options">
-                {(
-                  [
-                    {
-                      id: "artist",
-                      title: "Artist or label",
-                      text: "Test your creative. Understand your audience.",
-                      Icon: Mic2,
-                    },
-                    {
-                      id: "fan",
-                      title: "Fan or tester",
-                      text: "Discover unreleased music. Share your honest take.",
-                      Icon: Headphones,
-                    },
-                  ] as const
-                ).map(({ id, title, text, Icon }) => (
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => setRole(id)}
-                    key={id}
-                    className={`role-option ${role === id ? "selected" : ""}`}
-                    aria-pressed={role === id}
-                  >
-                    {role === id && (
-                      <motion.span
-                        layoutId="role-selection"
-                        className="role-selection"
-                        transition={spring}
-                      />
-                    )}
-                    <Icon size={20} strokeWidth={1.5} />
-                    <span>
-                      <strong>{title}</strong>
-                      <small>{text}</small>
-                    </span>
-                    <span className="role-radio">
-                      {role === id && <Check size={11} />}
-                    </span>
-                  </motion.button>
-                ))}
-              </div>
-            )}
-            {mode === "welcome" ? (
+            {dataMode !== "live" &&
+              ["welcome", "signup", "signin"].includes(mode) && (
+                <div className="role-options">
+                  {(
+                    [
+                      {
+                        id: "artist",
+                        title: "Artist or label",
+                        text: "Test your creative. Understand your audience.",
+                        Icon: Mic2,
+                      },
+                      {
+                        id: "fan",
+                        title: "Fan or tester",
+                        text: "Discover unreleased music. Share your honest take.",
+                        Icon: Headphones,
+                      },
+                    ] as const
+                  ).map(({ id, title, text, Icon }) => (
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => setRole(id)}
+                      key={id}
+                      className={`role-option ${role === id ? "selected" : ""}`}
+                      aria-pressed={role === id}
+                    >
+                      {role === id && (
+                        <motion.span
+                          layoutId="role-selection"
+                          className="role-selection"
+                          transition={spring}
+                        />
+                      )}
+                      <Icon size={20} strokeWidth={1.5} />
+                      <span>
+                        <strong>{title}</strong>
+                        <small>{text}</small>
+                      </span>
+                      <span className="role-radio">
+                        {role === id && <Check size={11} />}
+                      </span>
+                    </motion.button>
+                  ))}
+                </div>
+              )}
+            {dataMode === "live" &&
+            ["welcome", "signup", "signin"].includes(mode) ? (
+              <form onSubmit={liveSignIn}>
+                <p className="muted small">
+                  LIVE accounts are issued by the HitLab team. Paste the access
+                  token you received. It stays in this browser tab only.
+                </p>
+                <label className="field-label">
+                  Access token
+                  <input
+                    required
+                    type="password"
+                    autoComplete="off"
+                    value={liveToken}
+                    onChange={(e) => setLiveToken(e.target.value)}
+                  />
+                </label>
+                {error && (
+                  <p role="alert" className="form-error">
+                    {error}
+                  </p>
+                )}
+                <Button
+                  type="submit"
+                  variant="primary"
+                  className="auth-submit"
+                  disabled={busy || !liveToken.trim()}
+                >
+                  {busy ? "Checking…" : "Sign in to LIVE"}
+                  <ArrowRight size={15} />
+                </Button>
+              </form>
+            ) : mode === "welcome" ? (
               <>
                 <Button
                   variant="primary"
@@ -255,6 +335,8 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
                     <input
                       required
                       autoComplete="name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
                       placeholder="How should we call you?"
                     />
                   </label>

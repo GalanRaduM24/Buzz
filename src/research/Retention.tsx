@@ -91,13 +91,20 @@ export default function Retention({ id = "after-hours" }: { id?: string }) {
         </Button>
       </Empty>
     );
-  if (experiment.valid === 0)
+  // Synthetic analytics exist only for the After Hours example; never show
+  // its statistics under another experiment.
+  const hasAnalytics = experiment.id === "after-hours";
+  if (experiment.valid === 0 || !hasAnalytics)
     return (
       <>
         <PageHeader
           eyebrow="HITLAB / RESEARCH"
           title={experiment.title}
-          subtitle="Your demo configuration is ready. Awaiting audience observations."
+          subtitle={
+            experiment.valid === 0
+              ? "Your demo configuration is ready. Awaiting audience observations."
+              : "Analytics not supplied for this experiment."
+          }
         >
           <Button onClick={() => go("artist/audience")}>
             Invite participants
@@ -106,7 +113,11 @@ export default function Retention({ id = "after-hours" }: { id?: string }) {
         </PageHeader>
         <Empty
           title="Good research takes real responses."
-          description="No observations have been supplied for this experiment. Recruitment, validation, and analytics need the backend APIs."
+          description={
+            experiment.valid === 0
+              ? "No observations have been supplied for this experiment. Recruitment, validation, and analytics need the backend APIs."
+              : `${experiment.valid} responses are recorded, but no analytics have been supplied for this experiment yet.`
+          }
         >
           <Button onClick={() => go("artist/results/after-hours")}>
             Explore the synthetic research example

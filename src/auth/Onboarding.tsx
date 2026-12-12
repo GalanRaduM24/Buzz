@@ -69,6 +69,13 @@ export default function Onboarding() {
     if (step < 2) setStep(step + 1);
     else {
       updateProfile({ onboarded: true });
+      const session = useResearch.getState().session;
+      if (session && !session.demo)
+        try {
+          localStorage.setItem(`hitlab-live-onboarded-${session.id}`, "true");
+        } catch {
+          /* ignore */
+        }
       go(fan ? "fan/discover" : "artist/channels");
     }
   }
@@ -257,8 +264,8 @@ export default function Onboarding() {
                     <Check size={18} />
                     <p>
                       Watch or inspect private creative, then tell us what you
-                      think. Five validated reviews unlock 100 points in this
-                      demo.
+                      think. You earn points for every validated review,
+                      whatever your opinion.
                     </p>
                   </div>
                   <label className="checkbox-row">

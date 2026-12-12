@@ -86,33 +86,57 @@ export function seeded(seed: number) {
 }
 
 /** Guess the platform and handle from a pasted URL or "@handle". */
+const hostAliases: Record<string, Platform> = {
+  "youtu.be": "youtube",
+  "twitter.com": "x",
+  "fb.com": "facebook",
+  "vm.tiktok.com": "tiktok",
+};
+
+/** Exact host (or subdomain) match, so "netflix.com" is not X and
+ *  "youtube.com.example.io" is not YouTube. */
+export function platformForHost(hostname: string): Platform | null {
+  const h = hostname.toLowerCase().replace(/^(www|m|mobile)\./, "");
+  if (hostAliases[h]) return hostAliases[h];
+  const p = platforms.find((x) => h === x.host || h.endsWith("." + x.host));
+  return p?.id ?? null;
+}
+
 export function parseChannel(
   input: string,
   fallback: Platform,
 ): { platform: Platform; handle: string; url: string } | null {
   const raw = input.trim();
   if (!raw) return null;
-  const found = platforms.find((p) => raw.toLowerCase().includes(p.host));
-  const platform =
-    found?.id ?? (raw.includes("youtu.be") ? "youtube" : fallback);
-  const isUrl = /^(https?:\/\/)?(www\.|m\.)?[\w-]+\.[a-z]{2,}\//i.test(raw);
-  const handle = isUrl
-    ? (raw
-        .replace(/^https?:\/\//, "")
-        .split(/[?#]/)[0]
+  const looksLikeUrl = /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/|$)/i.test(raw);
+  if (looksLikeUrl) {
+    let u: URL;
+    try {
+      u = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    } catch {
+      return null;
+    }
+    const platform = platformForHost(u.hostname);
+    if (!platform) return null;
+    const handle =
+      u.pathname
         .split("/")
-        .slice(1)
         .filter(Boolean)
-        .map((seg) => seg.replace(/^@/, ""))
+        .map((seg) => decodeURIComponent(seg).replace(/^@/, ""))
         .filter((seg) => !["channel", "c", "user", "in"].includes(seg))[0] ??
-      "")
-    : raw.replace(/^@/, "");
+      "";
+    if (!/^[\w.-]{2,40}$/.test(handle)) return null;
+    return {
+      platform,
+      handle,
+      url: `https://${u.hostname}${u.pathname}`.replace(/\/$/, ""),
+    };
+  }
+  const handle = raw.replace(/^@/, "");
   if (!/^[\w.-]{2,40}$/.test(handle)) return null;
-  const host = platformMeta(platform).host;
-  const url = /^https?:\/\//.test(raw)
-    ? raw
-    : `https://${host}/${platform === "youtube" || platform === "tiktok" ? "@" : ""}${handle}`;
-  return { platform, handle, url };
+  const host = platformMeta(fallback).host;
+  const url = `https://${host}/${fallback === "youtube" || fallback === "tiktok" ? "@" : ""}${handle}`;
+  return { platform: fallback, handle, url };
 }
 
 export function followersFor(platform: Platform, handle: string) {

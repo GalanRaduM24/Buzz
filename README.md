@@ -2,17 +2,13 @@
 
 **Before the world hears it.** A frontend for private audience research and creative validation in music.
 
-The creator studio has three tabs: **Overview**, **Posts** and **HitLab**. Artist research includes experiments, recruitment, retention intelligence, quality review, and adaptive trace playback. Fans have Discover, Activity, Rewards, and Profile.
+Creators get **Overview**, **Posts**, **HitLab** (video sandbox), **Pulse** (market research) and **Bounties** (paid audience research, review queue, experiments, audience). Fans get **Bounties**, **Activity**, **Wallet** and **Profile**, and earn points per validated review.
 
-## Creator Studio (new)
+## DEMO and LIVE
 
-The artist side is now a creator studio for influencers. A new session first asks for the creator's channels (`#artist/channels`: TikTok, Instagram, YouTube, X, Twitch, Facebook) and then opens three tabs:
+The header switch picks the data source. **DEMO** keeps every original fixture and mock, unchanged. **LIVE** uses the HitLab live API (`/api/live`, proxied by Vite to `HITLAB_API_TARGET`, default `http://127.0.0.1:8000`) and signs in with an access token. A live failure is shown as an error with retry, never replaced by demo data. See [`docs/FRONTEND_INTEGRATION.md`](docs/FRONTEND_INTEGRATION.md).
 
-- **Overview**: name, web-search description, top 3 audience segments plus 2 high-growth ones, the 5 main conversations, monthly views per platform, a conclusion and improvement tips.
-- **Posts**: every post across channels with a live status (rising / on track / watch / action needed) based on comment signals. Detail view has a summary, key moments, shared comment themes and advice (follow up, respond, or take down and apologise).
-- **HitLab**: paste an unlisted clip link and get who it is for, per-segment reactions, audience gained or at risk, moments that matter, then send it to top followers for feedback.
-
-Everything runs on mocks behind `creatorApi` in `src/creator/api.ts`. The team split for the next steps is in [`docs/TEAM_PLAN.md`](docs/TEAM_PLAN.md). The earlier panel-research workspace is still available at `#artist/experiments` (⌘K → "Panel experiments").
+The original first-listen fan demo is still available at `#fan/classic`, and the panel experiments under Bounties → Experiments. The team split is in [`docs/TEAM_PLAN.md`](docs/TEAM_PLAN.md).
 
 ## Live development
 
@@ -29,7 +25,7 @@ Open **http://localhost:5173/**. The welcome screen provides development-only **
 npm run build
 npm run preview
 npm run lint
-npm run test:e2e
+npm run test:e2e          # PORT=5174 npm run test:e2e to target another dev server
 ```
 
 Production builds remove the demo session entry points. Production authentication requires the real authentication adapter; frontend route guards are only a UX mechanism. HMR runs through Vite. Browser tests use installed Google Chrome, configurable through `PLAYWRIGHT_CHROME_PATH`.

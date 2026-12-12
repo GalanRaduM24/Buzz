@@ -1,175 +1,313 @@
-import { ArrowLeft, Flag, Heart, MessageCircle, Play } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowLeft, Copy, Flag } from "lucide-react";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
-import { Button, Empty, useToast } from "../components/ui";
+import { Button, Modal, useToast } from "../components/ui";
+import { Disclosure, mmss, parseTime } from "../components/states";
+import { SeekableMedia, youTubeId } from "../components/media";
+import type { MediaHandle, MediaSource } from "../components/media";
 import { go } from "../research/state";
 import { useCreator } from "./store";
-import { adviseFor } from "./api";
+import { postThumbnail } from "./PostThumb";
 import {
+  MonitorBadge,
   PlatformBadge,
   SentimentBar,
   SentimentTag,
-  StatusBadge,
   ago,
   compact,
+  monitorOf,
 } from "./shared";
+import type { Post } from "./types";
 
-const actionLabels = {
-  continue: "Keep going",
-  "follow-up": "Plan follow-up in HitLab",
+function sourceFor(p: Post): MediaSource {
+  if (p.mediaUrl)
+    return { kind: "video", src: p.mediaUrl, poster: p.thumbnail };
+  const yt = p.url ? youTubeId(p.url) : null;
+  if (yt) return { kind: "youtube", id: yt };
+  const thumb = postThumbnail(p);
+  if (thumb) return { kind: "image", src: thumb };
+  return {
+    kind: "none",
+    reason: "This platform doesn't provide a playable preview.",
+  };
+}
+
+function draftFor(p: Post, action: string) {
+  const neg = p.themes.find((t) => t.sentiment === "negative");
+  if (action === "delete-apologize")
+    return `I've taken down "${p.title}". ${neg ? `Many of you told me it came across as ${neg.label.toLowerCase()}.` : "Many of you told me it missed the mark."} That wasn't my intention, and I understand why it landed that way. I'm sorry. I'll do better, and I'm reading every comment.`;
+  if (action === "respond")
+    return `Thanks for all the comments on this one. ${neg ? `I see the point about "${neg.label.toLowerCase()}" and I hear you.` : "I hear the feedback."} Here's what I meant, and what I'll change next time: …`;
+  return `You asked for it, so part two is coming. Drop what you'd like to see next below 👇`;
+}
+
+const actionLabel: Record<string, string> = {
+  "follow-up": "Plan the follow-up in HitLab",
   respond: "Draft a pinned reply",
-  "delete-apologize": "Draft apology script",
+  "delete-apologize": "Draft an apology",
 };
 
 export default function PostDetail({ id }: { id: string }) {
   const post = useCreator((s) => s.posts.find((p) => p.id === id));
+  const loaded = useCreator((s) => s.postsLoaded);
+  const player = useRef<MediaHandle>(null);
+  const [draft, setDraft] = useState<string | null>(null);
   const notify = useToast();
   if (!post)
     return (
-      <Empty
-        title="Post not found."
-        description="It may still be loading, or it was removed from the stream."
-      >
-        <Button onClick={() => go("artist/posts")}>Back to posts</Button>
-      </Empty>
+      <div className="hl-empty">
+        <strong>{loaded ? "Post not found." : "Loading post…"}</strong>
+        {loaded && (
+          <p className="muted">It may have been removed from the feed.</p>
+        )}
+        <Button onClick={() => go("artist/posts")}>All posts</Button>
+      </div>
     );
-  const a = adviseFor(post);
-  const verdict =
-    post.sentiment.positive >= 70
-      ? "Seen well"
-      : post.sentiment.negative >= 35
-        ? "Seen badly"
-        : "Mixed reception";
+  const m = monitorOf(post);
+  const media = sourceFor(post);
+  const seekable = media.kind === "video" || media.kind === "youtube";
+  const seek = (t: number | null) => t !== null && player.current?.seek(t);
   return (
-    <div className="cr-page">
+    <div className="hl-page hl-post-detail">
       <button className="back-link" onClick={() => go("artist/posts")}>
         <ArrowLeft size={14} /> All posts
       </button>
-      <header className="cr-detail-head">
-        <div className="row">
-          <PlatformBadge platform={post.platform} withLabel />
-          <span className="muted small">
-            {ago(post.publishedAt)} · {Math.floor(post.durationSec / 60)}:
-            {String(post.durationSec % 60).padStart(2, "0")}
+      <header className="hl-head">
+        <div>
+          <span className="row small muted">
+            <PlatformBadge platform={post.platform} withLabel /> · published{" "}
+            {ago(post.publishedAt)}
+            {post.durationSec > 0 && ` · ${mmss(post.durationSec)}`}
+            {post.analyzedAt && ` · analysed ${ago(post.analyzedAt)}`}
           </span>
+          <h1>{post.title}</h1>
+          <p className="muted small">
+            {post.metricsUnavailable
+              ? `Views and likes not supplied · ${post.comments} comments analysed`
+              : `${compact(post.views)} views · ${compact(post.likes)} likes · ${compact(post.comments)} comments`}
+          </p>
         </div>
-        <h1>{post.title}</h1>
-        <div className="row cr-kpis">
-          <span>
-            <Play size={13} /> {compact(post.views)} views
-          </span>
-          <span>
-            <Heart size={13} /> {compact(post.likes)}
-          </span>
-          <span>
-            <MessageCircle size={13} /> {compact(post.comments)} comments
-          </span>
-          <StatusBadge status={a.status} label={verdict} />
-        </div>
+        <MonitorBadge status={m.status} />
       </header>
 
-      <section
-        className={`cr-card cr-advice-card ${a.status}`}
-        aria-live="polite"
+      <div className="hl-pd-grid">
+        <div className="hl-pd-media">
+          <SeekableMedia
+            ref={player}
+            source={media}
+            label={`Preview of ${post.title}`}
+          />
+          {post.url && (
+            <a
+              className="text-link small"
+              href={post.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open on {post.platform === "x" ? "X" : post.platform}
+            </a>
+          )}
+          {post.keyMoments.length > 0 && (
+            <>
+              <h2 className="hl-h3">Moments</h2>
+              <ul className="hl-moments">
+                {post.keyMoments.map((km) => {
+                  const t = parseTime(km.time);
+                  return (
+                    <li key={km.time + km.note}>
+                      <button
+                        type="button"
+                        disabled={!seekable || t === null}
+                        onClick={() => seek(t)}
+                      >
+                        <code>{km.time}</code>
+                        <span>{km.note}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+          {post.viewsTimeline.length > 0 && (
+            <div
+              className="cr-chart"
+              role="img"
+              aria-label="Views per hour since publishing"
+            >
+              <ResponsiveContainer width="100%" height={110}>
+                <AreaChart
+                  data={post.viewsTimeline.map((v, i) => ({
+                    h: `${i + 1}h`,
+                    v,
+                  }))}
+                >
+                  <XAxis
+                    dataKey="h"
+                    tickLine={false}
+                    axisLine={false}
+                    fontSize={10}
+                  />
+                  <Tooltip formatter={(v: number) => [compact(v), "views"]} />
+                  <Area
+                    dataKey="v"
+                    stroke="#b74a2d"
+                    fill="#f5e7de"
+                    strokeWidth={2}
+                    isAnimationActive={false}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+
+        <div className="hl-pd-side">
+          <section className={`hl-action-card ${m.status}`} aria-live="polite">
+            <h2>{m.headline}</h2>
+            <p>{m.detail}</p>
+            {post.recommendations && post.recommendations.length > 0 && (
+              <ol className="hl-recs">
+                {post.recommendations.map((r) => (
+                  <li key={r.action}>
+                    <span className={`cr-priority ${r.priority}`}>
+                      {r.priority}
+                    </span>
+                    <div>
+                      <strong>{r.action}</strong>
+                      <small>{r.rationale}</small>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {post.flag && (
+              <p className="cr-flag">
+                <Flag size={14} aria-hidden="true" /> {post.flag}
+              </p>
+            )}
+            {m.action === "follow-up" ? (
+              <Button variant="primary" onClick={() => go("artist/hitlab")}>
+                {actionLabel[m.action]}
+              </Button>
+            ) : m.action === "respond" || m.action === "delete-apologize" ? (
+              <Button
+                variant={m.status === "critical" ? "primary" : "secondary"}
+                onClick={() => setDraft(draftFor(post, m.action))}
+              >
+                {actionLabel[m.action]}
+              </Button>
+            ) : null}
+          </section>
+
+          <section>
+            <h2 className="hl-h3">Audience reaction</h2>
+            <p>{post.summary}</p>
+            {!post.metricsUnavailable && (
+              <>
+                <SentimentBar {...post.sentiment} />
+                <p className="small muted">
+                  {post.sentiment.positive}% positive · {post.sentiment.neutral}
+                  % neutral · {post.sentiment.negative}% negative
+                </p>
+              </>
+            )}
+          </section>
+
+          <section>
+            <h2 className="hl-h3">Themes</h2>
+            <ul className="hl-themes">
+              {post.themes.map((t) => (
+                <li key={t.label}>
+                  <div className="row between">
+                    <strong>{t.label}</strong>
+                    <span className="row small">
+                      <SentimentTag sentiment={t.sentiment} />
+                      {Number.isFinite(t.share) && ` ${t.share}%`}
+                    </span>
+                  </div>
+                  <q className="small muted">{t.example}</q>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {post.evidence && post.evidence.length > 0 && (
+            <Disclosure summary={`Evidence (${post.evidence.length})`}>
+              <ul className="hl-evidence-list">
+                {post.evidence.map((e, i) => (
+                  <li key={i}>
+                    <q>{e.quote}</q>
+                    <small>
+                      {e.source}
+                      {e.at !== undefined && seekable && (
+                        <button
+                          type="button"
+                          className="text-link"
+                          onClick={() => seek(e.at!)}
+                        >
+                          {mmss(e.at)}
+                        </button>
+                      )}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            </Disclosure>
+          )}
+
+          <Disclosure
+            summary={`Latest comments (${post.recentComments.length})`}
+          >
+            <ul className="cr-comments">
+              {post.recentComments.length ? (
+                post.recentComments.map((c) => (
+                  <li key={c.id} className={c.sentiment}>
+                    <strong>@{c.author}</strong> {c.text}
+                    <span className="muted small"> · {c.likes} likes</span>
+                  </li>
+                ))
+              ) : (
+                <li className="muted small">No comments yet.</li>
+              )}
+            </ul>
+          </Disclosure>
+        </div>
+      </div>
+
+      <Modal
+        open={draft !== null}
+        onClose={() => setDraft(null)}
+        title={
+          m.action === "delete-apologize"
+            ? "Apology draft"
+            : "Pinned reply draft"
+        }
+        description="A starting point from a template. Edit it in your own voice before posting."
       >
-        <div className="row between">
-          <StatusBadge status={a.status} label={a.label} />
+        <label className="field-label">
+          <span className="sr-only">Draft</span>
+          <textarea
+            rows={6}
+            value={draft ?? ""}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+        </label>
+        <div className="modal-actions">
+          <Button onClick={() => setDraft(null)}>Close</Button>
           <Button
-            variant={a.status === "alert" ? "primary" : "secondary"}
+            variant="primary"
             onClick={() =>
-              a.action === "follow-up"
-                ? go("artist/hitlab")
-                : notify(`${actionLabels[a.action]}: draft prepared.`)
+              navigator.clipboard
+                .writeText(draft ?? "")
+                .then(() => notify("Draft copied."))
+                .catch(() => notify("Select the text to copy it."))
             }
           >
-            {actionLabels[a.action]}
+            <Copy size={13} /> Copy
           </Button>
         </div>
-        <h2>{a.headline}</h2>
-        <p>{a.detail}</p>
-        {post.flag && (
-          <p className="cr-flag">
-            <Flag size={14} /> {post.flag}
-          </p>
-        )}
-      </section>
-
-      <div className="cr-grid-2">
-        <section className="cr-card">
-          <h2>How it’s going</h2>
-          <p>{post.summary}</p>
-          <div
-            className="cr-chart"
-            role="img"
-            aria-label="Views per hour since publishing"
-          >
-            <ResponsiveContainer width="100%" height={160}>
-              <AreaChart
-                data={post.viewsTimeline.map((v, i) => ({ h: `${i + 1}h`, v }))}
-              >
-                <XAxis
-                  dataKey="h"
-                  tickLine={false}
-                  axisLine={false}
-                  fontSize={10}
-                />
-                <Tooltip formatter={(v: number) => [compact(v), "views"]} />
-                <Area
-                  dataKey="v"
-                  stroke="#b74a2d"
-                  fill="#f5e7de"
-                  strokeWidth={2}
-                  isAnimationActive={false}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-          <h3 className="cr-subhead">Key moments in the clip</h3>
-          <ul className="cr-moments">
-            {post.keyMoments.map((m) => (
-              <li key={m.time}>
-                <code>{m.time}</code>
-                {m.note}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="cr-card">
-          <h2>What the comments agree on</h2>
-          <SentimentBar {...post.sentiment} />
-          <p className="small muted">
-            {post.sentiment.positive}% positive · {post.sentiment.neutral}%
-            neutral · {post.sentiment.negative}% negative
-          </p>
-          <ul className="cr-themes">
-            {post.themes.map((t) => (
-              <li key={t.label}>
-                <div className="row between">
-                  <strong>{t.label}</strong>
-                  <span className="row">
-                    <SentimentTag sentiment={t.sentiment} />{" "}
-                    <span className="small">{t.share}%</span>
-                  </span>
-                </div>
-                <q className="muted small">{t.example}</q>
-              </li>
-            ))}
-          </ul>
-          <h3 className="cr-subhead">Latest comments</h3>
-          <ul className="cr-comments">
-            {post.recentComments.length ? (
-              post.recentComments.map((c) => (
-                <li key={c.id} className={c.sentiment}>
-                  <strong>@{c.author}</strong> {c.text}
-                  <span className="muted small"> · {c.likes} likes</span>
-                </li>
-              ))
-            ) : (
-              <li className="muted small">No comments yet.</li>
-            )}
-          </ul>
-        </section>
-      </div>
+      </Modal>
     </div>
   );
 }

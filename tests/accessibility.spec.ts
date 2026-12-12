@@ -11,7 +11,9 @@ test("authentication and fully rendered research screens meet automated WCAG AA 
   const check = async (name: string) => {
     await expect(page.locator(".skeleton")).toHaveCount(0);
     await page.waitForTimeout(500);
+    // Third-party embeds (YouTube) are outside our control.
     const result = await new AxeBuilder({ page })
+      .exclude("iframe")
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       .analyze();
     if (result.violations.length)
@@ -31,18 +33,23 @@ test("authentication and fully rendered research screens meet automated WCAG AA 
   await page.getByRole("button", { name: "Use demo channels" }).click();
   await check("artist/channels");
   await page.getByRole("button", { name: /Analyse my channels/ }).click();
-  await expect(page.locator(".cr-conclusion")).toBeVisible({ timeout: 10000 });
+  await expect(page.getByText("Executive summary")).toBeVisible({
+    timeout: 10000,
+  });
   await check("artist/overview");
   await page.goto("/#artist/experiments");
   await expect(page.locator(".featured-experiment")).toBeVisible();
   await check("artist");
   for (const [path, selector] of [
-    ["artist/posts", ".cr-post-list"],
-    ["artist/posts/p-accent", ".cr-advice-card"],
-    ["artist/hitlab", ".cr-lab"],
+    ["artist/posts", ".hl-feed"],
+    ["artist/posts/p-accent", ".hl-action-card"],
+    ["artist/hitlab", ".hl-composer"],
+    ["artist/pulse", ".hl-pulse-query"],
+    ["artist/bounties", ".hl-creator-bounties"],
+    ["artist/bounties/new", ".hl-builder"],
     ["artist/new", ".builder-grid"],
     ["artist/results/after-hours", ".retention-workspace"],
-    ["artist/quality", ".quality-workspace"],
+    ["artist/quality", ".hl-queue"],
     ["artist/audience", ".audience-top"],
     ["artist/profile", ".profile-workspace"],
     ["artist/simulation", ".lab-experiment-header"],
@@ -55,11 +62,13 @@ test("authentication and fully rendered research screens meet automated WCAG AA 
   }
   await page.goto("/");
   await page.getByRole("button", { name: "Explore Fan demo" }).click();
-  await expect(page.locator(".opportunities-grid")).toBeVisible();
+  await expect(page.locator(".hl-bounty-grid")).toBeVisible();
   await check("fan");
   for (const [path, selector] of [
+    ["fan/bounty/b-after-hours", ".hl-detail-grid"],
     ["fan/watch/after-hours", ".sandbox-layout"],
-    ["fan/rewards", ".points-balance"],
+    ["fan/rewards", ".hl-balance"],
+    ["fan/activity", ".hl-page"],
     ["fan/profile", ".profile-workspace"],
   ]) {
     await page.goto("/#" + path);

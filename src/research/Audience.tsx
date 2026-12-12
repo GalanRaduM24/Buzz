@@ -18,7 +18,7 @@ import {
   Select,
   useToast,
 } from "../components/ui";
-import { useResearch } from "./state";
+import { useResearch, go } from "./state";
 const participants = [
   {
     id: "P-014",
@@ -96,6 +96,18 @@ export default function Audience() {
       notify("Select and copy the invitation link below.");
     }
   }
+  // Fresh accounts have no experiments yet: nothing to recruit for.
+  if (!current)
+    return (
+      <Empty
+        title="No experiments yet."
+        description="Create an experiment or a bounty first, then invite participants to it."
+      >
+        <Button variant="primary" onClick={() => go("artist/bounties/new")}>
+          New bounty
+        </Button>
+      </Empty>
+    );
   return (
     <>
       <PageHeader

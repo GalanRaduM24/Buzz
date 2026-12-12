@@ -32,6 +32,8 @@ const profileFor = (role: Role): Profile => ({
 });
 function readSession(): Session | null {
   try {
+    const live = sessionStorage.getItem("hitlab-live-session");
+    if (live) return JSON.parse(live);
     if (!import.meta.env.DEV) return null;
     const raw = sessionStorage.getItem("hitlab-demo-session");
     return raw ? JSON.parse(raw) : null;
@@ -52,6 +54,17 @@ interface State {
   rewards: typeof rewardSnapshots.initial;
   voucher: boolean;
   startDemo: (role: Role, onboarded?: boolean, email?: string) => void;
+  /** Session issued by the live auth API. */
+  startLive: (
+    user: {
+      id: string;
+      email: string;
+      name: string;
+      role: Role;
+      onboarded?: boolean;
+    },
+    expiresAt?: string,
+  ) => void;
   logout: () => void;
   updateProfile: (p: Partial<Profile>) => void;
   saveExperiment: (e: Experiment) => void;
@@ -117,8 +130,46 @@ export const useResearch = create<State>((set, get) => ({
       draft: null,
     });
   },
+  startLive: (user, expiresAt) => {
+    const session: Session = {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      demo: false,
+      expiresAt: expiresAt
+        ? new Date(expiresAt).getTime()
+        : Date.now() + 8 * 60 * 60 * 1000,
+    };
+    try {
+      sessionStorage.setItem("hitlab-live-session", JSON.stringify(session));
+    } catch {
+      /* ignore */
+    }
+    set({
+      session,
+      profile: {
+        ...profileFor(user.role),
+        name: user.name,
+        onboarded: user.onboarded ?? false,
+        consent: false,
+      },
+      assignment: null,
+      feedback: {},
+      playback: [],
+      reviews: [],
+      experiments: [],
+      quality: [],
+      draft: null,
+    });
+  },
   logout: () => {
     const s = get();
+    try {
+      sessionStorage.removeItem("hitlab-live-session");
+      sessionStorage.removeItem("hitlab-live-token");
+    } catch {
+      /* ignore */
+    }
     [...s.experiments.flatMap((e) => e.variants), ...(s.draft?.variants || [])]
       .filter((v) => v.local)
       .forEach((v) => URL.revokeObjectURL(v.src));

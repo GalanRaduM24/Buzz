@@ -22,7 +22,11 @@ export default function ChannelSetup() {
     e.preventDefault();
     const parsed = parseChannel(value, platform);
     if (!parsed) {
-      setError("Paste a profile link or a handle like @name.");
+      setError(
+        /\./.test(value) && /\//.test(value)
+          ? "That link isn't from a supported platform (TikTok, Instagram, YouTube, X, Twitch, Facebook)."
+          : "Paste a profile link or a handle like @name.",
+      );
       return;
     }
     if (

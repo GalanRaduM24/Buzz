@@ -24,10 +24,11 @@ export function Button({
 }
 export function IconButton({
   children,
+  className = "",
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button className="icon-button" {...props}>
+    <button className={`icon-button ${className}`} {...props}>
       {children}
     </button>
   );
@@ -93,18 +94,18 @@ export function PageHeader({
   children,
 }: {
   title: string;
-  subtitle: string;
-  eyebrow: string;
+  subtitle?: string;
+  eyebrow?: string;
   children?: ReactNode;
 }) {
   return (
     <header className="page-header">
       <div>
-        <div className="eyebrow">{eyebrow}</div>
+        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
         <h1>{title}</h1>
-        <p className="muted">{subtitle}</p>
+        {subtitle && <p className="muted">{subtitle}</p>}
       </div>
-      <div className="header-actions">{children}</div>
+      {children && <div className="header-actions">{children}</div>}
     </header>
   );
 }

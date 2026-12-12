@@ -6,19 +6,56 @@ import type {
   Post,
   SandboxResult,
 } from "./types";
-import { creatorApi } from "./api";
+import type { PulseReport, SandboxAnalysis } from "./types";
+import { creatorAdapter } from "./adapters";
+import type { Progress } from "./adapters";
 import { incomingFor, makeComment } from "./mock";
 import { isSellyChannels } from "./personas/selly";
+import { describeError } from "../live/http";
+import type { BountyMedia } from "../bounty/types";
+import { useMode } from "../live/mode";
 
-const key = (sessionId: string) => `hitlab-creator-channels-${sessionId}`;
+export interface ExperimentSeed {
+  analysisId: string;
+  title: string;
+  objective: string;
+  media: BountyMedia | null;
+  file?: File;
+  /** Live asset already uploaded for the analysis. */
+  assetId?: string;
+  questions?: string[];
+}
+
+type Err = { title: string; message: string; retryable: boolean } | null;
+
+const channelsKey = (sessionId: string) =>
+  `hitlab-creator-channels-${sessionId}`;
 
 interface CreatorState {
   sessionId: string | null;
+  /** `${mode}:${sessionId}`; async results for another key are dropped. */
+  key: string | null;
   channels: Channel[];
   overview: CreatorOverview | null;
   overviewStep: number;
+  overviewProgress: Progress | null;
+  overviewError: Err;
+  overviewWarnings: string[];
   analyzing: boolean;
   posts: Post[];
+  postsLoading: boolean;
+  postsLoaded: boolean;
+  postsError: Err;
+  postsFetchedAt: number | null;
+  analyses: SandboxAnalysis[];
+  pulse: PulseReport | null;
+  setAnalyses: (fn: (a: SandboxAnalysis[]) => SandboxAnalysis[]) => void;
+  /** Hand-off from a Sandbox analysis to the bounty builder. */
+  experimentSeed: ExperimentSeed | null;
+  setExperimentSeed: (s: ExperimentSeed | null) => void;
+  setPulse: (p: PulseReport | null) => void;
+  /** Adds a post analysed on request (LIVE content analysis). */
+  addPost: (p: Post) => void;
   live: boolean;
   ticks: number;
   sandbox: SandboxResult[];
@@ -37,60 +74,129 @@ interface CreatorState {
 
 export const useCreator = create<CreatorState>((set, get) => ({
   sessionId: null,
+  key: null,
   channels: [],
   overview: null,
   overviewStep: 0,
+  overviewProgress: null,
+  overviewError: null,
+  overviewWarnings: [],
   analyzing: false,
   posts: [],
+  postsLoading: false,
+  postsLoaded: false,
+  postsError: null,
+  postsFetchedAt: null,
+  analyses: [],
+  pulse: null,
+  setAnalyses: (fn) => set((s) => ({ analyses: fn(s.analyses) })),
+  experimentSeed: null,
+  setExperimentSeed: (experimentSeed) => set({ experimentSeed }),
+  setPulse: (pulse) => set({ pulse }),
+  addPost: (p) =>
+    set((s) => ({
+      posts: [p, ...s.posts.filter((x) => x.id !== p.id)],
+      postsLoaded: true,
+    })),
   live: true,
   ticks: 0,
   sandbox: [],
   feedback: {},
   shared: {},
   hydrate: (sessionId) => {
-    if (sessionId === get().sessionId) return;
+    const key = sessionId ? `${useMode.getState().mode}:${sessionId}` : null;
+    if (key === get().key) return;
     let channels: Channel[] = [];
     try {
       channels = sessionId
-        ? JSON.parse(sessionStorage.getItem(key(sessionId)) || "[]")
+        ? JSON.parse(sessionStorage.getItem(channelsKey(sessionId)) || "[]")
         : [];
     } catch {
       channels = [];
     }
     set({
       sessionId,
+      key,
       channels,
       overview: null,
+      overviewError: null,
+      overviewProgress: null,
+      overviewWarnings: [],
+      analyzing: false,
       posts: [],
+      postsLoaded: false,
+      postsLoading: false,
+      postsError: null,
+      postsFetchedAt: null,
       ticks: 0,
       sandbox: [],
+      analyses: [],
+      pulse: null,
+      experimentSeed: null,
       feedback: {},
       shared: {},
     });
   },
   setChannels: (channels) => {
     const id = get().sessionId;
-    if (id) sessionStorage.setItem(key(id), JSON.stringify(channels));
-    set({ channels, overview: null, posts: [], ticks: 0 });
+    if (id) sessionStorage.setItem(channelsKey(id), JSON.stringify(channels));
+    set({
+      channels,
+      overview: null,
+      overviewError: null,
+      posts: [],
+      postsLoaded: false,
+      postsError: null,
+      ticks: 0,
+    });
   },
   analyze: async () => {
     if (get().analyzing) return;
-    set({ analyzing: true, overviewStep: 0 });
-    const overview = await creatorApi.analyzeCreator(get().channels, (s) =>
-      set({ overviewStep: s }),
-    );
-    set({ overview, analyzing: false });
+    const k = get().key;
+    set({
+      analyzing: true,
+      overviewStep: 0,
+      overviewError: null,
+      overviewProgress: null,
+    });
+    try {
+      const { overview, warnings } = await creatorAdapter().overview(
+        get().channels,
+        (p) => {
+          if (get().key === k)
+            set({ overviewStep: p.step, overviewProgress: p });
+        },
+      );
+      if (get().key !== k) return;
+      set({ overview, overviewWarnings: warnings });
+    } catch (e) {
+      if (get().key === k) set({ overviewError: describeError(e) });
+    } finally {
+      if (get().key === k) set({ analyzing: false, overviewProgress: null });
+    }
   },
   loadPosts: async () => {
-    const posts = await creatorApi.listPosts(get().channels);
-    set({ posts, ticks: 0 });
+    if (get().postsLoading) return;
+    const k = get().key;
+    set({ postsLoading: true, postsError: null });
+    try {
+      const posts = await creatorAdapter().posts(get().channels);
+      if (get().key !== k) return;
+      set({ posts, ticks: 0, postsLoaded: true, postsFetchedAt: Date.now() });
+    } catch (e) {
+      if (get().key === k)
+        set({ postsError: describeError(e), postsLoaded: true });
+    } finally {
+      if (get().key === k) set({ postsLoading: false });
+    }
   },
   setLive: (live) => set({ live }),
   // Simulates the real-time stream: new views/comments, one post whose
   // criticism keeps growing, and fresh posts arriving every ~30 seconds.
   tick: () => {
     const { posts, channels, ticks } = get();
-    if (!posts.length) return;
+    // Simulated activity is a DEMO-only feature; LIVE shows fetched data only.
+    if (!posts.length || useMode.getState().mode !== "demo") return;
     const n = ticks + 1;
     const selly = isSellyChannels(channels);
     const next = posts.map((p) => {

@@ -1,0 +1,23 @@
+import {chromium} from '../../node_modules/@playwright/test/index.mjs';
+import fs from 'node:fs/promises';
+const out=new URL('../project/public/captures/',import.meta.url).pathname;
+await fs.mkdir(out,{recursive:true});
+const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+const c=await b.newContext({viewport:{width:1600,height:1000},recordVideo:{dir:out+'raw',size:{width:1600,height:1000}}});
+const p=await c.newPage();const log=[];
+async function shot(name,selector){await p.waitForTimeout(1000);await p.screenshot({path:out+name+'.png'});if(selector)await p.locator(selector).screenshot({path:out+name+'-detail.png'});log.push({name,time:Date.now()});}
+await p.goto('http://127.0.0.1:4185');await p.evaluate(()=>document.fonts.ready);await shot('website-hero');
+await p.locator('#radar').scrollIntoViewIfNeeded();await p.waitForTimeout(1200);await shot('radar-run','#radar');
+await p.locator('.trend-switch [data-trend="retro"]').click();await shot('radar-retro','#radar');
+await p.locator('.trend-switch [data-trend="desk"]').click();await shot('radar-desk','#radar');
+await p.locator('#studio').scrollIntoViewIfNeeded();await p.waitForTimeout(1200);await shot('studio-hook','.studio-stage');
+await p.getByRole('button',{name:'Brief',exact:true}).click();await shot('studio-brief','.studio-stage');
+await p.getByRole('button',{name:'Storyboard',exact:true}).click();await shot('studio-storyboard','.studio-stage');
+await p.locator('#marketplace').scrollIntoViewIfNeeded();await shot('marketplace');
+const v=p.video();await p.close();await v.saveAs(out+'website-authentic.webm');
+const a=await c.newPage();await a.goto('http://127.0.0.1:5173');
+await a.getByRole('button',{name:'Explore Artist demo'}).click();await a.getByRole('button',{name:'Use demo channels'}).click();await a.getByRole('button',{name:/Analyse my channels/}).click();await a.getByText('Executive summary').waitFor({timeout:20000});
+await a.goto('http://127.0.0.1:5173/#artist/pulse');await a.getByLabel('Research topic').fill('Short-form creator culture and community-led campaigns');await a.getByRole('button',{name:'Research',exact:true}).click();await a.locator('.hl-report').waitFor({timeout:20000});await a.waitForTimeout(1200);await a.screenshot({path:out+'app-pulse.png'});
+await a.mouse.wheel(0,440);await a.waitForTimeout(900);await a.screenshot({path:out+'app-pulse-evidence.png'});
+await a.goto('http://127.0.0.1:5173/#artist/bounties');await a.waitForTimeout(1500);await a.screenshot({path:out+'app-bounties.png'});await a.getByRole('button',{name:'New bounty'}).click();await a.waitForTimeout(1300);await a.screenshot({path:out+'app-bounty-builder.png'});
+const av=a.video();await a.close();await av.saveAs(out+'app-authentic.webm');await fs.writeFile(out+'capture-log.json',JSON.stringify({marketing:log,application:{mode:'DEMO',note:'Authentic browser captures; supplied demonstration data.'}},null,2));await c.close();await b.close();console.log('Brand and application captures recovered.');

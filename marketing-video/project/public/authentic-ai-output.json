@@ -1,0 +1,81 @@
+{
+  "input": {
+    "audienceContext": "Buzz First Mile concept study for a sports brand and community creators. Brief: Make the first mile feel possible. Film a true first-timer at a local run club. Show the start, the people, and one reason to come back. Storyboard: Lace up. Show up. Come back. This early draft uses the website concept artwork as stills, not actual run footage. Suggest concrete creative improvements; distinguish draft observations from predictions. No real audience results exist."
+  },
+  "asset": {
+    "name": "First Mile — concept draft",
+    "duration_seconds": 9
+  },
+  "result": {
+    "status": "analyzed",
+    "summary": "A 9-second visual concept draft using static studio assets: a silver and neon-lime running shoe framed by sculpted mesh (0-2s), a close-up portrait of a woman in a neon green jacket (3-5s), and a repeat of the shoe visual (6-8s).",
+    "structure": "0:00-0:02 Product showcase (Sneaker render) -> 0:03-0:05 Model visual (Person portrait) -> 0:06-0:08 Product visual repeat (Sneaker render).",
+    "topicAndFormat": "Athletic footwear and apparel concept placeholder video formatted for vertical short-form platform output.",
+    "openingHook": "Static hero graphic of a futuristic metallic grey and neon lime running shoe wrapped in a woven mesh ribbon.",
+    "narrativeAndPacing": "Paced in exact 3-second static blocks without camera movement or narrative progression, serving as visual placeholders for planned video production.",
+    "visualContent": "High-contrast studio imagery featuring neon lime green and metallic silver running shoe graphics, followed by a headshot portrait of a female model wearing a matching neon jacket.",
+    "audioContent": null,
+    "existingAudienceFit": "Visually appealing to sportswear aesthetic enthusiasts, but lacks narrative connection for community run club audiences.",
+    "potentialNewAudiences": [
+      "Beginner runners",
+      "Local run club members",
+      "Athleisure and sneaker fashion followers"
+    ],
+    "audienceMismatch": [
+      "Viewers seeking real-world running tips",
+      "Audiences looking for authentic athletic documentary content"
+    ],
+    "insights": [
+      {
+        "category": "opening_hook",
+        "observation": "Opening uses a static product render without active storytelling or human element.",
+        "startSeconds": 0,
+        "endSeconds": 2,
+        "evidence": "Frames 00:00 to 00:02 show an isolated shoe render surrounded by mesh graphics without video movement.",
+        "possibleExplanation": "Concept placeholder graphic used prior to filming live action.",
+        "recommendedImprovement": "Replace static graphic with dynamic footage of a beginner runner lacing up their shoes outdoors to establish immediate relatable action.",
+        "uncertainty": "Visual impact of high-end static graphics versus active human hooks is unmeasured on target demographic."
+      },
+      {
+        "category": "predicted_retention_risk",
+        "observation": "Sudden cut to a static studio portrait breaks thematic connection to running action.",
+        "startSeconds": 3,
+        "endSeconds": 5,
+        "evidence": "Frames 00:03 to 00:05 transition abruptly to a still headshot of a woman in a green jacket.",
+        "possibleExplanation": "Placeholder shot intended to represent a run club member or beginner runner character.",
+        "recommendedImprovement": "Incorporate live-action footage of the character arriving at a run club and greeting other runners to build social connection.",
+        "uncertainty": "Exact drop-off risk cannot be measured without live audience analytics."
+      },
+      {
+        "category": "narrative",
+        "observation": "The current draft does not reflect the intended narrative arc of lacing up, showing up, and coming back.",
+        "startSeconds": 0,
+        "endSeconds": 8,
+        "evidence": "The sequence consists entirely of alternating static product and portrait stills over 9 seconds.",
+        "possibleExplanation": "Early draft status using existing promotional artwork assets.",
+        "recommendedImprovement": "Structure the edit into three clear video segments: lacing up at home, joining the run club group, and sharing a supportive post-run moment.",
+        "uncertainty": "Audience preference between stylized visual commercial feel and raw user-generated authentic footage is untested."
+      }
+    ],
+    "creativeRecommendations": [
+      "Replace all static placeholder graphics with live-action vertical video footage.",
+      "Capture authentic group interactions at a local run club to highlight welcoming community vibes.",
+      "Add audio consisting of ambient outdoor soundscapes, rhythmic running beats, and an encouraging voiceover."
+    ],
+    "humanTestingQuestions": [
+      "Does showing authentic beginner runners increase intent to join a local run club compared to polished product imagery?",
+      "Which opening scene generates higher 3-second retention: close-up shoe lacing or a friendly greeting at a run club meeting point?"
+    ],
+    "limitations": [
+      "The provided media consists solely of static frame renders without audio or live video motion, limiting analysis of pacing and sound design."
+    ]
+  },
+  "models": [
+    "gemini-3.6-flash"
+  ],
+  "grounding": "not_requested",
+  "sources": [],
+  "provenance": "live",
+  "generatedAt": "2026-12-12T18:44:49.353Z",
+  "marketResearch": null
+}

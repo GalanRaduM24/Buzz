@@ -591,7 +591,7 @@ function sandboxFromLive(
       existing: r.existingAudienceFit
         ? [
             {
-              segment: "Your existing audience",
+              segment: "Overall fit",
               fit: Number.NaN,
               note: r.existingAudienceFit,
             },

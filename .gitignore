@@ -6,3 +6,8 @@ playwright-report/
 test-results/
 .DS_Store
 *.tsbuildinfo
+
+# Live database, private media, and pilot credentials
+/var/
+.env.*
+!.env.example

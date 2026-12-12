@@ -11,15 +11,23 @@
     "test:e2e": "playwright test",
     "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
     "format": "prettier --write src tests *.ts *.json index.html README.md",
-    "format:check": "prettier --check src tests *.ts *.json index.html README.md"
+    "format:check": "prettier --check src tests *.ts *.json index.html README.md",
+    "live": "node --env-file-if-exists=.env server/index.mjs",
+    "live:pilot": "node --env-file-if-exists=.env server/admin.mjs pilot",
+    "live:admin": "node --env-file-if-exists=.env server/admin.mjs",
+    "live:probe": "node --env-file-if-exists=.env server/gemini-probe.mjs",
+    "test:live": "node --env-file-if-exists=.env --test tests/live.test.mjs",
+    "live:contract": "node server/export-contract.mjs && openapi-typescript docs/openapi.live.json -o src/lib/liveApiSchema.ts"
   },
   "dependencies": {
+    "@google/genai": "^3.9.0",
     "@radix-ui/react-dialog": "^1.1.15",
     "lucide-react": "0.468.0",
     "motion": "12.31.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "recharts": "2.15.4",
+    "zod": "^4.6.7",
     "zustand": "5.0.14"
   },
   "devDependencies": {
@@ -29,6 +37,7 @@
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "5.2.0",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.8.1",
     "typescript": "5.9.3",
     "vite": "7.3.8"

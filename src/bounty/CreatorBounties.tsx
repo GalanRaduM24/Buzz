@@ -448,7 +448,7 @@ function BountyBuilder() {
           <h1>New bounty</h1>
           {seed && (
             <p className="muted">
-              Continues the HitLab analysis of “{seed.title}”.
+              Continues the Buzz analysis of “{seed.title}”.
             </p>
           )}
         </div>

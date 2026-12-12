@@ -45,7 +45,7 @@ test("creator reaches every workspace from the horizontal navigation", async ({
   const nav = page.getByRole("navigation", { name: "Primary navigation" });
   for (const [tab, marker] of [
     ["Posts", ".hl-feed"],
-    ["HitLab", ".hl-composer"],
+    ["Buzz", ".hl-composer"],
     ["Pulse", ".hl-pulse-query"],
     ["Bounties", ".hl-creator-bounties"],
     ["Overview", ".hl-metrics"],

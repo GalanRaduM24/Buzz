@@ -38,7 +38,7 @@ export default function Profile() {
   return (
     <>
       <PageHeader
-        eyebrow={`${fan ? "YOUR HITLAB" : "HITLAB"} / PROFILE & SETTINGS`}
+        eyebrow={`${fan ? "YOUR BUZZ" : "BUZZ"} / PROFILE & SETTINGS`}
         title="A little more you."
         subtitle="Your profile, preferences, and the choices that matter."
       >
@@ -246,7 +246,7 @@ export default function Profile() {
                 onClick={() =>
                   downloadJson(
                     { ...draft, avatar: undefined },
-                    "hitlab-profile.json",
+                    "buzz-profile.json",
                   )
                 }
               >
@@ -274,7 +274,7 @@ export default function Profile() {
       <Modal
         open={confirm}
         onClose={() => setConfirm(false)}
-        title="Sign out of HitLab?"
+        title="Sign out of Buzz?"
         description="Private feedback and active media session data will be cleared."
       >
         <div className="modal-actions">

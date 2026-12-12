@@ -265,7 +265,7 @@ export default function Wallet() {
             transition={spring}
           >
             <span className="hitlab-wordmark">
-              hitlab<span>.</span>
+              buzz<span aria-hidden="true">✦</span>
             </span>
             <strong>{voucher.title}</strong>
             <div className="hl-ticket-perf" aria-hidden="true" />

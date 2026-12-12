@@ -8,6 +8,9 @@ import "./styles.css";
 import "./hitlab.css";
 import "./creator.css";
 import "./refine.css";
+import "./buzz-theme.css";
+import { applyBuzzMetadata } from "./brand";
+applyBuzzMetadata();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <MotionConfig reducedMotion="user">

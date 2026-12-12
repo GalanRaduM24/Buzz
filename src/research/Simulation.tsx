@@ -97,7 +97,7 @@ export default function HitLab() {
   return (
     <>
       <PageHeader
-        eyebrow="HITLAB / ADAPTIVE SIMULATION"
+        eyebrow="BUZZ / ADAPTIVE SIMULATION"
         title="Adaptive research"
         subtitle="Explore a supplied experiment trace. Synthetic observations, no live optimization."
       >
@@ -404,23 +404,23 @@ export default function HitLab() {
                     data={experimentTrace.slice(0, step + 1)}
                     margin={{ left: -18, right: 16, top: 15, bottom: 0 }}
                   >
-                    <CartesianGrid stroke="#e7e2d9" vertical={false} />
+                    <CartesianGrid stroke="var(--buzz-rule)" vertical={false} />
                     <XAxis
                       dataKey="observations"
-                      tick={{ fontSize: 10, fill: "#74716B" }}
+                      tick={{ fontSize: 10, fill: "var(--buzz-muted)" }}
                       axisLine={false}
                       tickLine={false}
                       domain={[0, budget]}
                     />
                     <YAxis
-                      tick={{ fontSize: 10, fill: "#74716B" }}
+                      tick={{ fontSize: 10, fill: "var(--buzz-muted)" }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <Tooltip
                       contentStyle={{
-                        background: "#fffdf9",
-                        border: "1px solid #e7e2d9",
+                        background: "var(--buzz-paper)",
+                        border: "1px solid var(--buzz-rule)",
                         fontSize: 11,
                       }}
                     />
@@ -430,7 +430,7 @@ export default function HitLab() {
                           name="Adaptive allocation"
                           type="monotone"
                           dataKey="reward"
-                          stroke="#b74a2d"
+                          stroke="var(--buzz-violet-text)"
                           strokeWidth={2}
                           dot={step < 2}
                           isAnimationActive={false}
@@ -439,7 +439,7 @@ export default function HitLab() {
                           name="Uniform baseline"
                           type="monotone"
                           dataKey="baseline"
-                          stroke="#a69f91"
+                          stroke="var(--buzz-dark-muted)"
                           strokeDasharray="5 4"
                           dot={false}
                           isAnimationActive={false}
@@ -449,7 +449,7 @@ export default function HitLab() {
                       <Line
                         name="Supplied regret"
                         dataKey="regret"
-                        stroke="#b74a2d"
+                        stroke="var(--buzz-violet-text)"
                         strokeWidth={2}
                         dot={false}
                       />

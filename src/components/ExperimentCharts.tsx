@@ -1,6 +1,10 @@
 import { motion } from "motion/react";
 import type { ExperimentSnapshot } from "../lib/api";
-export const variantColors = ["#B74A2D", "#648471", "#B19A72"];
+export const variantColors = [
+  "var(--buzz-violet-text)",
+  "var(--buzz-green)",
+  "var(--buzz-lavender)",
+];
 // Beta density is a presentation calculation only. Allocation and intervals are supplied by the trace.
 function logGamma(n: number) {
   let sum = 0;
@@ -49,7 +53,7 @@ export function PosteriorChart({
           x2="620"
           y1={40 + i * 46}
           y2={40 + i * 46}
-          stroke="#e7e2d9"
+          stroke="var(--buzz-rule)"
           strokeDasharray="3 4"
         />
       ))}
@@ -123,7 +127,7 @@ export function CredibleInterval({
       role="img"
       aria-label={`95 percent credible interval ${(low * 100).toFixed(0)} to ${(high * 100).toFixed(0)} percent`}
     >
-      <line x1="5" x2="155" y1="12" y2="12" stroke="#e7e2d9" />
+      <line x1="5" x2="155" y1="12" y2="12" stroke="var(--buzz-rule)" />
       <motion.line
         animate={{ x1: low * 300 + 5, x2: high * 300 + 5 }}
         y1="12"

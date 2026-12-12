@@ -32,7 +32,11 @@ import { retentionFixture, retentionEvents } from "./retentionData";
 import { resultVariants } from "./fixtures";
 import { downloadJson } from "../lib/store";
 import { spring } from "../lib/motion";
-const colors = ["#b74a2d", "#648471", "#a58b5e"];
+const colors = [
+  "var(--buzz-violet-text)",
+  "var(--buzz-green)",
+  "var(--buzz-lavender)",
+];
 export default function Retention({ id = "after-hours" }: { id?: string }) {
   const experiment = useResearch((s) => s.experiments.find((e) => e.id === id));
   const [variant, setVariant] = useState(0);
@@ -98,7 +102,7 @@ export default function Retention({ id = "after-hours" }: { id?: string }) {
     return (
       <>
         <PageHeader
-          eyebrow="HITLAB / RESEARCH"
+          eyebrow="BUZZ / RESEARCH"
           title={experiment.title}
           subtitle={
             experiment.valid === 0
@@ -139,7 +143,7 @@ export default function Retention({ id = "after-hours" }: { id?: string }) {
         All experiments
       </button>
       <PageHeader
-        eyebrow="HITLAB / AUDIENCE INTELLIGENCE"
+        eyebrow="BUZZ / AUDIENCE INTELLIGENCE"
         title={experiment.title}
         subtitle="A closer look at what holds attention—and what might not."
       >
@@ -156,7 +160,7 @@ export default function Retention({ id = "after-hours" }: { id?: string }) {
                 retention: retentionFixture,
                 variants: resultVariants,
               },
-              "hitlab-synthetic-research.json",
+              "buzz-synthetic-research.json",
             )
           }
         >
@@ -374,7 +378,7 @@ export default function Retention({ id = "after-hours" }: { id?: string }) {
                       x2="600"
                       y1={185 - v * 1.45}
                       y2={185 - v * 1.45}
-                      stroke="#e7e2d9"
+                      stroke="var(--buzz-rule)"
                       strokeDasharray="3 4"
                     />
                     <text
@@ -431,7 +435,7 @@ export default function Retention({ id = "after-hours" }: { id?: string }) {
                   cy={185 - (counts[Math.min(11, Math.floor(time))] / n) * 145}
                   r="4"
                   fill={colors[variant]}
-                  stroke="#fffdf9"
+                  stroke="var(--buzz-paper)"
                   strokeWidth="2"
                 />
                 {retentionEvents.map((e, i) => (
@@ -503,7 +507,7 @@ export default function Retention({ id = "after-hours" }: { id?: string }) {
                       x2={50 + hover * 50}
                       y1="25"
                       y2="185"
-                      stroke="#b9aa94"
+                      stroke="var(--buzz-dark-muted)"
                       strokeDasharray="3 3"
                     />
                     <rect
@@ -512,7 +516,7 @@ export default function Retention({ id = "after-hours" }: { id?: string }) {
                       width="125"
                       height="24"
                       rx="3"
-                      fill="#382c26"
+                      fill="var(--buzz-ink)"
                     />
                     <text
                       x={Math.min(475, Math.max(50, hover * 50)) + 62}

@@ -126,7 +126,7 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
     <div className="auth-page">
       <section className="auth-art">
         <a className="hitlab-wordmark" href="#">
-          hitlab<span>.</span>
+          buzz<span aria-hidden="true">✦</span>
         </a>
         <div className="auth-statement">
           <div className="eyebrow">A FIRST LISTEN. A REAL CONNECTION.</div>
@@ -163,7 +163,7 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
             transition={{ ...spring, delay: 0.1 }}
           >
             <div>
-              hitlab.<span>SIDE A / YOUR FIRST IMPRESSION</span>
+              buzz<span>SIDE A / YOUR FIRST IMPRESSION</span>
             </div>
           </motion.div>
         </div>
@@ -187,7 +187,7 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
             exit={{ opacity: 0, x: -18 }}
             transition={spring}
           >
-            <div className="eyebrow accent">WELCOME TO HITLAB</div>
+            <div className="eyebrow accent">WELCOME TO BUZZ</div>
             <h2>{title}</h2>
             <p className="muted auth-subtitle">
               {mode === "welcome"
@@ -252,7 +252,7 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
             ["welcome", "signup", "signin"].includes(mode) ? (
               <form onSubmit={liveSignIn}>
                 <p className="muted small">
-                  LIVE accounts are issued by the HitLab team. Paste the access
+                  LIVE accounts are issued by the Buzz team. Paste the access
                   token you received. It stays in this browser tab only.
                 </p>
                 <label className="field-label">
@@ -478,7 +478,7 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
         </AnimatePresence>
         <div className="auth-legal">
           <span>Your honest opinion matters. Positive or otherwise.</span>
-          <span>BIT PLEASE! / HITLAB</span>
+          <span>BIT PLEASE! / BUZZ</span>
         </div>
       </section>
     </div>

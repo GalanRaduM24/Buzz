@@ -54,7 +54,7 @@ export default function Quality() {
   return (
     <>
       <PageHeader
-        eyebrow="HITLAB / AI QUALITY AGENT"
+        eyebrow="BUZZ / AI QUALITY AGENT"
         title="Review the reviews."
         subtitle="Evidence first. Human judgment always."
       >

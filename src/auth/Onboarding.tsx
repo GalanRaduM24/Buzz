@@ -20,8 +20,12 @@ export function GenreChips({
           key={g}
           whileTap={{ scale: 0.94 }}
           animate={{
-            backgroundColor: selected.includes(g) ? "#382c26" : "#fffdf9",
-            color: selected.includes(g) ? "#fffdf9" : "#706a62",
+            backgroundColor: selected.includes(g)
+              ? "var(--buzz-ink)"
+              : "var(--buzz-paper)",
+            color: selected.includes(g)
+              ? "var(--buzz-paper)"
+              : "var(--buzz-muted)",
           }}
           transition={spring}
           onClick={() =>
@@ -83,7 +87,7 @@ export default function Onboarding() {
     <div className="onboarding-page">
       <header>
         <a className="hitlab-wordmark" href="#">
-          hitlab<span>.</span>
+          buzz<span aria-hidden="true">✦</span>
         </a>
         <span className="role-pill">
           {fan ? "FAN / TESTER" : "ARTIST / LABEL"}
@@ -103,7 +107,7 @@ export default function Onboarding() {
           <span className="onboard-icon">
             {fan ? <Headphones size={27} /> : <Mic2 size={27} />}
           </span>
-          <div className="eyebrow">YOUR HITLAB, IN THREE STEPS</div>
+          <div className="eyebrow">YOUR BUZZ, IN THREE STEPS</div>
           <h1>
             {fan
               ? "Good music.\nReal opinions."

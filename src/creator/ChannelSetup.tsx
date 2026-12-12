@@ -63,7 +63,7 @@ export default function ChannelSetup() {
     <div className="onboarding-page cr-setup">
       <header>
         <a className="hitlab-wordmark" href="#">
-          hitlab<span>.</span>
+          buzz<span aria-hidden="true">✦</span>
         </a>
         <span className="role-pill">CREATOR STUDIO</span>
         {editing && (

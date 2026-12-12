@@ -83,7 +83,7 @@ export default function HitLabSandbox() {
     <div className="hl-page hl-sandbox">
       <header className="hl-head">
         <div>
-          <h1>HitLab</h1>
+          <h1>Buzz</h1>
           <p className="muted">
             Test a video before you publish it. Predictions are hypotheses until
             real people review it.
@@ -499,7 +499,7 @@ function Composer({
             )}
             <span className="small muted">
               {mode === "live"
-                ? "Runs on Gemini through the HitLab service."
+                ? "Runs on Gemini through the Buzz service."
                 : "DEMO returns a sample analysis."}
             </span>
           </div>

@@ -199,7 +199,10 @@ export default function Pulse() {
                       data={r.momentum}
                       margin={{ top: 6, right: 6, left: 0, bottom: 0 }}
                     >
-                      <CartesianGrid stroke="#e7e2d9" vertical={false} />
+                      <CartesianGrid
+                        stroke="var(--buzz-rule)"
+                        vertical={false}
+                      />
                       <XAxis
                         dataKey="label"
                         tickLine={false}
@@ -217,14 +220,14 @@ export default function Pulse() {
                       <Line
                         dataKey="previous"
                         name="Previous"
-                        stroke="#c9c2b6"
+                        stroke="var(--buzz-rule)"
                         strokeDasharray="3 3"
                         dot={false}
                       />
                       <Line
                         dataKey="value"
                         name="Mentions"
-                        stroke="#b74a2d"
+                        stroke="var(--buzz-violet-text)"
                         strokeWidth={2}
                         dot={false}
                       />
@@ -324,7 +327,7 @@ export default function Pulse() {
                 ))}
               </ul>
               <a className="text-link" href="#artist/hitlab">
-                Test an idea in HitLab <ArrowRight size={13} />
+                Test an idea in Buzz <ArrowRight size={13} />
               </a>
             </section>
           </div>

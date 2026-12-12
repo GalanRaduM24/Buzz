@@ -78,7 +78,7 @@ function Discover() {
   return (
     <>
       <PageHeader
-        eyebrow="YOUR HITLAB / A FIRST LISTEN"
+        eyebrow="YOUR BUZZ / A FIRST LISTEN"
         title="Your next discovery starts here."
         subtitle={`A little ahead of the crowd. A little closer to the music, ${profile.name.split(" ")[0]}.`}
       >

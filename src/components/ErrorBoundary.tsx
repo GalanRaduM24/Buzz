@@ -15,7 +15,7 @@ export default class ErrorBoundary extends Component<
     if (this.state.failed)
       return (
         <div className="app-error">
-          <span className="hitlab-wordmark">hitlab.</span>
+          <span className="hitlab-wordmark">buzz</span>
           <h1>Let’s find our place again.</h1>
           <p>
             The workspace could not load. Reload to try again; private session

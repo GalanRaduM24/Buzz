@@ -54,7 +54,7 @@ export default function Rewards() {
   return (
     <>
       <PageHeader
-        eyebrow="YOUR HITLAB / A FAIR EXCHANGE"
+        eyebrow="YOUR BUZZ / A FAIR EXCHANGE"
         title="Good opinions deserve good things."
         subtitle="For showing up, listening closely, and being honest."
       >
@@ -133,7 +133,7 @@ export default function Rewards() {
           <div className="merch-art">
             <span className="merch-tshirt">
               <span>
-                hitlab<span>.</span>
+                buzz<span aria-hidden="true">✦</span>
                 <small>LISTEN FIRST.</small>
               </span>
             </span>
@@ -239,7 +239,7 @@ export default function Rewards() {
           transition={spring}
         >
           <div className="voucher-header">
-            <span className="hitlab-wordmark">hitlab.</span>
+            <span className="hitlab-wordmark">buzz</span>
             <Ticket size={25} strokeWidth={1.3} />
           </div>
           <span className="eyebrow">LIVE MUSIC / DEMO VOUCHER</span>

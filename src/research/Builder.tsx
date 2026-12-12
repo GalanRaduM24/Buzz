@@ -170,7 +170,7 @@ export default function Builder({ id }: { id?: string }) {
         {review ? "Back to configuration" : "All experiments"}
       </button>
       <PageHeader
-        eyebrow={`HITLAB / ${review ? "LAUNCH REVIEW" : "EXPERIMENT BUILDER"}`}
+        eyebrow={`BUZZ / ${review ? "LAUNCH REVIEW" : "EXPERIMENT BUILDER"}`}
         title={review ? "One last look." : "A question worth testing."}
         subtitle={
           review

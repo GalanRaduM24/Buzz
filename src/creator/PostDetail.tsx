@@ -42,7 +42,7 @@ function draftFor(p: Post, action: string) {
 }
 
 const actionLabel: Record<string, string> = {
-  "follow-up": "Plan the follow-up in HitLab",
+  "follow-up": "Plan the follow-up in Buzz",
   respond: "Draft a pinned reply",
   "delete-apologize": "Draft an apology",
 };
@@ -151,8 +151,8 @@ export default function PostDetail({ id }: { id: string }) {
                   <Tooltip formatter={(v: number) => [compact(v), "views"]} />
                   <Area
                     dataKey="v"
-                    stroke="#b74a2d"
-                    fill="#f5e7de"
+                    stroke="var(--buzz-violet-text)"
+                    fill="var(--buzz-lavender-tint)"
                     strokeWidth={2}
                     isAnimationActive={false}
                   />

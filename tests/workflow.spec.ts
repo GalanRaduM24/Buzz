@@ -30,7 +30,7 @@ test("approved brand, creator tabs and no obsolete routes", async ({
   await demo(page, "Artist");
   const nav = page.getByRole("navigation", { name: "Primary navigation" });
   await expect(nav.getByRole("link")).toHaveCount(5);
-  for (const tab of ["Overview", "Posts", "HitLab", "Pulse", "Bounties"])
+  for (const tab of ["Overview", "Posts", "Buzz", "Pulse", "Bounties"])
     await expect(nav).toContainText(tab);
   await expect(
     page.getByText(/Clip Factory|Carousel Factory|Distribution|Studio tools/),

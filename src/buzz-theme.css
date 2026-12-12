@@ -1,0 +1,303 @@
+/* Buzz application skin.
+ * Source: buzz/styles.css and buzz/public/media (the marketing site is read-only).
+ * Paint and typography only. Existing layout, spacing, sizes, breakpoints,
+ * transitions, DOM structure and interaction logic remain in their original files.
+ */
+@font-face {
+  font-family: Geist;
+  src: url("/brand/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Buzz Display";
+  src: url("/brand/display.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Buzz Display";
+  src: url("/brand/display-italic.woff2") format("woff2");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Buzz Editorial";
+  src: url("/brand/serif-italic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  /* Values extracted from the current Buzz website, including its semantic
+     green, warning red, pale lime and lavender treatments. */
+  --buzz-ink: #151515;
+  --buzz-deep: #101010;
+  --buzz-paper: #f7f6f2;
+  --buzz-lime: #e8ff47;
+  --buzz-violet: #7957ff;
+  --buzz-lavender: #ae9bff;
+  --buzz-violet-text: #5231d1;
+  --buzz-lavender-tint: #e4e0ff;
+  --buzz-lime-tint: #effcb6;
+  --buzz-muted: #58554e;
+  --buzz-dark-muted: #bbb9b0;
+  --buzz-rule: #d3d2ce;
+  --buzz-dark-rule: #ffffff28;
+  --buzz-input-rule: #625f58;
+  --buzz-green: #3b5f44;
+  --buzz-danger: #8f2323;
+  --buzz-danger-tint: #f7f6f2;
+  --sans: Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --serif: "Buzz Editorial", Georgia, serif;
+  --display: "Buzz Display", Impact, sans-serif;
+  --canvas: var(--buzz-paper);
+  --surface: var(--buzz-paper);
+  --ink: var(--buzz-ink);
+  --muted: var(--buzz-muted);
+  --accent: var(--buzz-violet-text);
+  --orange: var(--buzz-violet);
+  --border: var(--buzz-rule);
+  --positive: var(--buzz-green);
+  --tint: var(--buzz-lavender-tint);
+  --dark: var(--buzz-ink);
+  --espresso: var(--buzz-ink);
+  --sand: var(--buzz-lavender-tint);
+  --gold: var(--buzz-lime);
+  --gold-ink: var(--buzz-ink);
+  --warn: var(--buzz-violet-text);
+  --warning-surface: var(--buzz-lime-tint);
+  --critical: var(--buzz-danger);
+  --radius: 4px;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--canvas);
+}
+::selection {
+  background: var(--buzz-lime);
+  color: var(--buzz-ink);
+}
+/* Keep the original type scale and leading. The campaign display face is
+   reserved for existing headings; Instrument carries editorial passages. */
+h1,
+.hl-head h1,
+.hl-identity h1,
+.auth-form-content h2,
+.modal-heading h2 {
+  font-family: var(--display);
+  font-weight: 800;
+}
+.hitlab-wordmark {
+  font-family: var(--display);
+  font-weight: 800;
+  font-style: italic;
+  color: var(--buzz-ink);
+}
+.hitlab-wordmark > span {
+  color: var(--buzz-lime);
+}
+/* Charcoal masthead and the existing secondary navigation, with the same
+   footprint, link targets, active underline and mobile navigation. */
+.hl-header {
+  background: var(--buzz-ink);
+  border-color: var(--buzz-dark-rule);
+  color: var(--buzz-paper);
+}
+.hl-header .hitlab-wordmark,
+.hl-header .profile-menu-trigger,
+.hl-header .icon-button {
+  color: var(--buzz-paper);
+}
+.hl-primary-nav > a {
+  color: var(--buzz-dark-muted) !important;
+}
+.hl-primary-nav > a:hover,
+.hl-primary-nav > a.active {
+  color: var(--buzz-lime) !important;
+}
+.hl-header .nav-line {
+  background: var(--buzz-lime);
+}
+.hl-header .icon-button:hover {
+  background: #ffffff14;
+}
+.hl-subnav a.active,
+.fan-bottom-nav a.active {
+  color: var(--buzz-violet-text);
+}
+.profile-avatar {
+  background: var(--buzz-lavender);
+  color: var(--buzz-ink);
+  border-color: var(--buzz-lavender);
+}
+/* Pill controls are a Buzz signature. Radius changes do not affect hit areas. */
+.button {
+  border-radius: 100px;
+  border-color: var(--buzz-input-rule);
+  box-shadow: none;
+}
+.button:hover:not(:disabled) {
+  background: var(--buzz-lavender-tint);
+  border-color: var(--buzz-violet-text);
+}
+.button.primary {
+  background: var(--buzz-lime);
+  border-color: var(--buzz-ink);
+  color: var(--buzz-ink);
+}
+.button.primary:hover:not(:disabled) {
+  background: var(--buzz-lavender);
+  border-color: var(--buzz-ink);
+  color: var(--buzz-ink);
+}
+.button.ghost {
+  border-color: transparent;
+}
+.button.ghost:hover:not(:disabled) {
+  background: var(--buzz-lavender-tint);
+}
+.hl-header .points-pill,
+.points-pill {
+  background: var(--buzz-lime);
+  border-color: var(--buzz-lime);
+  color: var(--buzz-ink);
+}
+.hl-mode {
+  background: var(--buzz-paper);
+  color: var(--buzz-ink);
+}
+.hl-mode-pill {
+  background: var(--buzz-ink);
+}
+.hl-mode.live .hl-mode-pill {
+  background: var(--buzz-violet-text);
+}
+.hl-mode button[aria-checked="true"] {
+  color: var(--buzz-paper);
+}
+/* Crisp paper inputs echo the access form on the marketing site. */
+input:not([type="range"]):not([type="checkbox"]):not([type="color"]),
+textarea,
+.select-wrap select {
+  border-radius: 0;
+  background: var(--buzz-paper);
+  border-color: var(--buzz-input-rule);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--buzz-muted);
+}
+input:focus,
+textarea:focus {
+  border-color: var(--buzz-violet-text) !important;
+  box-shadow: 0 0 0 1px var(--buzz-violet-text);
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline-color: var(--buzz-violet-text);
+}
+.hl-header :focus-visible {
+  outline-color: var(--buzz-lavender) !important;
+}
+.role-option.selected,
+.role-selection {
+  background: var(--buzz-lavender-tint);
+  border-color: var(--buzz-violet-text);
+}
+.role-radio {
+  border-color: var(--buzz-input-rule);
+}
+.role-option.selected .role-radio {
+  background: var(--buzz-violet-text);
+  border-color: var(--buzz-violet-text);
+  color: var(--buzz-paper);
+}
+/* Existing authentication artwork stays in place. Its materials now use
+   Buzz's ink, lime and lavender instead of HitLab's sepia and gold. */
+.auth-art {
+  background: var(--buzz-ink);
+  color: var(--buzz-paper);
+}
+.auth-art .hitlab-wordmark,
+.auth-art .hitlab-wordmark > span {
+  color: var(--buzz-lime);
+}
+.auth-statement > .eyebrow,
+.auth-statement p,
+.auth-art-footer,
+.auth-art-footer > span:last-child {
+  color: var(--buzz-dark-muted);
+}
+.auth-statement h1 {
+  color: var(--buzz-paper);
+}
+.vinyl-record > div {
+  background: var(--buzz-lime);
+  color: var(--buzz-ink);
+}
+.album-art > span,
+.album-art > small {
+  color: var(--buzz-paper);
+}
+.album-art > img {
+  filter: brightness(0.65) saturate(0.75);
+}
+/* White paper, hairlines and restrained shadows throughout existing cards,
+   tables, workspaces, dropdowns, notifications and loading states. */
+.card,
+.cr-card,
+.hl-card,
+.modal,
+.dropdown {
+  border-color: var(--buzz-rule);
+  border-radius: 4px;
+}
+.dropdown,
+.modal,
+.toast {
+  background: var(--buzz-paper);
+  color: var(--buzz-ink);
+  box-shadow: 0 15px 40px #00000018;
+}
+.dropdown button:hover {
+  background: var(--buzz-lavender-tint);
+}
+.modal-overlay {
+  background: #111d;
+}
+.hl-empty,
+.empty {
+  border-color: var(--buzz-input-rule);
+}
+.hl-error,
+.hl-live-banner {
+  border-color: var(--buzz-danger);
+}
+.hl-error p {
+  color: var(--buzz-danger);
+}
+.hl-live-banner.degraded,
+.hl-note.warn {
+  color: var(--buzz-violet-text);
+}
+/* Data colors use actual supporting colors from the marketing site.
+   Platform marks keep their recognizable external brand colors. */
+.recharts-cartesian-axis-tick text,
+.chart-axis-label {
+  fill: var(--buzz-muted);
+}
+.hl-footer {
+  color: var(--buzz-muted);
+}
+/* External platform marks need pure white to retain AA contrast on red. */
+.hl-post-thumb > b,
+.cr-platform > i {
+  color: #fff;
+}

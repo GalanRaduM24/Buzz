@@ -43,7 +43,7 @@ const Fan = lazy(() => import("./research/Fan"));
 const artistNav = [
   { label: "Overview", path: "artist/overview", Icon: LayoutDashboard },
   { label: "Posts", path: "artist/posts", Icon: ListVideo },
-  { label: "HitLab", path: "artist/hitlab", Icon: FlaskConical },
+  { label: "Buzz", path: "artist/hitlab", Icon: FlaskConical },
   { label: "Pulse", path: "artist/pulse", Icon: Newspaper },
   { label: "Bounties", path: "artist/bounties", Icon: Target },
 ];
@@ -153,9 +153,7 @@ export default function App() {
     const label = [...artistNav, ...fanNav].find((n) =>
       path.startsWith(n.path),
     )?.label;
-    document.title = label
-      ? `${label} — HitLab`
-      : "HitLab — Before the world hears it.";
+    document.title = label ? `${label} — Buzz` : "Buzz — Make some noise.";
   }, [path]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -231,9 +229,9 @@ export default function App() {
         <a
           className="hitlab-wordmark"
           href={`#${fan ? "fan/discover" : "artist/overview"}`}
-          aria-label="HitLab home"
+          aria-label="Buzz home"
         >
-          hitlab<span>.</span>
+          buzz<span aria-hidden="true">✦</span>
         </a>
         <nav aria-label="Primary navigation" className="hl-primary-nav">
           {nav.map((n) => {
@@ -415,7 +413,7 @@ export default function App() {
       <footer className="hitlab-footer hl-footer">
         <span>
           {mode === "live"
-            ? "LIVE · data from the HitLab service"
+            ? "LIVE · data from the Buzz service"
             : "DEMO · sample data, no live services"}
         </span>
         <span>BIT PLEASE! / 2026</span>
@@ -471,7 +469,7 @@ export default function App() {
       <Modal
         open={logoutOpen}
         onClose={() => setLogout(false)}
-        title="Sign out of HitLab?"
+        title="Sign out of Buzz?"
         description="Private media previews and unsaved session data will be cleared."
       >
         <div className="modal-actions">
@@ -492,7 +490,7 @@ export default function App() {
         open={help}
         onClose={() => setHelp(false)}
         title="DEMO and LIVE"
-        description="DEMO uses labelled sample data in this browser. LIVE talks to the HitLab service, including Gemini analysis; if it fails you see the error, never sample data."
+        description="DEMO uses labelled sample data in this browser. LIVE talks to the Buzz service, including Gemini analysis; if it fails you see the error, never sample data."
       >
         <p className="muted">
           Participants earn points per validated review, whether their opinion

@@ -336,7 +336,7 @@ function OverviewBody({
                   data={o.views}
                   margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
                 >
-                  <CartesianGrid stroke="#e7e2d9" vertical={false} />
+                  <CartesianGrid stroke="var(--buzz-rule)" vertical={false} />
                   <XAxis
                     dataKey="month"
                     tickLine={false}
@@ -386,7 +386,7 @@ function OverviewBody({
                   data={o.reactions}
                   margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
                 >
-                  <CartesianGrid stroke="#e7e2d9" vertical={false} />
+                  <CartesianGrid stroke="var(--buzz-rule)" vertical={false} />
                   <XAxis
                     dataKey="month"
                     tickLine={false}
@@ -406,19 +406,19 @@ function OverviewBody({
                     dataKey="positive"
                     name="Positive"
                     stackId="r"
-                    fill="#357a57"
+                    fill="var(--buzz-green)"
                   />
                   <Bar
                     dataKey="mixed"
                     name="Mixed"
                     stackId="r"
-                    fill="#d8c3a0"
+                    fill="var(--buzz-lavender)"
                   />
                   <Bar
                     dataKey="negative"
                     name="Negative"
                     stackId="r"
-                    fill="#b74a2d"
+                    fill="var(--buzz-violet-text)"
                     radius={[3, 3, 0, 0]}
                   />
                 </BarChart>

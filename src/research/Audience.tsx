@@ -111,7 +111,7 @@ export default function Audience() {
   return (
     <>
       <PageHeader
-        eyebrow="HITLAB / AUDIENCE & INVITATIONS"
+        eyebrow="BUZZ / AUDIENCE & INVITATIONS"
         title="The people behind the perspective."
         subtitle="A considered audience. An honest conversation."
       >
@@ -294,7 +294,7 @@ export default function Audience() {
         open={share}
         onClose={() => setShare(false)}
         title="A first listen, by invitation."
-        description="Development-only invitation preview. This link opens the HitLab welcome screen; no invitation is issued and no email is sent."
+        description="Development-only invitation preview. This link opens the Buzz welcome screen; no invitation is issued and no email is sent."
       >
         <div className="invite-preview">
           <span className="eyebrow accent">

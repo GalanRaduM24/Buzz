@@ -36,7 +36,7 @@ export default function ArtistHome() {
   return (
     <>
       <PageHeader
-        eyebrow="HITLAB / YOUR RESEARCH WORKSPACE"
+        eyebrow="BUZZ / YOUR RESEARCH WORKSPACE"
         title="Good questions. Clearer answers."
         subtitle={`Welcome back, ${profile.name}. Here’s what your audience is telling you.`}
       >

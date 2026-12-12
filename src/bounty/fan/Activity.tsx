@@ -92,7 +92,7 @@ export default function Activity() {
                     <span className="hl-thumb" />
                   )}
                   <span className="hl-row-main">
-                    <strong>{b?.title ?? "Bounty"}</strong>
+                    <strong>{b?.title ?? a.bountyTitle ?? "Bounty"}</strong>
                     <small>
                       {a.status === "claimed"
                         ? `${timeLeft(a.expiresAt)} to submit`

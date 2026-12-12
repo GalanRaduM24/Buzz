@@ -105,6 +105,7 @@ function toAssignment(
   return {
     id: a.id,
     bountyId: a.experiment.bounty.id,
+    bountyTitle: a.experiment.bounty.title,
     status: statusMap[a.status],
     claimedAt: a.claimedAt,
     expiresAt: a.experiment.bounty.deadline,

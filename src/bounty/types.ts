@@ -60,6 +60,8 @@ export type Answers = Record<string, string | string[] | number>;
 export interface Assignment {
   id: string;
   bountyId: string;
+  /** Title, so history renders after the bounty leaves the marketplace. */
+  bountyTitle?: string;
   status: AssignmentStatus;
   claimedAt: string;
   expiresAt: string;

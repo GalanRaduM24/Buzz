@@ -738,7 +738,9 @@ function Results({ a, media }: { a: SandboxAnalysis; media: MediaSource }) {
               {a.audience.expansion.map((x) => (
                 <li key={x.segment}>
                   <strong>{x.segment}</strong>
-                  <small className="muted">{x.rationale}</small>
+                  {x.rationale !== x.segment && (
+                    <small className="muted">{x.rationale}</small>
+                  )}
                 </li>
               ))}
               {!a.audience.expansion.length && (
@@ -752,7 +754,9 @@ function Results({ a, media }: { a: SandboxAnalysis; media: MediaSource }) {
               {a.audience.mismatch.map((x) => (
                 <li key={x.segment}>
                   <strong>{x.segment}</strong>
-                  <small className="muted">{x.rationale}</small>
+                  {x.rationale !== x.segment && (
+                    <small className="muted">{x.rationale}</small>
+                  )}
                 </li>
               ))}
               {!a.audience.mismatch.length && (

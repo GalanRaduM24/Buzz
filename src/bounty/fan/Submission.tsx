@@ -144,7 +144,9 @@ export default function Submission({ id }: { id: string }) {
       </button>
       <div className="hl-receipt-card">
         <div className="hl-receipt-head">
-          <span className="small muted">{bounty.data?.title ?? "Bounty"}</span>
+          <span className="small muted">
+            {bounty.data?.title ?? a.bountyTitle ?? "Bounty"}
+          </span>
           <StatusPill status={a.status} />
         </div>
         <h1>{headline[a.status]}</h1>

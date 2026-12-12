@@ -1,0 +1,58 @@
+{
+  "marketing": [
+    {
+      "name": "website-hero",
+      "url": "http://127.0.0.1:4175/",
+      "captured": "2026-12-12T18:38:32.959Z"
+    },
+    {
+      "name": "radar-run",
+      "url": "http://127.0.0.1:4175/",
+      "captured": "2026-12-12T18:38:35.646Z"
+    },
+    {
+      "name": "radar-retro",
+      "url": "http://127.0.0.1:4175/",
+      "captured": "2026-12-12T18:38:36.853Z"
+    },
+    {
+      "name": "radar-desk",
+      "url": "http://127.0.0.1:4175/",
+      "captured": "2026-12-12T18:38:38.062Z"
+    },
+    {
+      "name": "studio-hook",
+      "url": "http://127.0.0.1:4175/",
+      "captured": "2026-12-12T18:38:40.527Z"
+    },
+    {
+      "name": "studio-brief",
+      "url": "http://127.0.0.1:4175/",
+      "captured": "2026-12-12T18:38:41.813Z"
+    },
+    {
+      "name": "studio-storyboard",
+      "url": "http://127.0.0.1:4175/",
+      "captured": "2026-12-12T18:38:43.057Z"
+    },
+    {
+      "name": "studio-retro",
+      "url": "http://127.0.0.1:4175/",
+      "captured": "2026-12-12T18:38:44.330Z"
+    },
+    {
+      "name": "marketplace",
+      "url": "http://127.0.0.1:4175/",
+      "captured": "2026-12-12T18:38:45.558Z"
+    },
+    {
+      "name": "marketplace-tech",
+      "url": "http://127.0.0.1:4175/",
+      "captured": "2026-12-12T18:38:46.773Z"
+    }
+  ],
+  "application": {
+    "mode": "DEMO",
+    "note": "Authentic browser interaction. All data and AI output in these captures are supplied demonstration fixtures."
+  }
+}

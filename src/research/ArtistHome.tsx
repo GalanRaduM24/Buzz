@@ -277,8 +277,8 @@ export default function ArtistHome() {
             <br />
             Then test your intuition.
           </h3>
-          <button className="text-link" onClick={() => go("artist/pulse")}>
-            Explore Internet Pulse
+          <button className="text-link" onClick={() => go("artist/overview")}>
+            See what people say about you
             <ArrowUpRight size={14} />
           </button>
         </aside>

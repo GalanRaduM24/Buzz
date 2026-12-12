@@ -11,6 +11,7 @@ import type {
   SandboxResult,
   TopFollower,
 } from "./types";
+import { isSellyChannels } from "./personas/selly";
 import { mockFeedback, mockOverview, mockPosts, mockSandbox } from "./mock";
 
 export type Progress = (step: number) => void;
@@ -22,7 +23,7 @@ export interface CreatorApi {
   ) => Promise<CreatorOverview>;
   listPosts: (channels: Channel[]) => Promise<Post[]>;
   analyzeClip: (
-    input: { link: string; title: string; goal: string },
+    input: { link: string; title: string; goal: string; channels: Channel[] },
     onStep?: Progress,
   ) => Promise<SandboxResult>;
   requestFeedback: (
@@ -65,7 +66,12 @@ export const creatorApi: CreatorApi = {
   },
   async analyzeClip(input, onStep) {
     await staged(sandboxSteps.length, onStep, 800);
-    return mockSandbox(input.link, input.title, input.goal);
+    return mockSandbox(
+      input.link,
+      input.title,
+      input.goal,
+      isSellyChannels(input.channels),
+    );
   },
   requestFeedback(_id, followers, onFeedback) {
     const timers = followers.map((f, i) =>

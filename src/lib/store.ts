@@ -17,9 +17,6 @@ export const useStore = create<State>((set) => ({
   context: null,
   setContext: (context) => set({ context }),
 }));
-export function navigate(module: "pulse" | "hitlab") {
-  window.location.hash = module === "pulse" ? "artist/pulse" : "artist/new";
-}
 export function downloadJson(value: unknown, name: string) {
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }),

@@ -5,19 +5,28 @@ import {
   Check,
   FlaskConical,
   Link2,
+  Lock,
+  MessageCircle,
   Send,
   Star,
   Target,
+  TrendingUp,
 } from "lucide-react";
-import { Button, DemoLabel, PageHeader, useToast } from "../components/ui";
+import { Button, PageHeader, useToast } from "../components/ui";
 import { useCreator } from "./store";
 import { creatorApi, sandboxSteps } from "./api";
-import { topFollowers } from "./mock";
+import { topFollowersFor } from "./mock";
+import {
+  isSellyChannels,
+  sellyPilotLink,
+  sellyPilotTitle,
+} from "./personas/selly";
 import { PlatformBadge, Steps, ago, compact } from "./shared";
 import type { SandboxResult } from "./types";
 
 function Result({ r }: { r: SandboxResult }) {
-  const { shared, feedback, share, addFeedback } = useCreator();
+  const { shared, feedback, share, addFeedback, channels } = useCreator();
+  const topFollowers = topFollowersFor(channels);
   const [picked, setPicked] = useState<string[]>(
     topFollowers.slice(0, 4).map((f) => f.id),
   );
@@ -40,6 +49,21 @@ function Result({ r }: { r: SandboxResult }) {
 
   return (
     <div className="cr-result">
+      {r.thumbnail && (
+        <section className="cr-card cr-clip">
+          <a href={r.link} target="_blank" rel="noreferrer">
+            <img src={r.thumbnail} alt="" />
+            <span className="cr-clip-badge">
+              <Lock size={11} /> Unlisted
+            </span>
+          </a>
+          <div>
+            {r.kind && <div className="eyebrow">{r.kind.toUpperCase()}</div>}
+            <h2 className="cr-clip-title">{r.title}</h2>
+            {r.premise && <p className="muted">{r.premise}</p>}
+          </div>
+        </section>
+      )}
       <section className="cr-card cr-verdict">
         <div className="cr-score" aria-label={`Score ${r.score} out of 100`}>
           <strong>{r.score}</strong>
@@ -54,6 +78,42 @@ function Result({ r }: { r: SandboxResult }) {
           </span>
         </div>
       </section>
+
+      {(r.perception || r.impact) && (
+        <div className="cr-grid-2">
+          {r.perception && (
+            <section className="cr-card">
+              <h2>
+                <MessageCircle size={16} /> What people will think
+              </h2>
+              <ul className="cr-perception">
+                {r.perception.map((p) => (
+                  <li key={p.opinion} className={p.tone}>
+                    <span className="cr-perc-share">{p.share}%</span>
+                    <p>{p.opinion}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {r.impact && (
+            <section className="cr-card">
+              <h2>
+                <TrendingUp size={16} /> Predicted impact
+              </h2>
+              <ul className="cr-impact">
+                {r.impact.map((m) => (
+                  <li key={m.label}>
+                    <span className="small muted">{m.label}</span>
+                    <strong>{m.value}</strong>
+                    <p className="small muted">{m.detail}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
 
       <div className="cr-grid-2">
         <section className="cr-card">
@@ -201,9 +261,7 @@ function Result({ r }: { r: SandboxResult }) {
               disabled={!picked.length}
               onClick={() => {
                 share(r.id, picked);
-                notify(
-                  `Private link sent to ${picked.length} followers (demo, nothing delivered).`,
-                );
+                notify(`Private link sent to ${picked.length} followers.`);
               }}
             >
               <Send size={14} /> Send to {picked.length} followers
@@ -247,9 +305,12 @@ function Result({ r }: { r: SandboxResult }) {
 }
 
 export default function HitLabSandbox() {
-  const { sandbox, addSandbox } = useCreator();
-  const [link, setLink] = useState("");
-  const [title, setTitle] = useState("");
+  const { sandbox, addSandbox, channels } = useCreator();
+  const selly = isSellyChannels(channels);
+  // Selly's form comes pre-filled with the “Fugiți de acasă” pilot; nothing
+  // is analysed until the user runs the test.
+  const [link, setLink] = useState(selly ? sellyPilotLink : "");
+  const [title, setTitle] = useState(selly ? sellyPilotTitle : "");
   const [goal, setGoal] = useState("");
   const [running, setRunning] = useState(false);
   const [step, setStep] = useState(0);
@@ -268,7 +329,7 @@ export default function HitLabSandbox() {
     setError("");
     setRunning(true);
     const r = await creatorApi.analyzeClip(
-      { link: link.trim(), title: title.trim(), goal: goal.trim() },
+      { link: link.trim(), title: title.trim(), goal: goal.trim(), channels },
       setStep,
     );
     addSandbox(r);
@@ -285,9 +346,7 @@ export default function HitLabSandbox() {
         eyebrow="03 / HITLAB"
         title="Test it before the world sees it."
         subtitle="Drop an unlisted clip. Get a market read on who it reaches and how your audience reacts."
-      >
-        <DemoLabel>Mock prediction</DemoLabel>
-      </PageHeader>
+      ></PageHeader>
 
       <div className="cr-lab">
         <aside>
@@ -302,7 +361,9 @@ export default function HitLabSandbox() {
                 <input
                   value={link}
                   onChange={(e) => setLink(e.target.value)}
-                  placeholder="https://youtu.be/…  (unlisted)"
+                  placeholder={
+                    selly ? sellyPilotLink : "https://youtu.be/…  (unlisted)"
+                  }
                   aria-invalid={!!error}
                   disabled={running}
                 />
@@ -315,7 +376,7 @@ export default function HitLabSandbox() {
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Tanti Geta at the dentist"
+                placeholder={selly ? sellyPilotTitle : "Working title"}
                 disabled={running}
               />
             </label>
@@ -351,7 +412,7 @@ export default function HitLabSandbox() {
                 {sandbox.map((r) => (
                   <li key={r.id}>
                     <button
-                      className={r.id === openId ? "active" : ""}
+                      className={r.id === open?.id ? "active" : ""}
                       onClick={() => setOpenId(r.id)}
                     >
                       <strong>{r.title}</strong>

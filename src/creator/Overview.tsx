@@ -93,7 +93,9 @@ export default function Overview() {
         title={o.name}
         subtitle={`${compact(o.totalFollowers)} followers across ${channels.length} channels`}
       >
-        <DemoLabel>Mock LLM analysis</DemoLabel>
+        <DemoLabel>
+          {o.asOf ? `Web data · ${o.asOf}` : "LLM analysis"}
+        </DemoLabel>
         <Button variant="ghost" onClick={() => go("artist/channels")}>
           <Settings2 size={14} /> Channels
         </Button>
@@ -123,6 +125,22 @@ export default function Overview() {
             </a>
           ))}
         </div>
+        {o.sources && (
+          <details className="cr-sources">
+            <summary className="small muted">
+              {o.sources.length} sources
+            </summary>
+            <ul>
+              {o.sources.map((s) => (
+                <li key={s.url}>
+                  <a href={s.url} target="_blank" rel="noreferrer">
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </section>
 
       <div className="cr-grid-2">
@@ -162,7 +180,8 @@ export default function Overview() {
                 </div>
                 <p className="muted small">{d.summary}</p>
                 <span className="small cr-meta">
-                  {compact(d.volume)} mentions · {d.sources.join(", ")}
+                  {d.volume ? `${compact(d.volume)} mentions · ` : ""}
+                  {d.sources.join(", ")}
                 </span>
               </li>
             ))}
@@ -173,7 +192,7 @@ export default function Overview() {
       <section className="cr-card">
         <div className="row between">
           <h2>Views per month, by platform</h2>
-          <span className="muted small">Last 6 months</span>
+          <span className="muted small">{o.viewsNote ?? "Last 6 months"}</span>
         </div>
         <div
           className="cr-chart"
@@ -201,17 +220,19 @@ export default function Overview() {
               />
               <Tooltip formatter={(v: number) => compact(v)} />
               <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />
-              {channels.map((c) => (
-                <Line
-                  key={c.id}
-                  type="monotone"
-                  dataKey={c.platform}
-                  name={platformMeta(c.platform).label}
-                  stroke={platformMeta(c.platform).color}
-                  strokeWidth={2}
-                  dot={false}
-                />
-              ))}
+              {channels
+                .filter((c) => o.views.some((v) => v[c.platform] != null))
+                .map((c) => (
+                  <Line
+                    key={c.id}
+                    type="monotone"
+                    dataKey={c.platform}
+                    name={platformMeta(c.platform).label}
+                    stroke={platformMeta(c.platform).color}
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                ))}
             </LineChart>
           </ResponsiveContainer>
         </div>

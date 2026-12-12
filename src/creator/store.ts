@@ -7,7 +7,8 @@ import type {
   SandboxResult,
 } from "./types";
 import { creatorApi } from "./api";
-import { incomingPosts, makeComment } from "./mock";
+import { incomingFor, makeComment } from "./mock";
+import { isSellyChannels } from "./personas/selly";
 
 const key = (sessionId: string) => `hitlab-creator-channels-${sessionId}`;
 
@@ -91,6 +92,7 @@ export const useCreator = create<CreatorState>((set, get) => ({
     const { posts, channels, ticks } = get();
     if (!posts.length) return;
     const n = ticks + 1;
+    const selly = isSellyChannels(channels);
     const next = posts.map((p) => {
       const ageH = (Date.now() - p.publishedAt) / 3600_000;
       const pace = p.isNew
@@ -104,7 +106,7 @@ export const useCreator = create<CreatorState>((set, get) => ({
       if (n % 5 === 0)
         timeline.push(Math.round(timeline.at(-1)! * (p.isNew ? 1.4 : 0.92)));
       let sentiment = p.sentiment;
-      if (p.id === "p-accent" && sentiment.negative < 48) {
+      if (p.escalateTo && sentiment.negative < p.escalateTo) {
         const neg = sentiment.negative + 1;
         sentiment = {
           positive: 100 - neg - sentiment.neutral,
@@ -129,11 +131,14 @@ export const useCreator = create<CreatorState>((set, get) => ({
         sentiment,
         recentComments:
           newComments > 0 && Math.random() < 0.5
-            ? [makeComment(kind), ...p.recentComments].slice(0, 6)
+            ? [
+                makeComment(kind, Math.random, selly),
+                ...p.recentComments,
+              ].slice(0, 6)
             : p.recentComments,
       };
     });
-    const arriving = incomingPosts[Math.floor(n / 8) - 1];
+    const arriving = incomingFor(channels)[Math.floor(n / 8) - 1];
     if (
       n % 8 === 0 &&
       arriving &&

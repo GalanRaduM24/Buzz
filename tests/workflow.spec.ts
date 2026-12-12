@@ -67,8 +67,8 @@ test("approved brand, creator tabs and no obsolete routes", async ({
   page.on("pageerror", (e) => errors.push(e.message));
   await demo(page, "Artist");
   const nav = page.getByRole("navigation", { name: "Primary navigation" });
-  await expect(nav.getByRole("link")).toHaveCount(4);
-  for (const tab of ["Overview", "Posts", "HitLab", "Internet Pulse"])
+  await expect(nav.getByRole("link")).toHaveCount(3);
+  for (const tab of ["Overview", "Posts", "HitLab"])
     await expect(nav).toContainText(tab);
   await expect(
     page.getByText(/Clip Factory|Carousel Factory|Distribution|Studio tools/),
@@ -78,7 +78,6 @@ test("approved brand, creator tabs and no obsolete routes", async ({
     "artist/posts",
     "artist/hitlab",
     "artist/experiments",
-    "artist/pulse",
     "artist/audience",
     "artist/quality",
     "artist/simulation",
@@ -376,7 +375,6 @@ for (const width of [320, 375, 390, 768, 1024, 1280, 1440])
       "artist/results/after-hours",
       "artist/quality",
       "artist/audience",
-      "artist/pulse",
       "artist/profile",
     ]) {
       await page.goto("/#" + route);
@@ -389,7 +387,6 @@ for (const width of [320, 375, 390, 768, 1024, 1280, 1440])
               "artist/results/after-hours": ".retention-workspace",
               "artist/quality": ".quality-workspace",
               "artist/audience": ".audience-top",
-              "artist/pulse": ".lead-story",
               "artist/profile": ".profile-workspace",
               "fan/discover": ".opportunities-grid",
               "fan/watch/after-hours": ".sandbox-layout",
@@ -430,7 +427,6 @@ for (const width of [320, 375, 390, 768, 1024, 1280, 1440])
               "artist/results/after-hours": ".retention-workspace",
               "artist/quality": ".quality-workspace",
               "artist/audience": ".audience-top",
-              "artist/pulse": ".lead-story",
               "artist/profile": ".profile-workspace",
               "fan/discover": ".opportunities-grid",
               "fan/watch/after-hours": ".sandbox-layout",

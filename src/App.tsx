@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   Activity,
   ArrowRight,
-  AudioLines,
   ChevronDown,
   Compass,
   FlaskConical,
@@ -27,7 +26,6 @@ const Overview = lazy(() => import("./creator/Overview"));
 const Posts = lazy(() => import("./creator/Posts"));
 const PostDetail = lazy(() => import("./creator/PostDetail"));
 const HitLabSandbox = lazy(() => import("./creator/HitLabSandbox"));
-const Pulse = lazy(() => import("./modules/Pulse"));
 const Simulation = lazy(() => import("./research/Simulation"));
 const ArtistHome = lazy(() => import("./research/ArtistHome"));
 const Builder = lazy(() => import("./research/Builder"));
@@ -40,7 +38,6 @@ const artistNav = [
   { label: "Overview", path: "artist/overview", Icon: LayoutDashboard },
   { label: "Posts", path: "artist/posts", Icon: ListVideo },
   { label: "HitLab", path: "artist/hitlab", Icon: FlaskConical },
-  { label: "Internet Pulse", path: "artist/pulse", Icon: AudioLines },
 ];
 const legacyResearch = [
   "experiments",
@@ -124,11 +121,9 @@ export default function App() {
     if (!profile.onboarded && !path.startsWith("auth")) go("onboarding");
   }, [path, session, profile.onboarded, creatorReady, channels.length]);
   useEffect(() => {
-    document.title = path.includes("pulse")
-      ? "Internet Pulse — HitLab"
-      : path.includes("fan")
-        ? "Your first listen — HitLab"
-        : "HitLab — Before the world hears it.";
+    document.title = path.includes("fan")
+      ? "Your first listen — HitLab"
+      : "HitLab — Before the world hears it.";
   }, [path]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -156,8 +151,6 @@ export default function App() {
   if (!fan && section === "channels") return <ChannelSetup />;
   const content = fan ? (
     <Fan section={section || "discover"} id={path.split("/")[2]} />
-  ) : section === "pulse" ? (
-    <Pulse />
   ) : section === "posts" && path.split("/")[2] ? (
     <PostDetail id={path.split("/")[2]} />
   ) : section === "posts" ? (

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronRight, Pause, Play, Radio } from "lucide-react";
-import { Button, DemoLabel, PageHeader, Select } from "../components/ui";
+import { Button, PageHeader, Select } from "../components/ui";
 import { go } from "../research/state";
 import { useCreator } from "./store";
 import { adviseFor } from "./api";
@@ -151,7 +151,7 @@ export default function Posts() {
           </AnimatePresence>
         </ul>
       )}
-      <DemoLabel>Simulated stream · numbers update every few seconds</DemoLabel>
+      <p className="small muted">Updates every few seconds.</p>
     </div>
   );
 }

@@ -78,7 +78,7 @@ export default function PostDetail({ id }: { id: string }) {
             onClick={() =>
               a.action === "follow-up"
                 ? go("artist/hitlab")
-                : notify(`${actionLabels[a.action]}: draft prepared (demo).`)
+                : notify(`${actionLabels[a.action]}: draft prepared.`)
             }
           >
             {actionLabels[a.action]}

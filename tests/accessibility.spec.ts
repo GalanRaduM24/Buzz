@@ -44,7 +44,6 @@ test("authentication and fully rendered research screens meet automated WCAG AA 
     ["artist/results/after-hours", ".retention-workspace"],
     ["artist/quality", ".quality-workspace"],
     ["artist/audience", ".audience-top"],
-    ["artist/pulse", ".lead-story"],
     ["artist/profile", ".profile-workspace"],
     ["artist/simulation", ".lab-experiment-header"],
   ]) {

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Starts the HitLab Creator Studio demo locally.
+# Usage: ./start.sh [port]   (default port 5173)
+set -euo pipefail
+cd "$(dirname "$0")"
+
+PORT="${1:-5173}"
+URL="http://localhost:${PORT}/"
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "Node.js is not installed. Install Node 20+ from https://nodejs.org and run again." >&2
+  exit 1
+fi
+NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
+if [ "$NODE_MAJOR" -lt 20 ]; then
+  echo "Node $(node -v) is too old; Vite 7 needs Node 20 or newer." >&2
+  exit 1
+fi
+
+# Install dependencies when missing or when package-lock.json is newer.
+if [ ! -d node_modules ] || [ package-lock.json -nt node_modules ]; then
+  echo "Installing dependencies..."
+  npm ci
+  touch node_modules
+fi
+
+# Open the browser once the server answers (macOS / Linux).
+(
+  for _ in $(seq 1 60); do
+    if curl -s -o /dev/null "$URL"; then
+      if command -v open >/dev/null 2>&1; then open "$URL"
+      elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$URL" >/dev/null 2>&1
+      fi
+      exit 0
+    fi
+    sleep 0.5
+  done
+) &
+
+echo "Starting HitLab on ${URL}  (Ctrl+C to stop)"
+echo "Click 'Explore Artist demo', then 'Use demo channels'."
+exec npx vite --host 0.0.0.0 --port "$PORT" --strictPort

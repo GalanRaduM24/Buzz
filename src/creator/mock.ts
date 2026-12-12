@@ -10,6 +10,21 @@ import type {
   SandboxResult,
   TopFollower,
 } from "./types";
+import {
+  isSellyChannels,
+  sellyChannels,
+  sellyComments,
+  sellyFeedback,
+  sellyFollowers,
+  sellyHandles,
+  sellyIncoming,
+  sellyOverview,
+  sellyPilotPrediction,
+  sellyPilotVideoId,
+  sellyPosts,
+  sellySandboxAudience,
+  sellyTopFollowers,
+} from "./personas/selly";
 
 export const platforms: {
   id: Platform;
@@ -101,6 +116,8 @@ export function parseChannel(
 }
 
 export function followersFor(platform: Platform, handle: string) {
+  if (sellyHandles.test(handle) && sellyFollowers[platform])
+    return sellyFollowers[platform];
   const r = seeded(hash(platform + handle));
   const base = {
     tiktok: 420,
@@ -113,26 +130,7 @@ export function followersFor(platform: Platform, handle: string) {
   return Math.round((base + r() * base) * 1000);
 }
 
-export const demoChannels: Omit<Channel, "id">[] = [
-  {
-    platform: "tiktok",
-    handle: "mara.daily",
-    url: "https://tiktok.com/@mara.daily",
-    followers: 812000,
-  },
-  {
-    platform: "instagram",
-    handle: "mara.daily",
-    url: "https://instagram.com/mara.daily",
-    followers: 455000,
-  },
-  {
-    platform: "youtube",
-    handle: "MaraDaily",
-    url: "https://youtube.com/@MaraDaily",
-    followers: 238000,
-  },
-];
+export const demoChannels: Omit<Channel, "id">[] = sellyChannels;
 
 function displayName(handle: string) {
   const clean = handle
@@ -155,6 +153,7 @@ function displayName(handle: string) {
 const months = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function mockOverview(channels: Channel[]): CreatorOverview {
+  if (isSellyChannels(channels)) return sellyOverview(channels);
   const r = seeded(hash(channels.map((c) => c.platform + c.handle).join("|")));
   const name = displayName(channels[0]?.handle ?? "Creator");
   const total = channels.reduce((s, c) => s + c.followers, 0);
@@ -386,13 +385,37 @@ let commentSeq = 0;
 export function makeComment(
   kind: "positive" | "neutral" | "negative",
   r = Math.random,
+  selly = false,
 ): PostComment {
-  const pool = commentPool[kind];
+  const pool = (selly ? sellyComments : commentPool)[kind];
   return { ...pool[Math.floor(r() * pool.length)], id: `c${++commentSeq}` };
 }
 
 const hour = 3600_000;
 export function mockPosts(channels: Channel[], now = Date.now()): Post[] {
+  if (isSellyChannels(channels)) {
+    const r = seeded(hash("selly"));
+    const own = new Set(channels.map((c) => c.platform));
+    return sellyPosts(now)
+      .filter((p) => own.has(p.platform))
+      .map((p) => ({
+        ...p,
+        recentComments: [
+          makeComment(
+            p.sentiment.negative > 30 ? "negative" : "positive",
+            r,
+            true,
+          ),
+          makeComment("positive", r, true),
+          makeComment("neutral", r, true),
+          makeComment(
+            p.sentiment.negative > 20 ? "negative" : "positive",
+            r,
+            true,
+          ),
+        ],
+      }));
+  }
   const ps = channels.map((c) => c.platform);
   const pick = (i: number) => ps[i % ps.length];
   const r = seeded(hash(ps.join()));
@@ -481,6 +504,7 @@ export function mockPosts(channels: Channel[], now = Date.now()): Post[] {
           example: "it’s a joke, relax",
         },
       ],
+      escalateTo: 48,
       flag: "Offence pattern: 31% of comments from one region say they feel mocked; the top 3 most-liked comments are critical.",
     },
     {
@@ -598,7 +622,9 @@ export function mockPosts(channels: Channel[], now = Date.now()): Post[] {
 }
 
 /** New posts that “arrive” while the Posts tab is open. */
-export const incomingPosts: Omit<
+export const incomingFor = (channels: Channel[]) =>
+  isSellyChannels(channels) ? sellyIncoming : incomingPosts;
+const incomingPosts: Omit<
   Post,
   "platform" | "publishedAt" | "recentComments"
 >[] = [
@@ -644,7 +670,9 @@ export const incomingPosts: Omit<
   },
 ];
 
-export const topFollowers: TopFollower[] = [
+export const topFollowersFor = (channels: Channel[]) =>
+  isSellyChannels(channels) ? sellyTopFollowers : topFollowers;
+const topFollowers: TopFollower[] = [
   {
     id: "f1",
     name: "Andreea Pop",
@@ -699,10 +727,13 @@ export function mockSandbox(
   link: string,
   title: string,
   goal: string,
+  selly = false,
 ): SandboxResult {
   const r = seeded(hash(link + title));
   const score = Math.round(58 + r() * 30);
-  const reach = Math.round(180 + r() * 400);
+  const reach = Math.round((selly ? 300 : 180) + r() * 400);
+  if (link.includes(sellyPilotVideoId)) return sellyPilotPrediction(link);
+  const persona = selly ? sellySandboxAudience(r) : {};
   return {
     id: crypto.randomUUID(),
     link,
@@ -800,6 +831,7 @@ export function mockSandbox(
       "Add English captions; the diaspora segment is the most likely to share.",
       "Pin a question comment that invites viewers to suggest part two.",
     ],
+    ...persona,
   };
 }
 
@@ -831,6 +863,7 @@ export function mockFeedback(
   follower: TopFollower,
   i: number,
 ): FollowerFeedback {
-  const f = feedbackPool[(hash(follower.id) + i) % feedbackPool.length];
+  const pool = follower.id.startsWith("s-") ? sellyFeedback : feedbackPool;
+  const f = pool[(hash(follower.id) + i) % pool.length];
   return { ...f, followerId: follower.id, receivedAt: Date.now() };
 }

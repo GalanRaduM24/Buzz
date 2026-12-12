@@ -2,7 +2,7 @@
 
 **Before the world hears it.** A frontend for private audience research and creative validation in music.
 
-Two core modules: **Internet Pulse** and **HitLab**. Artist research includes experiments, recruitment, retention intelligence, quality review, and adaptive trace playback. Fans have Discover, Activity, Rewards, and Profile.
+The creator studio has three tabs: **Overview**, **Posts** and **HitLab**. Artist research includes experiments, recruitment, retention intelligence, quality review, and adaptive trace playback. Fans have Discover, Activity, Rewards, and Profile.
 
 ## Creator Studio (new)
 
@@ -15,6 +15,8 @@ The artist side is now a creator studio for influencers. A new session first ask
 Everything runs on mocks behind `creatorApi` in `src/creator/api.ts`. The team split for the next steps is in [`docs/TEAM_PLAN.md`](docs/TEAM_PLAN.md). The earlier panel-research workspace is still available at `#artist/experiments` (⌘K → "Panel experiments").
 
 ## Live development
+
+Quick start: `./start.sh` (or `npm start`) installs dependencies if needed, starts the dev server and opens the browser. Pass a port as the first argument, e.g. `./start.sh 3000`.
 
 ```sh
 npm ci
@@ -40,7 +42,6 @@ Production builds remove the demo session entry points. Production authenticatio
 - Audience targeting → supplied tester profiles → selected invitation draft → copyable private demo link. No messages are delivered.
 - Fan onboarding → genre-filtered discovery → supplied blinded assignment → real playback/image preview → neutral multi-step feedback → pending receipt → clarification/appeal or explicit validation fixture → confirmed milestone snapshot → illustrative voucher preview.
 - Profiles and preferences include consent management, notifications, profile images, and session-only updates. Consent withdrawal prevents joining another test.
-- Internet Pulse retains market stories, search/filters, sentiment, narratives, momentum, evidence, and saved research opportunities. Insight actions open a research experiment draft.
 
 ## Honest frontend boundaries
 

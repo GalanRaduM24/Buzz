@@ -2,7 +2,7 @@
 
 Starea de acum: tot fluxul nou merge cap-coadă pe **mock-uri**.
 Intri (Artist demo) → ți se cer canalele (`#artist/channels`) → Overview / Posts / HitLab.
-Vechiul HitLab (experimente cu testeri) și Internet Pulse sunt încă acolo (Pulse în nav, experimentele din ⌘K → „Panel experiments”).
+Vechiul HitLab (experimente cu testeri) e încă acolo, din ⌘K → „Panel experiments”. Internet Pulse a fost scos.
 
 ## Harta codului nou
 
@@ -63,7 +63,7 @@ Regulă comună: **UI-ul vorbește doar cu `creatorApi`** din `api.ts`. Cine lea
 
 **Scop:** demo-ul să arate și să se simtă ca un produs, nu ca un prototip.
 
-- Curățenie de domeniu: textele rămase despre muzică („artist”, „tracks”, genuri) în onboarding, profil, auth, README. Decizie: păstrăm sau scoatem Internet Pulse și rolul de Fan.
+- Curățenie de domeniu: textele rămase despre muzică („artist”, „tracks”, genuri) în onboarding, profil, auth, README. Decizie: păstrăm sau scoatem rolul de Fan.
 - Ecranul de canale: validare mai bună per platformă, iconițe reale, eventual OAuth „Connect with YouTube”.
 - Overview: stări de eroare și de date lipsă, cu „Refresh” care arată ce s-a schimbat.
 - Posts: filtre pe status, căutare, iar pe detaliu draft-uri reale pentru pinned reply / apology script (apel LLM).

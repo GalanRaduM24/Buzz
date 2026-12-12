@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Plus, Sparkles, X } from "lucide-react";
-import { Button, DemoLabel } from "../components/ui";
-import { go } from "../research/state";
+import { Button } from "../components/ui";
+import { go, useResearch } from "../research/state";
+import { isSellyChannels } from "./personas/selly";
 import { useCreator } from "./store";
 import { demoChannels, followersFor, parseChannel, platforms } from "./mock";
 import { PlatformBadge, compact } from "./shared";
@@ -49,6 +50,8 @@ export default function ChannelSetup() {
 
   function finish() {
     setChannels(channels);
+    if (isSellyChannels(channels))
+      useResearch.getState().updateProfile({ name: "Selly" });
     go("artist/overview");
   }
 
@@ -160,14 +163,14 @@ export default function ChannelSetup() {
                   )
                 }
               >
-                <Sparkles size={13} /> Use demo channels
+                <Sparkles size={13} /> Use demo channels (Selly)
               </button>
             </li>
           )}
         </ul>
 
         <div className="cr-setup-actions">
-          <DemoLabel>Follower counts are mocked</DemoLabel>
+          <span className="small muted">Public profile data only</span>
           <Button
             variant="primary"
             disabled={!channels.length}

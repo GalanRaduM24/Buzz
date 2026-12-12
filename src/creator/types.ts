@@ -32,8 +32,8 @@ export interface Discussion {
   title: string;
   summary: string;
   sentiment: Sentiment;
-  /** Mentions found during the scan. */
-  volume: number;
+  /** Mentions found during the scan, when known. */
+  volume?: number;
   sources: string[];
 }
 
@@ -56,6 +56,10 @@ export interface CreatorOverview {
   views: ViewsPoint[];
   conclusion: string;
   tips: Tip[];
+  /** Date the public data was collected. */
+  asOf?: string;
+  viewsNote?: string;
+  sources?: { label: string; url: string }[];
   generatedAt: number;
 }
 
@@ -101,6 +105,8 @@ export interface Post {
   recentComments: PostComment[];
   /** Flagged pattern, e.g. a group of people feeling offended. */
   flag?: string;
+  /** Simulation only: negative share this post's criticism grows to. */
+  escalateTo?: number;
   isNew?: boolean;
 }
 
@@ -134,6 +140,12 @@ export interface SandboxResult {
   risks: { segment: string; size: string; why: string }[];
   moments: { time: string; note: string; tone: Sentiment }[];
   suggestions: string[];
+  /** Optional richer read used for series pilots. */
+  thumbnail?: string;
+  kind?: string;
+  premise?: string;
+  perception?: { opinion: string; share: number; tone: Sentiment }[];
+  impact?: { label: string; value: string; detail: string }[];
 }
 
 export interface TopFollower {

@@ -132,6 +132,10 @@ export interface PostComment {
 }
 
 export interface Post {
+  sourceKind?: "historical" | "live";
+  collectedAt?: string;
+  format?: string;
+  formatNote?: string;
   id: string;
   platform: Platform;
   title: string;

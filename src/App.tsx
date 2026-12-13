@@ -20,7 +20,12 @@ import ChannelSetup from "./creator/ChannelSetup";
 import { useMode } from "./live/mode";
 import { hasToken } from "./live/http";
 import { OverviewSidebar, TalentBar } from "./creator/NightShell";
-import { sections, workspaceHref } from "./creator/workspace";
+import {
+  sections,
+  workspaceHref,
+  useWorkspaceFilters,
+  rangeDays,
+} from "./creator/workspace";
 import ModeSwitch, { LiveBanner, useLiveHealth } from "./live/ModeSwitch";
 const Overview = lazy(() => import("./creator/Overview"));
 const Posts = lazy(() => import("./creator/Posts"));
@@ -45,7 +50,11 @@ export default function App() {
   const [logoutOpen, setLogout] = useState(false);
   const [menu, setMenu] = useState(false);
   const [help, setHelp] = useState(false);
+  const { range } = useWorkspaceFilters();
   const channels = useCreator((s) => s.channels);
+  const data = useCreator((s) => s.data);
+  const collecting = useCreator((s) => s.analyzing);
+  const syncData = useCreator((s) => s.syncData);
   const creatorKey = useCreator((s) => s.key);
   const hydrate = useCreator((s) => s.hydrate);
   const postsLoaded = useCreator((s) => s.postsLoaded);
@@ -68,6 +77,17 @@ export default function App() {
     )
       void loadPosts();
   }, [creatorReady, channels, postsLoaded, loadPosts, path]);
+  useEffect(() => {
+    if (
+      creatorReady &&
+      mode === "live" &&
+      channels.length &&
+      data &&
+      !collecting &&
+      data.period !== rangeDays(range)
+    )
+      void syncData();
+  }, [range, creatorReady, mode, channels, syncData, data?.period, collecting]);
   useEffect(() => {
     if (!creatorReady || !postsCount || !live || mode !== "demo") return;
     const id = setInterval(tick, 4000);

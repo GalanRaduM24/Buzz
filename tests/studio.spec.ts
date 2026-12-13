@@ -273,10 +273,73 @@ test("Buzz sends a clip or an idea to the configured LLM", async ({ page }) => {
   expect(sent[1].context).toContain("objects in my kitchen");
 });
 
-test("Live sign-in preserves channels, real research and mode boundaries", async ({
+test("Live sign-in preserves public data, explicit research and mode boundaries", async ({
   page,
 }) => {
   let researchCalls = 0;
+  let liveInsights = false;
+  const channels = [
+    {
+      id: "public-channel",
+      platform: "youtube",
+      handle: "realcreator",
+      url: "https://www.youtube.com/@realcreator",
+      followers: 0,
+    },
+  ];
+  await page.route("**/api/live/talents", (r) =>
+    json(r, 200, {
+      talents: [{ id: "public-creator", name: "Real Creator", channels }],
+      roster: { status: "imported", imported: 37 },
+    }),
+  );
+  await page.route("**/api/live/data/creator", (r) =>
+    json(r, 200, {
+      talent: {
+        id: "public-creator",
+        name: "Real Creator",
+        origin: "connected",
+      },
+      period: r.request().postDataJSON().days,
+      accounts: [
+        {
+          ...channels[0],
+          collected_at: meta.generatedAt,
+          metrics: {
+            subscribers: 1234000,
+            views: 5000000,
+            videos: 1,
+            source: "YouTube Data API v3",
+            sourceKind: "live",
+            collectedAt: meta.generatedAt,
+          },
+        },
+      ],
+      posts: [
+        {
+          ...report.posts[0],
+          id: "abcdefghijk",
+          publishedAt: new Date().toISOString(),
+          format: "video",
+          formatNote: "Shorts classification unavailable",
+          source: "YouTube Data API v3",
+          collectedAt: meta.generatedAt,
+        },
+      ],
+      sync: {
+        status: "complete",
+        complete: true,
+        lastSuccessAt: meta.generatedAt,
+        lastAttemptAt: meta.generatedAt,
+        cursors: {},
+        errors: [],
+        unavailable: 0,
+      },
+      history: [],
+      roster: { status: "imported", imported: 37 },
+      insights: liveInsights ? report : null,
+    }),
+  );
   await page.route("**/api/live/health", (r) =>
     json(r, 200, {
       status: "ok",
@@ -304,6 +367,7 @@ test("Live sign-in preserves channels, real research and mode boundaries", async
   );
   await page.route("**/api/live/studio/creator**", (r) => {
     researchCalls++;
+    if (researchCalls > 1) liveInsights = true;
     return json(r, 200, report);
   });
   await addChannel(page, "https://www.youtube.com/@realcreator");
@@ -323,7 +387,17 @@ test("Live sign-in preserves channels, real research and mode boundaries", async
     "Real Creator",
   );
   await expect(page.getByText("Demo data", { exact: true })).toHaveCount(0);
-  expect(researchCalls).toBe(1);
+  expect(researchCalls).toBe(1); // Demo research only; Live metrics do not invoke AI.
+  await expect(
+    page.getByText("Public lifetime views · YouTube", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Generate AI insights", exact: true })
+    .click();
+  await expect(
+    page.getByText("Growing steadily on YouTube.", { exact: true }),
+  ).toBeVisible();
+  expect(researchCalls).toBe(2);
   await page
     .getByRole("navigation", { name: "Analytical sections" })
     .getByRole("link", { name: "Internet Pulse", exact: true })

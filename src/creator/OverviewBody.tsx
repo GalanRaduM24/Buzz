@@ -22,6 +22,7 @@ import {
   Recommendations,
 } from "./Analytics";
 import { Unavailable } from "./NightShell";
+import DataStatus from "./DataStatus";
 import Pulse from "./Pulse";
 import type { CreatorOverview } from "./types";
 
@@ -41,10 +42,13 @@ export default function OverviewBody({
   errorTitle?: string;
 }) {
   const { platform, range } = useWorkspaceFilters();
-  const { posts, channels, analyses } = useCreator();
+  const { posts, channels, analyses, data } = useCreator();
   const mode = useMode((s) => s.mode);
   const current = sections.find((s) => s.id === section) ?? sections[0];
-  const latest = Math.max(0, ...posts.map((p) => p.publishedAt));
+  const latest =
+    mode === "live"
+      ? Date.now()
+      : Math.max(0, ...posts.map((p) => p.publishedAt));
   const filtered = posts.filter(
     (p) =>
       (platform === "all" || p.platform === platform) &&
@@ -73,7 +77,7 @@ export default function OverviewBody({
               n +
               (o.followersByChannel?.[
                 `${c.platform}:${c.handle.toLowerCase()}`
-              ] ?? c.followers),
+              ] ?? (mode === "live" ? Number.NaN : c.followers)),
             0,
           );
   const risks = filtered.filter((p) =>
@@ -83,15 +87,39 @@ export default function OverviewBody({
   const metrics = [
     {
       label: "Followers",
-      value: followers ? compact(followers) : "—",
-      note: "Public snapshot · change unavailable",
+      value: Number.isFinite(followers) ? compact(followers) : "—",
+      note: data
+        ? "Known public counts only · change unavailable"
+        : "Public snapshot · change unavailable",
       p: o.provenance?.identity,
     },
     {
-      label: `Monthly views · ${latestViews?.month ?? "—"}`,
-      value: availablePlatforms.length ? compact(views) : "—",
-      note: "Available platform history",
-      p: o.provenance?.views,
+      label: data
+        ? "Public lifetime views · YouTube"
+        : `Monthly views · ${latestViews?.month ?? "—"}`,
+      value: data
+        ? (platform === "all" || platform === "youtube") &&
+          data.accounts.some(
+            (a) => a.platform === "youtube" && a.metrics?.views != null,
+          )
+          ? compact(
+              data.accounts
+                .filter((a) => a.platform === "youtube")
+                .reduce((n, a) => n + (a.metrics?.views ?? 0), 0),
+            )
+          : "—"
+        : availablePlatforms.length
+          ? compact(views)
+          : "—",
+      note: data
+        ? "Official public channel total; not period views"
+        : "Available platform history",
+      p: data
+        ? (platform === "all" || platform === "youtube") &&
+          data.accounts.some((a) => a.metrics?.views != null)
+          ? ("observed" as const)
+          : ("missing" as const)
+        : o.provenance?.views,
     },
     {
       label: "Monitored posts",
@@ -99,7 +127,9 @@ export default function OverviewBody({
       note:
         range === "all"
           ? "All available posts"
-          : "Relative to latest monitored post",
+          : mode === "live"
+            ? "Published within the selected period"
+            : "Relative to latest monitored post",
       p:
         mode === "demo" && !filtered.some((p) => p.analyzedAt)
           ? ("demo" as const)
@@ -107,7 +137,10 @@ export default function OverviewBody({
     },
     {
       label: "Needs attention",
-      value: String(risks.length),
+      value:
+        data && !filtered.some((p) => p.analyzedAt)
+          ? "—"
+          : String(risks.length),
       note: "Warnings & critical signals · AI estimate",
       p:
         mode === "demo" && !filtered.some((p) => p.analyzedAt)
@@ -127,9 +160,14 @@ export default function OverviewBody({
         </div>
         <Button onClick={onRefresh} disabled={analyzing}>
           <RefreshCw size={13} className={analyzing ? "spin" : ""} />
-          {analyzing ? "Refreshing" : "Refresh research"}
+          {analyzing
+            ? "Refreshing"
+            : mode === "live"
+              ? "Refresh Data"
+              : "Refresh research"}
         </Button>
       </header>
+      <DataStatus insights />
       {warnings.length > 0 && (
         <p className="hl-note warn" role="status">
           Partial analysis. {warnings.join(" ")}
@@ -230,6 +268,7 @@ export default function OverviewBody({
       )}
       {section === "performance" && (
         <>
+          {data && <SnapshotHistory />}
           <PerformanceChart o={o} />
           <div className="ns-two-columns">
             <PlatformBreakdown o={o} />
@@ -387,11 +426,13 @@ export default function OverviewBody({
               const n =
                 o.followersByChannel?.[
                   `${c.platform}:${c.handle.toLowerCase()}`
-                ] ?? c.followers;
-              const precise = new Intl.NumberFormat("en", {
-                notation: "compact",
-                maximumFractionDigits: 2,
-              }).format(n);
+                ] ?? (mode === "live" ? Number.NaN : c.followers);
+              const precise = !Number.isFinite(n)
+                ? "Unavailable"
+                : new Intl.NumberFormat("en", {
+                    notation: "compact",
+                    maximumFractionDigits: 2,
+                  }).format(n);
               return `${precise} ${c.platform === "youtube" ? "subscribers" : "followers"} on ${platformMeta(c.platform).label}`;
             })
             .join(" · ")}.`}</p>
@@ -408,6 +449,56 @@ export default function OverviewBody({
         </Disclosure>
       </div>
     </div>
+  );
+}
+function SnapshotHistory() {
+  const data = useCreator((s) => s.data);
+  if (!data) return null;
+  return (
+    <section>
+      <PanelHeader
+        title="Collected channel snapshots"
+        meta="Public observations · no inferred growth"
+      />
+      <div className="ns-snapshot-scroll">
+        <table className="ns-snapshot-table">
+          <thead>
+            <tr>
+              <th>Collected</th>
+              <th>Source</th>
+              <th>Subscribers</th>
+              <th>Lifetime views</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.history.map((s, i) => (
+              <tr key={`${s.resource_id}:${s.collected_at}:${i}`}>
+                <td>
+                  {s.collected_at
+                    ? new Date(s.collected_at).toLocaleString()
+                    : "Date unavailable"}
+                </td>
+                <td>{s.source}</td>
+                <td>
+                  {s.metrics.subscribers == null
+                    ? "Unavailable"
+                    : compact(s.metrics.subscribers)}
+                </td>
+                <td>
+                  {s.metrics.views == null
+                    ? "Unavailable"
+                    : compact(s.metrics.views)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="small muted">
+        These are dated channel totals, not monthly earned views. Growth is not
+        calculated from a single snapshot.
+      </p>
+    </section>
   );
 }
 function Objective({ o }: { o: CreatorOverview }) {

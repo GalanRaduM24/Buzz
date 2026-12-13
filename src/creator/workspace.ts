@@ -48,7 +48,7 @@ export const sections: {
 ];
 export type WorkspaceFilters = {
   platform: Platform | "all";
-  range: "all" | "3m" | "1m";
+  range: "all" | "3m" | "1m" | "7d" | "365d";
 };
 const platforms = [
   "all",
@@ -65,7 +65,7 @@ export function readFilters(): WorkspaceFilters {
     platform: platforms.includes(q.get("platform") ?? "")
       ? (q.get("platform") as WorkspaceFilters["platform"])
       : "all",
-    range: ["3m", "1m"].includes(q.get("range") ?? "")
+    range: ["3m", "1m", "7d", "365d"].includes(q.get("range") ?? "")
       ? (q.get("range") as WorkspaceFilters["range"])
       : "all",
   };
@@ -92,8 +92,20 @@ export function useWorkspaceFilters() {
   }
   return { ...filters, update };
 }
+export const rangeDays = (range: WorkspaceFilters["range"]) =>
+  range === "all"
+    ? null
+    : range === "3m"
+      ? 90
+      : range === "7d"
+        ? 7
+        : range === "365d"
+          ? 365
+          : 30;
 export function sliceRange<T>(rows: T[], range: WorkspaceFilters["range"]) {
-  return range === "all" ? rows : rows.slice(range === "3m" ? -3 : -1);
+  return range === "all"
+    ? rows
+    : rows.slice(range === "365d" ? -12 : range === "3m" ? -3 : -1);
 }
 export function postInRange(
   timestamp: number,
@@ -102,7 +114,9 @@ export function postInRange(
 ) {
   return (
     range === "all" ||
-    timestamp >= latest - (range === "3m" ? 90 : 30) * 86400000
+    (timestamp > 0 &&
+      timestamp <= latest &&
+      timestamp >= latest - (rangeDays(range) ?? 0) * 86400000)
   );
 }
 

@@ -813,6 +813,11 @@ export const liveCreatorAdapter: CreatorAdapter = {
     const first = await request<LiveJob<LiveHitlabOutput>>("/hitlab/analyze", {
       body: {
         ...(asset ? { assetId: asset.id } : { youtubeUrl: input.link }),
+        talentChannels: input.channels.map(({ platform, handle, url }) => ({
+          platform,
+          handle,
+          url,
+        })),
         audienceContext: [input.objective, input.context]
           .filter(Boolean)
           .join("\n\n")

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hash } from "../database.mjs";
 import { LiveError } from "../errors.mjs";
 import { output } from "../contracts.mjs";
 import { ClaudeStudio } from "./claude.mjs";
@@ -104,16 +105,16 @@ export class Studio {
       throw error;
     }
   }
-  creator({ channels }, refresh = false) {
+  creator({ channels, collected }, refresh = false) {
     const key =
-      `${this.provider.name}:${this.provider.model}:creator:` +
+      `${this.provider.name}:${this.provider.model}:creator:${collected?.talent?.id ?? "legacy"}:${collected ? hash(JSON.stringify(collected)) : ""}:` +
       channels
         .map((c) => `${c.platform}:${c.handle.toLowerCase()}`)
         .sort()
         .join("|");
     return this.cached(
       key,
-      () => this.generate(creatorTask(channels), creatorReport),
+      () => this.generate(creatorTask(channels, collected), creatorReport),
       refresh,
     );
   }

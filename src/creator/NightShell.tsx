@@ -24,6 +24,7 @@ import { useMode } from "../live/mode";
 import { platformMeta } from "./mock";
 import { sections, useWorkspaceFilters, workspaceHref } from "./workspace";
 import { spring } from "../lib/motion";
+import { request } from "../live/http";
 import type { Channel } from "./types";
 
 const icons = [
@@ -166,7 +167,7 @@ export function OverviewSidebar({ section }: { section: string }) {
 
 type Talent = { id: string; name: string; channels: Channel[] };
 export function TalentBar() {
-  const { overview, channels, setChannels, sessionId } = useCreator();
+  const { overview, channels, setChannels, sessionId, data } = useCreator();
   const mode = useMode((s) => s.mode);
   const filters = useWorkspaceFilters();
   const [open, setOpen] = useState(false);
@@ -176,7 +177,21 @@ export function TalentBar() {
     .map((c) => `${c.platform}:${c.handle}`)
     .sort()
     .join("|");
+  const activeId = mode === "live" ? (data?.talent.id ?? id) : id;
   useEffect(() => {
+    if (mode !== "live") return;
+    let cancelled = false;
+    void request<{ talents: Talent[] }>("/talents")
+      .then((r) => {
+        if (!cancelled) setTalents(r.talents.filter((t) => t.channels.length));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [mode, sessionId, data?.talent.id]);
+  useEffect(() => {
+    if (mode === "live") return;
     try {
       setTalents(JSON.parse(sessionStorage.getItem(registryKey) ?? "[]"));
     } catch {
@@ -184,10 +199,11 @@ export function TalentBar() {
     }
   }, [registryKey]);
   useEffect(() => {
+    if (mode === "live") return;
     if (!overview || !id) return;
     setTalents((prev) => {
       const next = [
-        ...prev.filter((t) => t.id !== id),
+        ...prev.filter((t) => t.id !== activeId),
         { id, name: overview.name, channels },
       ];
       try {
@@ -203,8 +219,12 @@ export function TalentBar() {
       "talent",
     );
     const found = talents.find((t) => t.id === requested);
-    if (found && found.id !== id) setChannels(found.channels);
-  }, [talents, id, setChannels]);
+    if (
+      found &&
+      !found.channels.every((c) => channels.some((a) => a.id === c.id))
+    )
+      setChannels(found.channels);
+  }, [talents, activeId, setChannels]);
   if (!channels.length) return null;
   const name = overview?.name ?? channels[0].handle;
   return (
@@ -250,8 +270,10 @@ export function TalentBar() {
           }
         >
           <option value="all">All available history</option>
-          <option value="3m">Latest 3 months</option>
-          <option value="1m">Latest month</option>
+          <option value="7d">Last 7 days</option>
+          <option value="1m">Last 30 days</option>
+          <option value="3m">Last 90 days</option>
+          <option value="365d">Last 365 days</option>
         </Select>
       </div>
       <span className="ns-freshness">
@@ -264,7 +286,7 @@ export function TalentBar() {
         onClose={() => setOpen(false)}
         title="Your talent"
         className="ns-talent-sheet"
-        description="Switch between channel sets connected in this session. Each talent keeps its own filters."
+        description="Switch between saved talents and the Global Records roster. Each talent keeps its own filters."
       >
         <motion.div
           className="ns-talent-list"
@@ -275,12 +297,12 @@ export function TalentBar() {
           {talents.map((t) => (
             <button
               key={t.id}
-              aria-current={t.id === id ? "true" : undefined}
+              aria-current={t.id === activeId ? "true" : undefined}
               onClick={() => {
-                if (t.id !== id) {
+                if (t.id !== activeId) {
                   try {
                     sessionStorage.setItem(
-                      `buzz-filters-${id}`,
+                      `buzz-filters-${activeId}`,
                       JSON.stringify({
                         platform: filters.platform,
                         range: filters.range,
@@ -288,7 +310,10 @@ export function TalentBar() {
                     );
                     const saved = JSON.parse(
                       sessionStorage.getItem(`buzz-filters-${t.id}`) ??
-                        '{"platform":"all","range":"all"}',
+                        JSON.stringify({
+                          platform: "all",
+                          range: filters.range,
+                        }),
                     );
                     setChannels(t.channels);
                     const q = new URLSearchParams(saved);
@@ -307,7 +332,7 @@ export function TalentBar() {
                 <strong>{t.name}</strong>
                 <small>{t.channels.length} connected channels</small>
               </span>
-              {t.id === id && <span className="ns-tag">Current</span>}
+              {t.id === activeId && <span className="ns-tag">Current</span>}
             </button>
           ))}
         </motion.div>

@@ -215,7 +215,10 @@ function segment(s: Seg): AudienceSegment {
   };
 }
 
-function overviewFrom(r: CreatorReport, channels: Channel[]): CreatorOverview {
+export function overviewFrom(
+  r: CreatorReport,
+  channels: Channel[],
+): CreatorOverview {
   const o = r.overview;
   const views: ViewsPoint[] = [];
   for (const v of o.views) {

@@ -272,6 +272,13 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        talentChannels?: {
+                            /** @enum {string} */
+                            platform: "youtube" | "instagram" | "tiktok" | "x" | "twitch" | "facebook";
+                            handle: string;
+                            /** Format: uri */
+                            url: string;
+                        }[];
                         assetId?: string;
                         /** Format: uri */
                         youtubeUrl?: string;

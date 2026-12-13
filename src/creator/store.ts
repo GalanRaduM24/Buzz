@@ -2,6 +2,9 @@ import { create } from "zustand";
 import type { Channel, CreatorOverview, FollowerFeedback, Post } from "./types";
 import type { PulseReport, SandboxAnalysis } from "./types";
 import { creatorAdapter } from "./adapters";
+import { collect, collectedOverview, collectedPosts } from "./publicData";
+import type { PublicSnapshot } from "./publicData";
+import { studioAdapter } from "./studio";
 import { refreshStudio } from "./studio";
 import type { Progress } from "./adapters";
 import { incomingFor, makeComment } from "./mock";
@@ -19,6 +22,9 @@ const channelsKey = (sessionId: string) =>
   `hitlab-creator-channels-${sessionId}`;
 
 interface CreatorState {
+  data: PublicSnapshot | null;
+  syncData: (refresh?: boolean, more?: boolean) => Promise<void>;
+  researchInsights: () => Promise<void>;
   sessionId: string | null;
   /** `${mode}:${sessionId}`; async results for another key are dropped. */
   key: string | null;
@@ -55,6 +61,78 @@ interface CreatorState {
 }
 
 export const useCreator = create<CreatorState>((set, get) => ({
+  data: null,
+  syncData: async (refresh = false, more = false) => {
+    const k = get().key,
+      version = requestVersion;
+    if (get().analyzing) return;
+    set({
+      analyzing: true,
+      postsLoading: true,
+      overviewProgress: {
+        step: 0,
+        total: 0,
+        label: "Collecting official YouTube channel statistics and uploads",
+        simulated: false,
+      },
+      overviewError: null,
+      postsError: null,
+    });
+    try {
+      const data = await collect(get().channels, {
+        refresh,
+        ...(more && get().data?.sync
+          ? { cursors: get().data!.sync!.cursors }
+          : {}),
+      });
+      if (get().key !== k || requestVersion !== version) return;
+      set((s) => ({
+        data,
+        overview: collectedOverview(data, s.channels),
+        overviewWarnings: [],
+        posts: [
+          ...s.posts.filter((p) => p.id.startsWith("live-")),
+          ...collectedPosts(data),
+        ],
+        postsLoaded: true,
+        postsFetchedAt: data.sync?.lastSuccessAt
+          ? Date.parse(data.sync.lastSuccessAt)
+          : null,
+      }));
+    } catch (e) {
+      if (get().key === k && requestVersion === version)
+        set({
+          overviewError: describeError(e),
+          postsError: describeError(e),
+          postsLoaded: true,
+        });
+    } finally {
+      if (get().key === k && requestVersion === version)
+        set({ analyzing: false, postsLoading: false, overviewProgress: null });
+    }
+  },
+  researchInsights: async () => {
+    if (get().analyzing || !get().data) return;
+    const k = get().key,
+      version = requestVersion;
+    set({ analyzing: true, overviewError: null });
+    try {
+      refreshStudio();
+      await studioAdapter.overview(get().channels, (p) => {
+        if (requestVersion === version) set({ overviewProgress: p });
+      });
+      if (get().key !== k || requestVersion !== version) return;
+      const data = await collect(get().channels);
+      if (get().key !== k || requestVersion !== version) return;
+      set({ data, overview: collectedOverview(data, get().channels) });
+    } catch (e) {
+      if (get().key === k && requestVersion === version)
+        set({ overviewError: describeError(e) });
+    } finally {
+      if (get().key === k && requestVersion === version)
+        set({ analyzing: false, overviewProgress: null });
+    }
+  },
   sessionId: null,
   key: null,
   channels: [],
@@ -100,6 +178,7 @@ export const useCreator = create<CreatorState>((set, get) => ({
       sessionId,
       key,
       channels,
+      data: null,
       overview: null,
       overviewError: null,
       overviewProgress: null,
@@ -135,6 +214,7 @@ export const useCreator = create<CreatorState>((set, get) => ({
       feedback: {},
       shared: {},
       postsLoading: false,
+      data: null,
       overview: null,
       overviewError: null,
       posts: [],
@@ -144,6 +224,7 @@ export const useCreator = create<CreatorState>((set, get) => ({
     });
   },
   analyze: async () => {
+    if (useMode.getState().mode === "live") return get().syncData(true);
     if (get().analyzing) return;
     if (get().overview) refreshStudio();
     const k = get().key;
@@ -175,6 +256,7 @@ export const useCreator = create<CreatorState>((set, get) => ({
     }
   },
   loadPosts: async () => {
+    if (useMode.getState().mode === "live") return get().syncData();
     if (get().postsLoading) return;
     const k = get().key;
     const version = requestVersion;

@@ -76,10 +76,12 @@ export function SentimentBar({
 }
 
 export const compact = (n: number) =>
-  new Intl.NumberFormat("en", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(n);
+  !Number.isFinite(n)
+    ? "Unavailable"
+    : new Intl.NumberFormat("en", {
+        notation: "compact",
+        maximumFractionDigits: 1,
+      }).format(n);
 
 export function ago(ts: number) {
   if (!Number.isFinite(ts) || ts <= 0) return "date unavailable";

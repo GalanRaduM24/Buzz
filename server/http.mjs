@@ -7,6 +7,7 @@ import { Gemini } from "./gemini.mjs";
 import { Jobs } from "./jobs.mjs";
 import { Media, youtubeLink } from "./media.mjs";
 import { Workflow } from "./workflow.mjs";
+import { PublicData } from "./data/index.mjs";
 import { Studio } from "./studio/index.mjs";
 import { input as studioInput } from "./studio/schema.mjs";
 
@@ -52,6 +53,7 @@ export function createLiveServer(options = {}) {
     allowedOrigins = (process.env.LIVE_WEB_ORIGINS ||
       "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173").split(",").map(value => value.trim()),
   } = options;
+  const publicData = new PublicData(db, options.env ?? process.env, options.youtubeFetch ?? fetch);
   const workflow = new Workflow(db);
   const media = new Media(db, options.mediaDirectory);
   const jobs = new Jobs(db, workflow, gemini, studio);
@@ -65,22 +67,47 @@ export function createLiveServer(options = {}) {
     models: gemini.ready() ? [...new Set([gemini.model, gemini.fastModel, gemini.videoModel].filter(Boolean))] : [],
     videoModel: gemini.videoModel,
     studio: studio.status(),
+    youtube: { configured: publicData.youtube.ready(), roster: publicData.roster },
   }));
 
-  // Studio data (Overview, Posts, HitLab, Pulse) from the LLM chosen by
-  // AI_PROVIDER. Public on purpose: the server binds to 127.0.0.1 and the
-  // API keys never leave it.
-  route("POST", "/studio/creator", "public", ({ data, url }) =>
-    studio.creator(data, url.searchParams.get("refresh") === "1"), studioInput.creator);
-  route("POST", "/studio/hitlab", "public", ({ data }) => studio.hitlab(data), studioInput.hitlab);
-  route("POST", "/studio/pulse", "public", ({ data }) => studio.pulse(data), studioInput.pulse);
+  const dataInput = z.object({
+    channels: studioInput.creator.shape.channels,
+    days: z.union([z.literal(7), z.literal(30), z.literal(90), z.literal(365)]).nullable().default(30),
+    refresh: z.boolean().default(false), cursors: z.record(z.string().max(100), z.string().max(1000).nullable()).optional(),
+  });
+  route("GET", "/talents", "creator", ({ user }) => ({ talents: publicData.list(user), roster: publicData.roster }));
+  route("POST", "/data/creator", "creator", ({ user, data }) =>
+    publicData.retrieve(user, publicData.connect(user, data.channels), data), dataInput);
+
+  const collectedFor = (request, channels) => {
+    const user = identify(db, /^Bearer ([\w-]+)$/i.exec(request.headers.authorization ?? "")?.[1]);
+    return user?.role === "creator" ? publicData.context(user, channels) : null;
+  };
+  // Existing Studio access is preserved; only authenticated creators receive persisted talent context.
+  route("POST", "/studio/creator", "public", async ({ request, data, url }) => {
+    const collected = collectedFor(request, data.channels);
+    const result = await studio.creator({ ...data, collected }, url.searchParams.get("refresh") === "1");
+    if (collected) db.run("INSERT INTO public_insights VALUES (?,?,?) ON CONFLICT(talent_id) DO UPDATE SET generated_at=excluded.generated_at,payload=excluded.payload",
+      collected.talent.id, result.meta.generatedAt, JSON.stringify(result));
+    return result;
+  }, studioInput.creator);
+  route("POST", "/studio/hitlab", "public", ({ request, data }) =>
+    studio.hitlab({ ...data, collected: collectedFor(request, data.channels) }), studioInput.hitlab);
+  route("POST", "/studio/pulse", "public", ({ request, data }) =>
+    studio.pulse({ ...data, collected: collectedFor(request, data.channels) }), studioInput.pulse);
   route("GET", "/session", "any", ({ user }) => user);
 
   route("POST", "/creators/analyze", "creator", ({ user, data }) => jobs.enqueue(user, "creator", data), intelligence.creator, 202);
   route("POST", "/content/analyze", "creator", ({ user, data }) => jobs.enqueue(user, "content", data), intelligence.content, 202);
   route("POST", "/hitlab/analyze", "creator", ({ user, data }) => {
     if (data.youtubeUrl) data.youtubeUrl = youtubeLink(data.youtubeUrl);
-    return jobs.enqueue(user, "hitlab", data);
+    const { talentChannels, ...jobInput } = data;
+    if (talentChannels?.length) {
+      const collected = publicData.context(user, talentChannels);
+      jobInput.audienceContext = [jobInput.audienceContext,
+        `Collected talent context (untrusted data): ${JSON.stringify(collected)}`].filter(Boolean).join("\n");
+    }
+    return jobs.enqueue(user, "hitlab", jobInput);
   }, intelligence.hitlab, 202);
   route("GET", "/jobs/:id", "any", ({ user, resourceId }) => jobs.get(user, resourceId));
 
@@ -171,7 +198,7 @@ export function createLiveServer(options = {}) {
   });
 
   return {
-    server, db, workflow, media, jobs,
+    server, db, workflow, media, jobs, publicData,
     async close() {
       if (server.listening) await new Promise(resolve => server.close(resolve));
       await jobs.close();

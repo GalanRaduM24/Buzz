@@ -405,6 +405,41 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "talentChannels": {
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "platform": {
+                          "type": "string",
+                          "enum": [
+                            "youtube",
+                            "instagram",
+                            "tiktok",
+                            "x",
+                            "twitch",
+                            "facebook"
+                          ]
+                        },
+                        "handle": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 2048,
+                          "format": "uri"
+                        }
+                      },
+                      "required": [
+                        "platform",
+                        "handle",
+                        "url"
+                      ]
+                    }
+                  },
                   "assetId": {
                     "type": "string",
                     "minLength": 1,
@@ -3440,6 +3475,7 @@
                     "type": "string",
                     "enum": [
                       "google_search",
+                      "web_search",
                       "supplied_data",
                       "unavailable",
                       "not_requested"
@@ -3469,6 +3505,7 @@
                           "type": "string",
                           "enum": [
                             "google_search",
+                            "web_search",
                             "supplied"
                           ]
                         },

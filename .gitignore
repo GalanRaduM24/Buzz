@@ -1,7 +1,5 @@
 node_modules/
 dist/
-.env
-.env.local
 playwright-report/
 test-results/
 .DS_Store
@@ -9,5 +7,12 @@ test-results/
 
 # Live database, private media, and pilot credentials
 /var/
+
+# Private environment files at any directory level (only the example is shareable).
+.env
 .env.*
+*.env
+*.env.*
+.envrc
+.envrc.*
 !.env.example

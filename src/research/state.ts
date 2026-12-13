@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { setToken } from "../live/http";
+import { useMode } from "../live/mode";
 import type {
   Assignment,
   Experiment,
@@ -32,8 +34,12 @@ const profileFor = (role: Role): Profile => ({
 });
 function readSession(): Session | null {
   try {
-    const live = sessionStorage.getItem("hitlab-live-session");
-    if (live) return JSON.parse(live);
+    if (useMode.getState().mode === "live") {
+      const live = sessionStorage.getItem("hitlab-live-session");
+      return live && sessionStorage.getItem("hitlab-live-token")
+        ? JSON.parse(live)
+        : null;
+    }
     if (!import.meta.env.DEV) return null;
     const raw = sessionStorage.getItem("hitlab-demo-session");
     return raw ? JSON.parse(raw) : null;
@@ -164,6 +170,7 @@ export const useResearch = create<State>((set, get) => ({
   },
   logout: () => {
     const s = get();
+    setToken(null);
     try {
       sessionStorage.removeItem("hitlab-live-session");
       sessionStorage.removeItem("hitlab-live-token");

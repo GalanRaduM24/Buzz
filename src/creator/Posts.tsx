@@ -16,6 +16,7 @@ import {
 import { useWorkspaceFilters, workspaceHref, postInRange } from "./workspace";
 import { Unavailable } from "./NightShell";
 import AnalyzePost from "./AnalyzePost";
+import DataStatus from "./DataStatus";
 import PostDetail from "./PostDetail";
 import { PostThumb } from "./PostThumb";
 export default function Posts({ selectedId }: { selectedId?: string }) {
@@ -36,7 +37,10 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
   const [status, setStatus] = useState("all");
   const simulated =
     mode === "demo" && posts.length > 0 && !posts.some((p) => p.analyzedAt);
-  const latest = Math.max(0, ...posts.map((p) => p.publishedAt));
+  const latest =
+    mode === "live"
+      ? Date.now()
+      : Math.max(0, ...posts.map((p) => p.publishedAt));
   const rows = useMemo(
     () =>
       posts
@@ -100,7 +104,11 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
               </Button>
             )}
             <Button
-              onClick={() => void loadPosts()}
+              onClick={() =>
+                void (mode === "live"
+                  ? useCreator.getState().syncData(true)
+                  : loadPosts())
+              }
               disabled={postsLoading}
               aria-label="Refresh posts"
             >
@@ -108,11 +116,9 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
             </Button>
           </div>
         </header>
+        <DataStatus />
         {mode === "live" && (
-          <Disclosure
-            summary="Analyse a post with Gemini"
-            defaultOpen={!posts.length}
-          >
+          <Disclosure summary="Analyse a post" defaultOpen={!posts.length}>
             <AnalyzePost />
           </Disclosure>
         )}
@@ -209,18 +215,23 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
                           <strong>{p.title}</strong>
                           <small>
                             <PlatformBadge platform={p.platform} />
-                            {p.platform} · {ago(p.publishedAt)}
+                            {p.format ?? p.platform} · {ago(p.publishedAt)}
+                            {p.sourceKind === "historical"
+                              ? " · Historical snapshot"
+                              : ""}
                           </small>
                         </span>
                       </span>
                       <b>{p.metricsUnavailable ? "—" : compact(p.views)}</b>
                       <span className="ns-post-engagement">
-                        {p.metricsUnavailable || !p.views
+                        {p.metricsUnavailable ||
+                        !p.views ||
+                        !Number.isFinite(p.likes + p.comments)
                           ? "Unavailable"
                           : `${(((p.likes + p.comments) / p.views) * 100).toFixed(1)}%`}
                       </span>
                       <span className="ns-post-sentiment">
-                        {p.metricsUnavailable ? (
+                        {p.sentimentUnavailable || p.metricsUnavailable ? (
                           "Unavailable"
                         ) : (
                           <>

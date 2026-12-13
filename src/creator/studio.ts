@@ -80,10 +80,12 @@ interface CreatorReport {
     views: number | null;
     likes: number | null;
     comments: number | null;
-    sentiment: Post["sentiment"];
+    sentiment: Post["sentiment"] | null;
     summary: string;
     keyMoments: Post["keyMoments"];
-    themes: Post["themes"];
+    themes: (Omit<Post["themes"][number], "share"> & {
+      share: number | null;
+    })[];
     flag: string | null;
     status: "rising" | "ok" | "watch" | "alert";
     headline: string;
@@ -107,7 +109,9 @@ interface HitlabReport {
     startSec: number | null;
     uncertainty: string;
   }[];
-  audience: SandboxAnalysis["audience"];
+  audience: Omit<SandboxAnalysis["audience"], "existing"> & {
+    existing: { segment: string; fit: number | null; note: string }[];
+  };
   competitive: { title: string; note: string; url: string | null }[];
   recommendations: {
     priority: "high" | "medium" | "low";
@@ -144,6 +148,7 @@ export interface StudioStatus {
   provider: "gemini" | "claude";
   configured: boolean;
   model: string;
+  multimodal?: { provider: "gemini"; configured: boolean; model: string };
 }
 
 // ---- status -----------------------------------------------------------------
@@ -158,15 +163,24 @@ export const useStudio = create<StudioState>(() => ({
 }));
 
 let pending: Promise<StudioStatus | null> | null = null;
+let checkedAt = 0;
+export function updateStudioStatus(status: StudioStatus | null) {
+  useStudio.setState({ status, checked: true });
+  checkedAt = Date.now();
+}
 /** Asks the server which LLM is configured. null = server not running. */
 export function studioStatus(): Promise<StudioStatus | null> {
+  if (Date.now() - checkedAt < 30000 && useStudio.getState().status)
+    return Promise.resolve(useStudio.getState().status);
   pending ??= request<{ studio?: StudioStatus }>("/health")
     .then((h) => h.studio ?? null)
     .catch(() => null)
     .then((status) => {
-      useStudio.setState({ status, checked: true });
-      if (!status?.configured) pending = null; // re-check after setup
+      updateStudioStatus(status);
       return status;
+    })
+    .finally(() => {
+      pending = null;
     });
   return pending;
 }
@@ -201,7 +215,10 @@ function segment(s: Seg): AudienceSegment {
   };
 }
 
-function overviewFrom(r: CreatorReport, channels: Channel[]): CreatorOverview {
+export function overviewFrom(
+  r: CreatorReport,
+  channels: Channel[],
+): CreatorOverview {
   const o = r.overview;
   const views: ViewsPoint[] = [];
   for (const v of o.views) {
@@ -216,9 +233,7 @@ function overviewFrom(r: CreatorReport, channels: Channel[]): CreatorOverview {
         (x) =>
           x.platform === c.platform &&
           x.handle.replace(/^@/, "").toLowerCase() === c.handle.toLowerCase(),
-      )?.followers ??
-      o.channels.find((x) => x.platform === c.platform)?.followers ??
-      null,
+      )?.followers ?? null,
   );
   const known = followers.filter((f): f is number => f !== null);
   const total = known.reduce((s, f) => s + f, 0);
@@ -323,17 +338,19 @@ function postsFrom(r: CreatorReport): Post[] {
       id: `p-${hashId(p.url || p.title + p.publishedAt)}`,
       platform: p.platform,
       title: p.title,
-      publishedAt: Date.parse(p.publishedAt) || at,
+      publishedAt: Date.parse(p.publishedAt) || 0,
       durationSec: p.durationSec ?? 0,
       views: p.views ?? 0,
       likes: p.likes ?? 0,
       comments: p.comments ?? 0,
-      metricsUnavailable: p.views === null,
-      sentiment: p.sentiment,
+      metricsUnavailable:
+        p.views === null || p.likes === null || p.comments === null,
+      sentiment: p.sentiment ?? { positive: 0, neutral: 0, negative: 0 },
+      sentimentUnavailable: p.sentiment === null,
       viewsTimeline: [],
       summary: p.summary,
       keyMoments: p.keyMoments,
-      themes: p.themes,
+      themes: p.themes.map((t) => ({ ...t, share: t.share ?? Number.NaN })),
       recentComments: [],
       flag: p.flag ?? undefined,
       url: p.url ?? undefined,
@@ -359,7 +376,10 @@ const body = (channels: Channel[]) => ({
 });
 
 // Overview and Posts share one LLM call per channel set.
-const reports = new Map<string, Promise<CreatorReport>>();
+const reports = new Map<
+  string,
+  { promise: Promise<CreatorReport>; at: number; done: boolean }
+>();
 function creatorReport(
   channels: Channel[],
   signal?: AbortSignal,
@@ -369,20 +389,46 @@ function creatorReport(
     .map((c) => `${c.platform}:${c.handle.toLowerCase()}`)
     .sort()
     .join("|");
-  if (refresh) reports.delete(key);
-  let p = reports.get(key);
-  if (!p) {
-    p = request<CreatorReport>(
-      `/studio/creator${refresh ? "?refresh=1" : ""}`,
-      {
-        body: body(channels),
-        signal,
-      },
-    );
-    p.catch(() => reports.delete(key));
-    reports.set(key, p);
+  let entry = reports.get(key);
+  if (entry?.done && (refresh || Date.now() - entry.at > 30 * 60_000)) {
+    reports.delete(key);
+    entry = undefined;
   }
-  return p;
+  if (!entry) {
+    const next = {
+      promise: null as unknown as Promise<CreatorReport>,
+      at: Date.now(),
+      done: false,
+    };
+    next.promise = request<CreatorReport>(
+      `/studio/creator${refresh ? "?refresh=1" : ""}`,
+      { body: body(channels) },
+    )
+      .then((r) => {
+        next.done = true;
+        next.at = Date.now();
+        return r;
+      })
+      .catch((error) => {
+        if (reports.get(key) === next) reports.delete(key);
+        throw error;
+      });
+    reports.set(key, next);
+    entry = next;
+  }
+  if (!signal) return entry.promise;
+  // One shared request populates Overview and Content. Cancelling one consumer must not cancel the other.
+  return new Promise<CreatorReport>((resolve, reject) => {
+    const cancel = () => reject(new DOMException("Aborted", "AbortError"));
+    if (signal.aborted) {
+      cancel();
+      return;
+    }
+    signal.addEventListener("abort", cancel, { once: true });
+    entry!.promise
+      .then(resolve, reject)
+      .finally(() => signal.removeEventListener("abort", cancel));
+  });
 }
 
 function progress(on: OnProgress, what: string) {
@@ -438,6 +484,7 @@ export const studioAdapter: CreatorAdapter = {
         title: input.name,
         objective: input.objective,
         context: input.context,
+        ...(input.concept?.thumbnail ? { image: input.concept.thumbnail } : {}),
         ...body(input.channels),
       },
       signal,
@@ -471,7 +518,13 @@ export const studioAdapter: CreatorAdapter = {
         uncertainty: o.uncertainty,
         untimed: o.startSec === null,
       })),
-      audience: r.audience,
+      audience: {
+        ...r.audience,
+        existing: r.audience.existing.map((s) => ({
+          ...s,
+          fit: s.fit ?? Number.NaN,
+        })),
+      },
       competitive: r.competitive.map((c) => ({
         ...c,
         url: c.url ?? undefined,

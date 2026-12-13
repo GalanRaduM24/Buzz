@@ -127,11 +127,15 @@ export interface PostComment {
   id: string;
   author: string;
   text: string;
-  sentiment: Sentiment;
+  sentiment?: Sentiment;
   likes: number;
 }
 
 export interface Post {
+  sourceKind?: "historical" | "live";
+  collectedAt?: string;
+  format?: string;
+  formatNote?: string;
   id: string;
   platform: Platform;
   title: string;
@@ -142,6 +146,8 @@ export interface Post {
   comments: number;
   /** Shares of comments, sum to 100. */
   sentiment: { positive: number; neutral: number; negative: number };
+  /** No comment sample supported numerical sentiment. */
+  sentimentUnavailable?: boolean;
   /** Views per hour since publish, newest last. */
   viewsTimeline: number[];
   summary: string;

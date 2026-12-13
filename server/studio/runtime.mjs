@@ -1,0 +1,104 @@
+import { LiveError } from "../errors.mjs";
+
+export function credential(value) {
+  const key = value?.trim();
+  return key && !/^(?:your[_-]|replace[_-]|<|placeholder)/i.test(key)
+    ? key
+    : null;
+}
+export function settings(env = process.env) {
+  const provider = (env.AI_PROVIDER || "claude").trim().toLowerCase();
+  if (!["gemini", "claude"].includes(provider))
+    throw new Error("AI_PROVIDER must be gemini or claude.");
+  const timeoutMs = Number(env.AI_TIMEOUT_MS || 120000);
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 300000)
+    throw new Error("AI_TIMEOUT_MS must be between 1000 and 300000.");
+  const effort = env.CLAUDE_EFFORT || "medium";
+  if (!["low", "medium", "high", "xhigh", "max"].includes(effort))
+    throw new Error("CLAUDE_EFFORT is invalid.");
+  for (const name of [
+    "GEMINI_MODEL",
+    "GEMINI_FAST_MODEL",
+    "GEMINI_VIDEO_MODEL",
+    "CLAUDE_MODEL",
+  ]) {
+    if (env[name] && !/^[a-zA-Z0-9._-]+$/.test(env[name]))
+      throw new Error(`${name} must be a model identifier.`);
+  }
+  return { provider, timeoutMs, effort };
+}
+export function providerError(error, provider) {
+  if (error instanceof LiveError) return error;
+  const status = Number(error.status ?? error.code);
+  const name = provider === "claude" ? "Claude" : "Gemini";
+  if (status === 429) {
+    const retry =
+      error.headers?.get?.("retry-after") ?? error.headers?.["retry-after"];
+    return new LiveError(
+      429,
+      "LLM_RATE_LIMITED",
+      `${name} rate limited the request. Retry after the provider cooldown.`,
+      {
+        retryAfterSeconds:
+          Number(retry) > 0 ? Math.min(Number(retry), 3600) : 60,
+      },
+    );
+  }
+  if (status === 401 || status === 403)
+    return new LiveError(
+      503,
+      "LLM_ACCESS",
+      `${name} rejected the API credentials or account permissions.`,
+    );
+  if (status === 404)
+    return new LiveError(
+      503,
+      "LLM_MODEL_UNAVAILABLE",
+      `The configured ${name} model is unavailable to this account.`,
+    );
+  if (
+    ["AbortError", "TimeoutError", "APIConnectionTimeoutError"].includes(
+      error.name,
+    ) ||
+    [408, 504].includes(status)
+  )
+    return new LiveError(
+      504,
+      "LLM_TIMEOUT",
+      `${name} timed out. Retry manually if needed.`,
+    );
+  if (status === 400)
+    return new LiveError(
+      502,
+      "LLM_INVALID_REQUEST",
+      `${name} rejected the analysis request. Check model and tool compatibility.`,
+    );
+  return new LiveError(
+    502,
+    "LLM_FAILED",
+    `${name} could not complete this request.`,
+  );
+}
+/** Retry only a provider's explicit pre-generation overload, once, within the same deadline. */
+export async function boundedCall(run, signal) {
+  for (let attempt = 0; ; attempt++) {
+    signal.throwIfAborted();
+    try {
+      return await run();
+    } catch (error) {
+      if (attempt || ![503, 529].includes(Number(error.status))) throw error;
+      await new Promise((resolve, reject) => {
+        const done = () => {
+          signal.removeEventListener("abort", cancel);
+          resolve();
+        };
+        const timer = setTimeout(done, 500);
+        const cancel = () => {
+          clearTimeout(timer);
+          reject(signal.reason);
+        };
+        signal.addEventListener("abort", cancel, { once: true });
+      });
+    }
+  }
+}

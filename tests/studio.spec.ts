@@ -197,7 +197,7 @@ test("without a configured LLM a real creator gets an error, never sample data",
 });
 
 test("Buzz sends a clip or an idea to the configured LLM", async ({ page }) => {
-  const sent: { link?: string; context?: string }[] = [];
+  const sent: { link?: string; context?: string; image?: string }[] = [];
   await page.route("**/api/live/health", (r) =>
     json(r, 200, {
       status: "ok",
@@ -254,6 +254,7 @@ test("Buzz sends a clip or an idea to the configured LLM", async ({ page }) => {
   await expect(page.getByText("Open on the stake.")).toBeVisible();
   await expect(page.locator(".bz-metrics")).toHaveCount(0);
   expect(sent[0].link).toBeUndefined();
+  expect(sent[0].image).toMatch(/^data:image\/png;base64,/);
   expect(sent[0].context).toContain("give up my phone");
   await page
     .getByRole("button", { name: "Write an idea", exact: true })
@@ -270,4 +271,394 @@ test("Buzz sends a clip or an idea to the configured LLM", async ({ page }) => {
   await expect(page.locator(".bz-recent button")).toHaveCount(2);
   expect(sent[1].link).toBeUndefined();
   expect(sent[1].context).toContain("objects in my kitchen");
+});
+
+test("Live sign-in preserves public data, explicit research and mode boundaries", async ({
+  page,
+}) => {
+  let researchCalls = 0;
+  let liveInsights = false;
+  const channels = [
+    {
+      id: "public-channel",
+      platform: "youtube",
+      handle: "realcreator",
+      url: "https://www.youtube.com/@realcreator",
+      followers: 0,
+    },
+    {
+      id: "other-public-channel",
+      platform: "youtube",
+      handle: "othercreator",
+      url: "https://www.youtube.com/@othercreator",
+      followers: 0,
+    },
+  ];
+  await page.route("**/api/live/talents", (r) =>
+    json(r, 200, {
+      talents: [
+        { id: "public-creator", name: "Real Creator", channels: [channels[0]] },
+        {
+          id: "public-creator-2",
+          name: "Other Creator",
+          channels: [channels[1]],
+        },
+      ],
+      roster: { status: "imported", imported: 37 },
+    }),
+  );
+  await page.route("**/api/live/data/creator", (r) => {
+    const other = r
+      .request()
+      .postDataJSON()
+      .channels.some(
+        (channel: { handle: string }) => channel.handle === "othercreator",
+      );
+    const channel = other ? channels[1] : channels[0];
+    return json(r, 200, {
+      talent: {
+        id: other ? "public-creator-2" : "public-creator",
+        name: other ? "Other Creator" : "Real Creator",
+        origin: "connected",
+        profile: other
+          ? {
+              aliases: ["Other Creator Alias"],
+              kind: "artist",
+              description: "A distinct public artist.",
+              keywords: ["indie rock"],
+              locale: { language: "en", country: "GB" },
+            }
+          : {
+              aliases: ["Real Creator Alias"],
+              kind: "artist",
+              description: "A Romanian recording artist.",
+              keywords: ["Romanian pop", "Global Records"],
+              excludeTerms: ["Real Creator namesake"],
+              locale: { language: "ro", country: "RO" },
+              wikipedia: { lang: "ro", title: "Real Creator" },
+            },
+      },
+      period: r.request().postDataJSON().days,
+      accounts: [
+        {
+          ...channel,
+          collected_at: meta.generatedAt,
+          metrics: {
+            subscribers: other ? 98000 : 1234000,
+            views: other ? 410000 : 5000000,
+            videos: 1,
+            source: "YouTube Data API v3",
+            sourceKind: "live",
+            collectedAt: meta.generatedAt,
+          },
+        },
+      ],
+      posts: [
+        {
+          ...report.posts[0],
+          id: other ? "lmnopqrstuv" : "abcdefghijk",
+          title: other
+            ? "Official video: Other Song"
+            : "Official video: Real Song",
+          publishedAt: new Date().toISOString(),
+          format: "video",
+          formatNote: "Shorts classification unavailable",
+          source: "YouTube Data API v3",
+          collectedAt: meta.generatedAt,
+          url: other
+            ? "https://www.youtube.com/watch?v=lmnopqrstuv"
+            : "https://www.youtube.com/watch?v=abcdefghijk",
+        },
+      ],
+      sync: {
+        status: "complete",
+        complete: true,
+        lastSuccessAt: meta.generatedAt,
+        lastAttemptAt: meta.generatedAt,
+        cursors: {},
+        errors: [],
+        unavailable: 0,
+      },
+      history: [],
+      roster: { status: "imported", imported: 37 },
+      insights: other ? null : liveInsights ? report : null,
+    });
+  });
+  await page.route("**/api/live/health", (r) =>
+    json(r, 200, {
+      status: "ok",
+      gemini: "configured",
+      models: ["gemini-3.6-flash"],
+      studio: {
+        provider: "claude",
+        configured: true,
+        model: "claude-sonnet-5-5",
+        multimodal: {
+          provider: "gemini",
+          configured: true,
+          model: "gemini-3.6-flash",
+        },
+      },
+    }),
+  );
+  await page.route("**/api/live/session", (r) =>
+    json(r, 200, {
+      id: "live-test-creator",
+      displayName: "Live Creator",
+      role: "creator",
+      seeded: false,
+    }),
+  );
+  await page.route("**/api/live/studio/creator**", (r) => {
+    researchCalls++;
+    if (researchCalls > 1) liveInsights = true;
+    return json(r, 200, report);
+  });
+  await addChannel(page, "https://www.youtube.com/@realcreator");
+  await expect(page.locator(".ns-talent-trigger strong")).toHaveText(
+    "Real Creator",
+  );
+  await page.getByRole("radio", { name: "LIVE", exact: true }).click();
+  await expect(page.getByLabel("Access token")).toBeVisible();
+  await page.getByLabel("Access token").fill("test-live-token");
+  await page
+    .getByRole("button", { name: "Sign in to LIVE", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Summary", level: 1, exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".ns-talent-trigger strong")).toHaveText(
+    "Real Creator",
+  );
+  await expect(page.getByText("Demo data", { exact: true })).toHaveCount(0);
+  expect(researchCalls).toBe(1); // Demo research only; Live metrics do not invoke AI.
+  await expect(
+    page.getByText("Public lifetime views · YouTube", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Generate AI insights", exact: true })
+    .click();
+  await expect(
+    page.getByText("Growing steadily on YouTube.", { exact: true }),
+  ).toBeVisible();
+  expect(researchCalls).toBe(2);
+  let pulseRequest: unknown;
+  await page.route("**/api/live/pulse/scan", (r) => {
+    pulseRequest = r.request().postDataJSON();
+    return json(r, 200, {
+      talent: { id: "public-creator", name: "Real Creator" },
+      market: { language: "ro", country: "RO" },
+      generatedAt: meta.generatedAt,
+      sources: [
+        {
+          id: "google_news",
+          label: "Google News",
+          status: "ok",
+          detail: "1 matching headline",
+          url: null,
+        },
+        {
+          id: "wikipedia_pageviews",
+          label: "Wikipedia pageviews",
+          status: "empty",
+          detail: "No confirmed article",
+          url: null,
+        },
+        {
+          id: "gdelt_tone",
+          label: "GDELT tone",
+          status: "empty",
+          detail: "No tone data",
+          url: null,
+        },
+      ],
+      mentions: [
+        {
+          id: "mention-1",
+          origin: "google_news",
+          title: "Album announcement",
+          url: "https://example.com/album",
+          publisher: "Publisher",
+          publishedAt: meta.generatedAt,
+          locale: "ro",
+          match: { context: ["Romanian pop"] },
+          ai: { relevant: true, stance: "neutral", topic: "music" },
+        },
+      ],
+      series: {
+        attention: null,
+        coverage: { filtered: true, capped: false, points: [] },
+        tone: null,
+      },
+      metrics: {
+        attention7d: null,
+        attentionPrev7d: null,
+        coverage7d: 1,
+        coveragePrev7d: 0,
+        tone14d: null,
+        tonePrev14d: null,
+      },
+      interpretation: {
+        provider: "claude",
+        model: "claude-sonnet-5-5",
+        generatedAt: meta.generatedAt,
+        summary: "Source-backed conversation",
+        signals: [],
+        limitations: [],
+      },
+      warnings: [],
+    });
+  });
+  await page
+    .getByRole("navigation", { name: "Analytical sections" })
+    .getByRole("link", { name: "Internet Pulse", exact: true })
+    .click();
+  await expect(
+    page.locator(".ip-brief").getByText("Source-backed conversation", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  expect(pulseRequest).toMatchObject({
+    talent: {
+      id: "public-creator",
+      name: "Real Creator",
+      aliases: ["Real Creator Alias"],
+      kind: "artist",
+      description: "A Romanian recording artist.",
+      keywords: ["Romanian pop", "Global Records"],
+      excludeTerms: ["Real Creator namesake"],
+      locale: { language: "ro", country: "RO" },
+      wikipedia: { lang: "ro", title: "Real Creator" },
+      channels: [
+        {
+          platform: "youtube",
+          handle: "realcreator",
+          url: "https://www.youtube.com/@realcreator",
+        },
+      ],
+    },
+    market: { language: "ro", country: "RO" },
+  });
+  const primaryNav = page.getByRole("navigation", {
+    name: "Primary navigation",
+  });
+  await primaryNav.getByRole("link", { name: "Content" }).click();
+  await expect(page.getByText("Official video: Real Song")).toBeVisible();
+  await page.getByRole("button", { name: "Switch talent" }).click();
+  await page.getByRole("button", { name: /Other Creator/ }).click();
+  await expect(page.locator(".ns-talent-trigger strong")).toHaveText(
+    "Other Creator",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Summary", exact: true }),
+  ).toBeVisible();
+  await primaryNav.getByRole("link", { name: "Content" }).click();
+  await expect(page.getByText("Official video: Other Song")).toBeVisible();
+  await expect(page.getByText("Official video: Real Song")).toHaveCount(0);
+});
+
+test("Live preserves unknown sentiment and does not duplicate another channel's followers", async ({
+  page,
+}) => {
+  const partial = structuredClone(report);
+  partial.posts[0].sentiment =
+    null as unknown as (typeof partial.posts)[0]["sentiment"];
+  partial.posts[0].themes[0].share = null as unknown as number;
+  await page.route("**/api/live/health", (r) =>
+    json(r, 200, {
+      status: "ok",
+      gemini: "configured",
+      models: ["gemini-3.1-flash-lite"],
+      studio: {
+        provider: "claude",
+        configured: true,
+        model: "claude-sonnet-5-5",
+      },
+    }),
+  );
+  await page.route("**/api/live/studio/creator**", (r) =>
+    json(r, 200, partial),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore Artist demo" }).click();
+  for (const handle of ["realcreator", "anotheraccount"]) {
+    await page
+      .getByLabel("Profile link or handle")
+      .fill(`https://www.youtube.com/@${handle}`);
+    await page.getByRole("button", { name: "Add channel" }).click();
+  }
+  await page.getByRole("button", { name: /Analyse my channels/ }).click();
+  await expect(
+    page.getByText("Executive summary", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.locator(".ns-kpis>div").first().locator("dd").first(),
+  ).toHaveText("1.2M");
+  await page.goto("/#artist/overview/performance");
+  await expect(
+    page.locator(
+      '.ns-platforms a[href="https://www.youtube.com/@anotheraccount"] strong',
+    ),
+  ).toHaveText("Unavailable");
+  await page.goto("/#artist/content");
+  await expect(page.locator(".ns-post-sentiment").first()).toHaveText(
+    "Unavailable",
+  );
+  await page.locator(".ns-post-table a").first().click();
+  await expect(
+    page.getByText(
+      "Numerical sentiment unavailable: no supporting comment sample was supplied.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+});
+
+test("Live entry does not research before authentication and explicit Demo stays Demo", async ({
+  page,
+}) => {
+  let calls = 0;
+  await page.route("**/api/live/health", (r) =>
+    json(r, 200, {
+      status: "ok",
+      gemini: "configured",
+      models: [],
+      studio: {
+        provider: "claude",
+        configured: true,
+        model: "claude-sonnet-5-5",
+      },
+    }),
+  );
+  await page.route("**/api/live/studio/creator**", (r) => {
+    calls++;
+    return json(r, 200, report);
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore Artist demo" }).click();
+  await page.getByRole("button", { name: "Use demo channels" }).click();
+  await page.getByRole("button", { name: /Analyse my channels/ }).click();
+  await expect(
+    page.getByText("Executive summary", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("radio", { name: "LIVE", exact: true }).click();
+  await expect(page.getByLabel("Access token")).toBeVisible();
+  await expect(
+    page.getByText("LIVE / AUTHENTICATED CREATOR ACCESS", { exact: true }),
+  ).toBeVisible();
+  expect(calls).toBe(0);
+  await page.getByRole("button", { name: "Explore Artist demo" }).click();
+  await expect(
+    page.getByRole("button", { name: "Use demo channels" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => sessionStorage.getItem("hitlab-data-mode")),
+  ).toBe("demo");
+  await expect(
+    page.getByRole("heading", { name: "Where do you post?", exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Where do you post?", exact: true }),
+  ).toBeVisible();
+  expect(calls).toBe(0);
 });

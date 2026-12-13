@@ -24,15 +24,22 @@ export class ApiError extends Error {
   status?: number;
   code?: string;
   retryable: boolean;
+  retryAfterSeconds?: number;
   constructor(
     kind: ApiErrorKind,
     message: string,
-    opts: { status?: number; code?: string; retryable?: boolean } = {},
+    opts: {
+      status?: number;
+      code?: string;
+      retryable?: boolean;
+      retryAfterSeconds?: number;
+    } = {},
   ) {
     super(message);
     this.kind = kind;
     this.status = opts.status;
     this.code = opts.code;
+    this.retryAfterSeconds = opts.retryAfterSeconds;
     this.retryable =
       opts.retryable ??
       (kind === "network" || kind === "timeout" || kind === "provider");
@@ -89,18 +96,27 @@ export async function request<T>(
   if (token) headers.Authorization = `Bearer ${token}`;
   if (init.body !== undefined) headers["Content-Type"] = "application/json";
   let res: Response;
+  const deadline = AbortSignal.timeout(150000);
+  const signal = init.signal
+    ? AbortSignal.any([init.signal, deadline])
+    : deadline;
   try {
     res = await fetch(API_BASE + path, {
       method:
         init.method || (init.body !== undefined || init.raw ? "POST" : "GET"),
       headers,
       credentials: "omit",
-      signal: init.signal,
+      signal,
       body:
         init.raw ??
         (init.body !== undefined ? JSON.stringify(init.body) : undefined),
     });
   } catch (e) {
+    if (deadline.aborted && !init.signal?.aborted)
+      throw new ApiError(
+        "timeout",
+        "The analysis request exceeded its deadline. Retry manually if needed.",
+      );
     if ((e as Error).name === "AbortError")
       throw new ApiError("aborted", "Request cancelled.", { retryable: false });
     throw new ApiError(
@@ -130,6 +146,7 @@ export async function request<T>(
         status: res.status,
         code: err?.code,
         retryable: res.status === 429 || undefined,
+        retryAfterSeconds: Number(res.headers.get("Retry-After")) || undefined,
       },
     );
   }
@@ -222,7 +239,11 @@ export function describeError(e: unknown): {
     return {
       title: titles[e.kind],
       message:
-        e.message + (e.code && e.kind !== "network" ? ` (${e.code})` : ""),
+        e.message +
+        (e.retryAfterSeconds
+          ? ` Retry in ${e.retryAfterSeconds} seconds.`
+          : "") +
+        (e.code && e.kind !== "network" ? ` (${e.code})` : ""),
       retryable: e.retryable,
     };
   }

@@ -5,11 +5,13 @@ import { Button } from "../components/ui";
 import { go, useResearch } from "../research/state";
 import { isSellyChannels } from "./personas/selly";
 import { useCreator } from "./store";
-import { demoChannels, followersFor, parseChannel, platforms } from "./mock";
+import { useMode } from "../live/mode";
+import { demoChannels, parseChannel, platforms } from "./mock";
 import { PlatformBadge, compact } from "./shared";
 import type { Channel, Platform } from "./types";
 
 export default function ChannelSetup() {
+  const mode = useMode((s) => s.mode);
   const saved = useCreator((s) => s.channels);
   const setChannels = useCreator((s) => s.setChannels);
   const addingTalent =
@@ -46,7 +48,7 @@ export default function ChannelSetup() {
       {
         ...parsed,
         id: crypto.randomUUID(),
-        followers: followersFor(parsed.platform, parsed.handle),
+        followers: 0,
       },
     ]);
     setPlatform(parsed.platform);
@@ -56,7 +58,7 @@ export default function ChannelSetup() {
 
   function finish() {
     setChannels(channels);
-    if (isSellyChannels(channels))
+    if (mode === "demo" && isSellyChannels(channels))
       useResearch.getState().updateProfile({ name: "Selly" });
     go("artist/overview");
   }
@@ -157,20 +159,22 @@ export default function ChannelSetup() {
           {!channels.length && (
             <li className="cr-channel-empty muted">
               No channels yet.{" "}
-              <button
-                type="button"
-                className="text-link"
-                onClick={() =>
-                  setLocal(
-                    demoChannels.map((c) => ({
-                      ...c,
-                      id: crypto.randomUUID(),
-                    })),
-                  )
-                }
-              >
-                <Sparkles size={13} /> Use demo channels (Selly)
-              </button>
+              {mode === "demo" && (
+                <button
+                  type="button"
+                  className="text-link"
+                  onClick={() =>
+                    setLocal(
+                      demoChannels.map((c) => ({
+                        ...c,
+                        id: crypto.randomUUID(),
+                      })),
+                    )
+                  }
+                >
+                  <Sparkles size={13} /> Use demo channels (Selly)
+                </button>
+              )}
             </li>
           )}
         </ul>

@@ -31,7 +31,7 @@ export interface LiveSource {
   url: string;
   title: string;
   retrievedAt: string;
-  origin: "google_search" | "supplied";
+  origin: "google_search" | "web_search" | "supplied";
 }
 
 export interface LiveCreatorOutput {
@@ -146,6 +146,7 @@ export interface LiveJob<R = unknown> {
     generatedAt: string;
     grounding:
       | "google_search"
+      | "web_search"
       | "supplied_data"
       | "unavailable"
       | "not_requested";
@@ -309,6 +310,12 @@ export interface LiveSession {
 }
 
 export interface LiveHealth {
+  studio?: {
+    provider: "claude" | "gemini";
+    configured: boolean;
+    model: string;
+    multimodal?: { provider: "gemini"; configured: boolean; model: string };
+  };
   status: "ok";
   gemini: "configured" | "unconfigured";
   models: string[];

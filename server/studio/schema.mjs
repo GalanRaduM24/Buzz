@@ -14,7 +14,9 @@ const platform = z.enum([
 const sentiment = z.enum(["positive", "mixed", "negative"]);
 const priority = z.enum(["high", "medium", "low"]);
 const kind = z.enum(["observed", "estimate", "hypothesis"]);
-const link = z.object({ label: z.string(), url: z.string() });
+const sourceUrl = z.url({ protocol: /^https?$/ });
+const percent = z.number().min(0).max(100);
+const link = z.object({ label: z.string(), url: sourceUrl });
 
 const segment = z.object({
   name: z.string(),
@@ -23,13 +25,13 @@ const segment = z.object({
     .number()
     .nullable()
     .describe(
-      "Percent of the audience, 0-100. Give your best estimate from the evidence (kind 'estimate'); null only if the creator is unknown.",
+      "Audience percentage only when a source or a concrete sample supports it. Otherwise null; do not guess.",
     ),
   growth: z
     .number()
     .nullable()
     .describe(
-      "Estimated percent change over ~90 days, from follower/view trends and coverage. null only if nothing points either way.",
+      "Growth over 90 days only when comparable dated evidence supports it; otherwise null.",
     ),
   detail: z.string().describe("One sentence with the concrete evidence."),
   platforms: z.array(platform),
@@ -121,17 +123,22 @@ export const creatorReport = z.object({
       z.object({
         platform,
         title: z.string(),
-        url: z.string().nullable(),
+        url: sourceUrl.nullable(),
         publishedAt: z.string().describe("ISO date (YYYY-MM-DD)."),
         durationSec: z.number().nullable(),
         views: z.number().nullable(),
         likes: z.number().nullable(),
         comments: z.number().nullable(),
-        sentiment: z.object({
-          positive: z.number(),
-          neutral: z.number(),
-          negative: z.number(),
-        }),
+        sentiment: z
+          .object({
+            positive: percent,
+            neutral: percent,
+            negative: percent,
+          })
+          .nullable()
+          .describe(
+            "Comment sentiment percentages only when a concrete comment sample supports them; otherwise null.",
+          ),
         summary: z
           .string()
           .describe("How the post is going and how it is perceived."),
@@ -140,7 +147,11 @@ export const creatorReport = z.object({
           .array(
             z.object({
               label: z.string(),
-              share: z.number(),
+              share: percent
+                .nullable()
+                .describe(
+                  "Share only when counted in a concrete sample; otherwise null.",
+                ),
               sentiment,
               example: z.string(),
             }),
@@ -171,8 +182,10 @@ export const creatorReport = z.object({
 export const hitlabReport = z.object({
   score: z
     .number()
+    .min(0)
+    .max(100)
     .describe(
-      "Publish readiness, 0-100: 75+ publish (or film) it, 60-74 fix first, below 60 hold.",
+      "Estimated creative readiness, 0-100: 75+ publish (or film) it, 60-74 fix first, below 60 hold.",
     ),
   summary: z.string(),
   hook: z.object({
@@ -205,7 +218,11 @@ export const hitlabReport = z.object({
     existing: z.array(
       z.object({
         segment: z.string(),
-        fit: z.number().describe("Percent fit, 0-100."),
+        fit: percent
+          .nullable()
+          .describe(
+            "Estimated fit only when defensible from supplied audience evidence; otherwise null.",
+          ),
         note: z.string(),
       }),
     ),
@@ -248,7 +265,7 @@ export const pulseReport = z.object({
       evidence: z.array(
         z.object({
           source: z.string(),
-          url: z.string().nullable(),
+          url: sourceUrl.nullable(),
           excerpt: z.string(),
           at: z.string().nullable(),
         }),
@@ -312,6 +329,11 @@ export const input = {
   creator: z.object({ channels: z.array(channelInput).min(1).max(8) }),
   hitlab: z
     .object({
+      image: z
+        .string()
+        .max(14 * 1024 * 1024)
+        .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/)
+        .optional(),
       // No link = a video idea that is not filmed yet.
       link: z.string().url().max(500).optional(),
       title: z.string().max(200).default(""),
@@ -319,7 +341,10 @@ export const input = {
       context: z.string().max(3000).default(""),
       channels: z.array(channelInput).max(8).default([]),
     })
-    .refine((v) => v.link || v.context, "Send a link or describe the idea."),
+    .refine(
+      (v) => v.link || v.context || v.image,
+      "Send a link or describe the idea.",
+    ),
   pulse: z.object({
     query: z.string().min(2).max(300),
     channels: z.array(channelInput).max(8).default([]),

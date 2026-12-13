@@ -736,7 +736,7 @@ export async function analyzeLivePost(
     platform: yt ? "youtube" : "x",
     title: input.title,
     url: input.url,
-    publishedAt: Date.now(),
+    publishedAt: 0,
     durationSec: 0,
     views: 0,
     likes: 0,
@@ -755,7 +755,6 @@ export async function analyzeLivePost(
       id: `c${i + 1}`,
       author: "commenter",
       text,
-      sentiment: "positive",
       likes: 0,
     })),
     flag: r.alerts[0]?.statement,
@@ -814,11 +813,17 @@ export const liveCreatorAdapter: CreatorAdapter = {
     const first = await request<LiveJob<LiveHitlabOutput>>("/hitlab/analyze", {
       body: {
         ...(asset ? { assetId: asset.id } : { youtubeUrl: input.link }),
+        talentChannels: input.channels.map(({ platform, handle, url }) => ({
+          platform,
+          handle,
+          url,
+        })),
         audienceContext: [input.objective, input.context]
           .filter(Boolean)
           .join("\n\n")
           .slice(0, 3000),
-        marketResearch: true,
+        // Optional market research is a separate paid workflow; footage analysis needs one call.
+        marketResearch: false,
       },
       signal,
     });
@@ -838,6 +843,12 @@ export const liveCreatorAdapter: CreatorAdapter = {
 // the server (AI_PROVIDER). Sample data is used only for the Selly demo
 // channels while no LLM is configured; a real creator never gets fixtures.
 async function pick(channels: Channel[]): Promise<CreatorAdapter> {
+  if (
+    useMode.getState().mode === "demo" &&
+    channels.length &&
+    isSellyChannels(channels)
+  )
+    return demoCreatorAdapter;
   const status = await studioStatus();
   if (status?.configured) return studioAdapter;
   if (channels.length && isSellyChannels(channels)) return demoCreatorAdapter;
@@ -855,42 +866,28 @@ const studioOrDemoAdapter: CreatorAdapter = {
     (await pick(channels)).pulse(query, channels, on, signal),
 };
 
-// AI_PROVIDER=claude on the server routes creator analysis to Claude in
-// both modes; otherwise LIVE keeps the Gemini job pipeline.
+// LIVE research always uses the selected server reasoning provider. Media goes to Gemini.
 const liveOrClaudeAdapter: CreatorAdapter = {
-  overview: async (channels, on, signal) =>
-    ((await claudeChosen()) ? studioAdapter : liveCreatorAdapter).overview(
-      channels,
-      on,
-      signal,
-    ),
-  posts: async (channels, signal) =>
-    ((await claudeChosen()) ? studioAdapter : liveCreatorAdapter).posts(
-      channels,
-      signal,
-    ),
-  analyzeMedia: async (input, on, signal) => {
-    const studio = input.concept
-      ? Boolean((await studioStatus())?.configured)
-      : (await claudeChosen()) && Boolean(input.link);
-    return (studio ? studioAdapter : liveCreatorAdapter).analyzeMedia(
-      input,
-      on,
-      signal,
-    );
+  overview: async (channels, on, signal) => {
+    const status = await studioStatus();
+    if (!status?.configured) throw unconfigured(status);
+    return studioAdapter.overview(channels, on, signal);
   },
-  pulse: async (query, channels, on, signal) =>
-    ((await claudeChosen()) ? studioAdapter : liveCreatorAdapter).pulse(
-      query,
-      channels,
-      on,
-      signal,
-    ),
+  posts: async (channels, signal) => {
+    const status = await studioStatus();
+    if (!status?.configured) throw unconfigured(status);
+    return studioAdapter.posts(channels, signal);
+  },
+  analyzeMedia: async (input, on, signal) =>
+    input.concept
+      ? studioAdapter.analyzeMedia(input, on, signal)
+      : liveCreatorAdapter.analyzeMedia(input, on, signal),
+  pulse: async (query, channels, on, signal) => {
+    const status = await studioStatus();
+    if (!status?.configured) throw unconfigured(status);
+    return studioAdapter.pulse(query, channels, on, signal);
+  },
 };
-async function claudeChosen() {
-  const s = await studioStatus();
-  return Boolean(s?.configured && s.provider === "claude");
-}
 
 export function enableSamplePreview() {
   // Explicit opt-in; restricted to the existing Selly fixture in DEMO mode.

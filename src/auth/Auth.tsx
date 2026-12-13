@@ -15,6 +15,7 @@ import { useMode } from "../live/mode";
 import { describeError, request, setToken } from "../live/http";
 import type { LiveSession } from "../live/contract";
 import ModeSwitch from "../live/ModeSwitch";
+import { useCreator } from "../creator/store";
 export default function Auth({ mode = "welcome" }: { mode?: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,6 +37,7 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
       const me = await request<LiveSession>("/session");
       if (me.role !== "creator")
         throw new Error("Buzz is for creator accounts.");
+      const channels = useCreator.getState().channels;
       startLive({
         id: me.id,
         email: "",
@@ -43,6 +45,11 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
         role: "artist",
         onboarded: true,
       });
+      useCreator.getState().hydrate(me.id);
+      if (channels.length)
+        useCreator
+          .getState()
+          .setChannels(channels.map((c) => ({ ...c, followers: 0 })));
       go("artist/overview");
     } catch (err) {
       setToken(null);
@@ -66,6 +73,8 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
       } as Record<string, string>
     )[mode] || "Welcome back.";
   function demo(onboarded = true) {
+    useMode.getState().setMode("demo");
+    setToken(null);
     startDemo("artist", onboarded, email || undefined);
     go(onboarded ? "artist/overview" : "onboarding");
   }
@@ -392,7 +401,9 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
             {isDev && (
               <div className="demo-entries">
                 <div className="eyebrow">
-                  DEVELOPMENT ONLY / NO REAL AUTHENTICATION
+                  {dataMode === "live"
+                    ? "LIVE / AUTHENTICATED CREATOR ACCESS"
+                    : "DEVELOPMENT ONLY / NO REAL AUTHENTICATION"}
                 </div>
                 <div className="row">
                   <Button onClick={() => demo()}>

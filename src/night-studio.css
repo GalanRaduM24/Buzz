@@ -2538,3 +2538,12 @@ body:has(.hl-header) .genre-chips {
     }
   }
 }
+
+.ns-data-status { display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; padding:16px 0; margin-bottom:20px; border-bottom:1px solid var(--line,#292929); color:var(--muted,#aaa); font-size:12px; }
+.ns-data-status strong { color:var(--text,#eee); font-weight:500; }
+.ns-data-status p { margin:6px 0; }
+.ns-data-status small { display:block; max-width:76ch; line-height:1.6; }
+.ns-snapshot-scroll { overflow-x:auto; }
+.ns-snapshot-table { width:100%; border-collapse:collapse; text-align:left; font-size:12px; margin-bottom:16px; }
+.ns-snapshot-table th,.ns-snapshot-table td { padding:12px 8px; border-bottom:1px solid var(--line,#292929); white-space:nowrap; }
+.ns-snapshot-table th { color:var(--muted,#aaa); font-weight:400; }

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Button } from "../components/ui";
 import { ErrorState } from "../components/states";
@@ -20,6 +20,7 @@ export default function AnalyzePost() {
     null,
   );
   const abort = useRef<AbortController | null>(null);
+  useEffect(() => () => abort.current?.abort(), []);
   async function run(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);

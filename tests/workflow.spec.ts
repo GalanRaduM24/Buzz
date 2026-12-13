@@ -57,15 +57,32 @@ test("artists connect channels, then use analytical sections, Content and Studio
   page,
 }) => {
   const errors: string[] = [];
+  const svgErrors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (message) => {
+    if (
+      message.type() === "error" &&
+      message.text().includes("<path> attribute d:")
+    )
+      svgErrors.push(message.text());
+  });
   await page.goto("/");
   await page.getByRole("button", { name: "Explore Artist demo" }).click();
   await page.getByRole("button", { name: "Use demo channels" }).click();
   await page.getByRole("button", { name: /Analyse my channels/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Summary", exact: true }),
+  ).toBeVisible();
+  expect(svgErrors).toEqual([]);
   await page.goto("/#artist/overview/audience");
   await expect(page.locator(".hl-main-audience > li")).toHaveCount(3);
   await page.goto("/#artist/overview/internet-pulse");
-  await expect(page.locator(".hl-discussions > li")).toHaveCount(5);
+  await expect(
+    page.getByRole("heading", {
+      name: "Internet Pulse runs on live public sources",
+    }),
+  ).toBeVisible();
+  await expect(page.locator(".ip-root")).toHaveCount(0);
   const nav = page.getByRole("navigation", { name: "Primary navigation" });
   await nav.getByRole("link", { name: "Content" }).click();
   await expect(page.locator(".hl-feed > li").first()).toBeVisible();
@@ -87,6 +104,7 @@ test("artists connect channels, then use analytical sections, Content and Studio
   await expect(page.locator(".bz-stars").first()).toBeVisible({
     timeout: 10000,
   });
+  expect(svgErrors).toEqual([]);
   expect(errors).toEqual([]);
 });
 

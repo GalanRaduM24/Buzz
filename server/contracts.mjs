@@ -6,7 +6,7 @@ const integer = (min, max) => z.number().int().min(min).max(max);
 const seconds = z.number().min(0).max(86_400);
 const date = z.iso.datetime({ offset: true });
 const https = z.url({ protocol: /^https$/ }).max(2048);
-const source = z.object({ url: https, title: text(300), retrievedAt: date, origin: z.enum(["google_search", "supplied"]) });
+const source = z.object({ url: https, title: text(300), retrievedAt: date, origin: z.enum(["google_search", "web_search", "supplied"]) });
 const support = z.object({ sourceIds: z.array(id).max(12), commentIds: z.array(id).max(12), detail: text() });
 const claim = z.object({ statement: text(), kind: z.enum(["observed", "estimate", "hypothesis"]), evidence: support });
 const recommendation = z.object({ action: text(), priority: z.enum(["high", "medium", "low"]), rationale: text(), uncertainty: text(), evidence: support });
@@ -24,6 +24,7 @@ export const intelligence = {
     refresh: z.boolean().default(false),
   }),
   hitlab: z.object({
+    talentChannels: z.array(z.object({platform:z.enum(["youtube","instagram","tiktok","x","twitch","facebook"]),handle:text(80),url:https})).max(8).optional(),
     assetId: id.optional(), youtubeUrl: https.optional(), audienceContext: text(3000).optional(),
     marketResearch: z.boolean().default(true), refresh: z.boolean().default(false),
   }).refine(x => Boolean(x.assetId) !== Boolean(x.youtubeUrl), "Provide exactly one video source"),
@@ -97,7 +98,7 @@ export const input = {
 const jobError = z.object({ code: id, message: text(), details: z.unknown().optional() });
 const researchResult = z.object({
   provenance: z.enum(["live", "cached_live"]), models: z.array(id), generatedAt: date,
-  grounding: z.enum(["google_search", "supplied_data", "unavailable", "not_requested"]),
+  grounding: z.enum(["google_search", "web_search", "supplied_data", "unavailable", "not_requested"]),
   sources: z.array(source.extend({ id })), result: z.union([output.creator, output.content, output.hitlab, output.assessment]),
   marketResearch: output.market.nullable().optional(), groundingError: jobError.optional(),
 });

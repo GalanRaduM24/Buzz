@@ -4,7 +4,7 @@ The root Vite application is authoritative: `src/entry.ts` loads the React/TypeS
 
 ## Frontend boundary
 
-`src/live/mode.ts`, `src/creator/adapters.ts` and `src/live/http.ts` separate DEMO from LIVE. The HTTP helper blocks paid routes in DEMO before transport. `src/creator/store.ts` clears state when mode, session or talent changes and drops stale asynchronous results through request versions. Authentication changes invalidate browser request deduplication through an account epoch.
+`src/live/mode.ts`, `src/creator/adapters.ts` and `src/live/http.ts` separate DEMO from LIVE. The HTTP helper blocks paid routes in DEMO before transport. `src/creator/store.ts` clears state when mode, session or talent changes and drops stale asynchronous results through request versions. Authentication changes invalidate browser request deduplication and Pulse/Studio signal reuse through an account epoch.
 
 DEMO reads `data/global-records-artists.json`, prewritten briefs and the saved Antonia outputs via `src/creator/globalRecords.ts`. Its stable artist IDs (`antonia`, `zodier`, etc.) map to `gr:` identities. Selly remains a separate illustrative fixture. LIVE manual talent identifiers derive from owner and channel signature; imported shared public roster talents use stable hashes. These ID spaces are intentionally distinct.
 

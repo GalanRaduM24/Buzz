@@ -25,7 +25,7 @@ Provider differences are functional: Gemini handles actual media; Claude can int
 
 ## Context and grounding
 
-Collected talent context includes stable identity, account context, at most 100 newest posts and up to 30 history records. Compact Studio strategy context and recent Pulse hints are assembled separately. Source evidence stays associated with the selected talent. Deterministic growth tiers, format medians and roster suggestions are implemented in `src/creator/growthIntelligence.ts`; they do not require an LLM.
+Collected talent context includes stable identity, account context, at most 100 newest posts and up to 30 history records. Compact Studio strategy context and recent Pulse hints are assembled separately. Source evidence stays associated with the selected talent. Browser Pulse caches and optional Studio signal reuse are also scoped to the current authentication epoch, preventing reuse of a previous account’s interpretation. Deterministic growth tiers, format medians and roster suggestions are implemented in `src/creator/growthIntelligence.ts`; they do not require an LLM.
 
 Missing counts remain null/unavailable at public-data boundaries. Private demographics, retention, geographic distribution and audience overlap are not supplied by public YouTube data. AI recommendations are interpretations and hypotheses; their presence does not establish private analytics or future results.
 

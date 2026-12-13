@@ -18,7 +18,8 @@ import {
 } from "recharts";
 import { Button, Select } from "../components/ui";
 import { ErrorState, Loading, ProvenanceTag } from "../components/states";
-import { describeError } from "../live/http";
+import { describeError, accountScope } from "../live/http";
+import { talentIdFromChannels } from "./talent";
 import { useMode } from "../live/mode";
 import { recentPulse } from "../creator/strategy";
 import { PanelHeader } from "../creator/Analytics";
@@ -104,8 +105,8 @@ export default function InternetPulse({
               minute: "2-digit",
             })}{" "}
             · {saved.report.market.language}-{saved.report.market.country} ·{" "}
-            {saved.report.mentions.length} records · reopened without a new
-            scan or AI request
+            {saved.report.mentions.length} records · reopened without a new scan
+            or AI request
           </span>
         </div>
         <PulseView scan={saved.report} />
@@ -146,8 +147,9 @@ function LivePulse({ talent }: { talent: TalentContext }) {
     setChosen(saved() !== null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [talent.id, talent.locale?.language, talent.locale?.country]);
-  // Scoped by mode, talent context and market; LIVE only reaches here.
-  const key = `live|${JSON.stringify(talent)}|${marketKey(market)}`;
+  // Account, mode, talent and market scope also protect a reused browser session.
+  const account = accountScope();
+  const key = `${account}|live|${JSON.stringify(talent)}|${marketKey(market)}`;
   const [scan, setScan] = useState<PulseScan | null>(
     () => memo.get(key) ?? null,
   );
@@ -171,7 +173,7 @@ function LivePulse({ talent }: { talent: TalentContext }) {
       memo.set(key, result);
       // Studio Intelligence reuses signals already loaded (no extra call).
       recentPulse.set(
-        talent.id,
+        `${account}:${talentIdFromChannels(talent.channels)}`,
         (result.interpretation?.signals ?? []).slice(0, 8).map((s) => ({
           title: s.title,
           category: s.category,

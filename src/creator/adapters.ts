@@ -18,7 +18,7 @@ import type {
 import { conceptSteps, creatorApi, overviewSteps, sandboxSteps } from "./api";
 import { mockConcept, mockPosts, mockSandbox, withKeyMetrics } from "./mock";
 import { isSellyChannels } from "./personas/selly";
-import { ApiError, pollJob, request } from "../live/http";
+import { ApiError, pollJob, request, accountScope } from "../live/http";
 import type {
   ClaimKind,
   InsightCategory,
@@ -910,7 +910,9 @@ export const liveCreatorAdapter: CreatorAdapter = {
         // talent-aware verdict in the same job (persisted with it).
         strategy: true,
         title: input.name.slice(0, 200),
-        pulseSignals: recentPulse.get(talentIdFromChannels(input.channels)),
+        pulseSignals: recentPulse.get(
+          `${accountScope()}:${talentIdFromChannels(input.channels)}`,
+        ),
       },
       signal,
     });

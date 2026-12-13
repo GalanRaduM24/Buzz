@@ -194,3 +194,65 @@ test("DEMO rejects paid APIs before transport and clears LIVE state on entry", a
   expect(result.overview).toBeNull();
   expect(result.analyses).toEqual([]);
 });
+
+test("Studio reuses Pulse context only from the current authenticated browser account", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const http = await import("/src/live/http.ts");
+    const mode = await import("/src/live/mode.ts");
+    const strategy = await import("/src/creator/strategy.ts");
+    const talent = await import("/src/pulse/talent.ts");
+    const data = await import("/src/creator/globalRecords.ts");
+    const adapters = await import("/src/creator/adapters.ts");
+    const channels = data.channelsFor("antonia");
+    const id = talent.talentIdFromChannels(channels);
+    http.setToken("previous-account");
+    strategy.recentPulse.set(`${http.accountScope()}:${id}`, [
+      { title: "Private previous-account signal" },
+    ]);
+    http.setToken("current-account");
+    mode.useMode.getState().setMode("live");
+    const sent = [];
+    const original = window.fetch;
+    window.fetch = async (url, init) => {
+      if (String(url).endsWith("/hitlab/analyze"))
+        sent.push(JSON.parse(init.body));
+      return Response.json(
+        {
+          mode: "live",
+          error: {
+            code: "TEST_PROVIDER_DISABLED",
+            message: "Mocked transport stop",
+          },
+        },
+        { status: 503 },
+      );
+    };
+    const input = {
+      name: "Clip",
+      link: "https://www.youtube.com/watch?v=abcdefghijk",
+      context: "",
+      objective: "",
+      channels,
+    };
+    try {
+      try {
+        await adapters.creatorAdapter().analyzeMedia(input, () => {});
+      } catch {}
+      strategy.recentPulse.set(`${http.accountScope()}:${id}`, [
+        { title: "Current account signal" },
+      ]);
+      try {
+        await adapters.creatorAdapter().analyzeMedia(input, () => {});
+      } catch {}
+      return sent.map((body) => body.pulseSignals ?? null);
+    } finally {
+      window.fetch = original;
+      http.setToken(null);
+      mode.useMode.getState().setMode("demo");
+    }
+  });
+  expect(result).toEqual([null, [{ title: "Current account signal" }]]);
+});

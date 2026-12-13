@@ -18,6 +18,7 @@ import { pageMotion } from "./lib/motion";
 import { useCreator } from "./creator/store";
 import ChannelSetup from "./creator/ChannelSetup";
 import { useMode } from "./live/mode";
+import { hasToken } from "./live/http";
 import { OverviewSidebar, TalentBar } from "./creator/NightShell";
 import { sections, workspaceHref } from "./creator/workspace";
 import ModeSwitch, { LiveBanner, useLiveHealth } from "./live/ModeSwitch";
@@ -55,10 +56,18 @@ export default function App() {
   useLiveHealth();
   useEffect(() => hydrate(session?.id ?? null), [session?.id, mode, hydrate]);
   const creatorReady =
-    session?.role === "artist" && creatorKey === `${mode}:${session.id}`;
+    session?.role === "artist" &&
+    creatorKey === `${mode}:${session.id}` &&
+    (mode === "demo" || (!session.demo && hasToken()));
   useEffect(() => {
-    if (creatorReady && channels.length && !postsLoaded) void loadPosts();
-  }, [creatorReady, channels, postsLoaded, loadPosts]);
+    if (
+      creatorReady &&
+      !path.startsWith("auth") &&
+      channels.length &&
+      !postsLoaded
+    )
+      void loadPosts();
+  }, [creatorReady, channels, postsLoaded, loadPosts, path]);
   useEffect(() => {
     if (!creatorReady || !postsCount || !live || mode !== "demo") return;
     const id = setInterval(tick, 4000);
@@ -123,6 +132,7 @@ export default function App() {
   }, []);
   const isAuth =
     !session ||
+    (mode === "live" && (session.demo || !hasToken())) ||
     path.startsWith("auth") ||
     path === "" ||
     path.startsWith("invite");

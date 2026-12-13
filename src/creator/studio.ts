@@ -80,10 +80,12 @@ interface CreatorReport {
     views: number | null;
     likes: number | null;
     comments: number | null;
-    sentiment: Post["sentiment"];
+    sentiment: Post["sentiment"] | null;
     summary: string;
     keyMoments: Post["keyMoments"];
-    themes: Post["themes"];
+    themes: (Omit<Post["themes"][number], "share"> & {
+      share: number | null;
+    })[];
     flag: string | null;
     status: "rising" | "ok" | "watch" | "alert";
     headline: string;
@@ -107,7 +109,9 @@ interface HitlabReport {
     startSec: number | null;
     uncertainty: string;
   }[];
-  audience: SandboxAnalysis["audience"];
+  audience: Omit<SandboxAnalysis["audience"], "existing"> & {
+    existing: { segment: string; fit: number | null; note: string }[];
+  };
   competitive: { title: string; note: string; url: string | null }[];
   recommendations: {
     priority: "high" | "medium" | "low";
@@ -226,9 +230,7 @@ function overviewFrom(r: CreatorReport, channels: Channel[]): CreatorOverview {
         (x) =>
           x.platform === c.platform &&
           x.handle.replace(/^@/, "").toLowerCase() === c.handle.toLowerCase(),
-      )?.followers ??
-      o.channels.find((x) => x.platform === c.platform)?.followers ??
-      null,
+      )?.followers ?? null,
   );
   const known = followers.filter((f): f is number => f !== null);
   const total = known.reduce((s, f) => s + f, 0);
@@ -340,11 +342,12 @@ function postsFrom(r: CreatorReport): Post[] {
       comments: p.comments ?? 0,
       metricsUnavailable:
         p.views === null || p.likes === null || p.comments === null,
-      sentiment: p.sentiment,
+      sentiment: p.sentiment ?? { positive: 0, neutral: 0, negative: 0 },
+      sentimentUnavailable: p.sentiment === null,
       viewsTimeline: [],
       summary: p.summary,
       keyMoments: p.keyMoments,
-      themes: p.themes,
+      themes: p.themes.map((t) => ({ ...t, share: t.share ?? Number.NaN })),
       recentComments: [],
       flag: p.flag ?? undefined,
       url: p.url ?? undefined,
@@ -512,7 +515,13 @@ export const studioAdapter: CreatorAdapter = {
         uncertainty: o.uncertainty,
         untimed: o.startSec === null,
       })),
-      audience: r.audience,
+      audience: {
+        ...r.audience,
+        existing: r.audience.existing.map((s) => ({
+          ...s,
+          fit: s.fit ?? Number.NaN,
+        })),
+      },
       competitive: r.competitive.map((c) => ({
         ...c,
         url: c.url ?? undefined,

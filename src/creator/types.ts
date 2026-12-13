@@ -142,6 +142,8 @@ export interface Post {
   comments: number;
   /** Shares of comments, sum to 100. */
   sentiment: { positive: number; neutral: number; negative: number };
+  /** No comment sample supported numerical sentiment. */
+  sentimentUnavailable?: boolean;
   /** Views per hour since publish, newest last. */
   viewsTimeline: number[];
   summary: string;

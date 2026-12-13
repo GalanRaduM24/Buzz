@@ -181,3 +181,56 @@ test("video quota failures are not retried and block repeated requests during co
   );
   assert.equal(calls, 1);
 });
+
+test("creator reports allow unknown sample metrics and reject impossible percentages", async () => {
+  const { creatorReport } = await import("./schema.mjs");
+  const data = {
+    status: "ok",
+    overview: {
+      name: "Creator",
+      role: "Creator",
+      asOf: "2026-12-13",
+      channels: [],
+      mainAudience: [],
+      emergingAudience: [],
+      discussions: [],
+      views: [],
+      viewsNote: "Unavailable",
+      reactions: [],
+      reactionsNote: "Unavailable",
+      conclusion: "No invented metrics.",
+      tips: [],
+      sources: [],
+    },
+    posts: [
+      {
+        platform: "youtube",
+        title: "Published work",
+        url: "https://youtube.com/watch?v=abcdefghijk",
+        publishedAt: "2026-12-12",
+        durationSec: null,
+        views: 10,
+        likes: null,
+        comments: null,
+        sentiment: null,
+        summary: "No sample.",
+        keyMoments: [],
+        themes: [
+          {
+            label: "No share",
+            share: null,
+            sentiment: "mixed",
+            example: "Qualitative source only",
+          },
+        ],
+        flag: null,
+        status: "ok",
+        headline: "Review evidence",
+        advice: "No numerical inference.",
+      },
+    ],
+  };
+  assert.ok(creatorReport.safeParse(data).success);
+  data.posts[0].sentiment = { positive: 200, neutral: 0, negative: 0 };
+  assert.equal(creatorReport.safeParse(data).success, false);
+});

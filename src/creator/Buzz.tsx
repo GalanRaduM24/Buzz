@@ -705,7 +705,7 @@ export default function Buzz() {
   const key = useCreator((s) => s.key);
   const mode = useMode((s) => s.mode);
   const studio = useStudio((s) => s.status);
-  const selly = isSellyChannels(channels);
+  const selly = mode === "demo" && isSellyChannels(channels);
   // Selly's form comes pre-filled with the “Fugiți de acasă” pilot link;
   // nothing is analysed until the user runs the test.
   const [link, setLink] = useState(selly ? sellyPilotLink : "");

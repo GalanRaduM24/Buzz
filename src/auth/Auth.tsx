@@ -73,6 +73,8 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
       } as Record<string, string>
     )[mode] || "Welcome back.";
   function demo(onboarded = true) {
+    useMode.getState().setMode("demo");
+    setToken(null);
     startDemo("artist", onboarded, email || undefined);
     go(onboarded ? "artist/overview" : "onboarding");
   }
@@ -399,7 +401,9 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
             {isDev && (
               <div className="demo-entries">
                 <div className="eyebrow">
-                  DEVELOPMENT ONLY / NO REAL AUTHENTICATION
+                  {dataMode === "live"
+                    ? "LIVE / AUTHENTICATED CREATOR ACCESS"
+                    : "DEVELOPMENT ONLY / NO REAL AUTHENTICATION"}
                 </div>
                 <div className="row">
                   <Button onClick={() => demo()}>

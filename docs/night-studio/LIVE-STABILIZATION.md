@@ -16,9 +16,9 @@ Local routing is explicit:
 
 Real provider workflows completed: creator research (10 source references, 8 posts, 3 main audience segments returned), image analysis, Internet Pulse, supplied-comment analysis, text concept verdict and video analysis. Final video API job succeeded in 9 seconds. Provider claims remain estimates or source-attributed research; this does not establish access to private platform analytics.
 
-Validation used **8 real workflow executions**: six initial workflow requests (one video request rate-limited), one alternate-model video check, and one final configured video API check. Three additional model metadata lookups were read-only. Gemini file upload/status/delete operations and local job polling also occurred. Exact token charges and provider-internal search turns were not measured. No paid full test suite was run.
+Validation used **9 real workflow executions**: six initial workflow requests (one video request rate-limited), one alternate-model video check, one final configured video API check, and one authenticated browser creator analysis. The browser analysis returned 7 posts and populated Overview, Manager Briefing, Audience, Content and Pulse highlights; navigation and reload reused the cached result. Three additional model metadata lookups were read-only. Gemini file upload/status/delete operations and local job polling also occurred. Exact token charges and provider-internal search turns were not measured. No paid full test suite was run.
 
-Offline verification: 6 focused provider tests; existing backend regressions passed (6), with 3 external paid tests skipped. Four browser integration tests passed; the Live sign-in/context check was repeated once after removing synthetic follower counts. Build and TypeScript lint pass. The existing separate pitch bundle-size warning remains.
+Offline verification: 7 focused provider tests; existing backend regressions passed (6), with 3 external paid tests skipped. Six focused browser integration tests passed, including unavailable metrics and the Demo/Live authentication boundary. The new boundary test caught a premature pre-authentication research request; its focused rerun passed after the fix. Authenticated browser navigation, mobile section navigation, empty Live Studio inputs and reload were also checked; no new console errors occurred after reload. Build and TypeScript lint pass. The existing separate pitch bundle-size warning remains.
 
 ## Repaired errors
 
@@ -28,7 +28,7 @@ Offline verification: 6 focused provider tests; existing backend regressions pas
 - Quota errors are not automatically replayed. Provider cooldowns and Retry-After metadata prevent repeated requests; explicit overload retries are capped at one.
 - Overview and Content share one in-flight research request, including refresh. Cancelling one consumer no longer cancels the other. Client/server caches expire; provider health refreshes.
 - Live research uses the configured reasoning adapter for both providers; Content no longer becomes an empty feed merely because Live is selected.
-- DEMO → LIVE requires a real Live session and retains connected channels after sign-in. Live strips synthetic follower counts. Unknown publication dates and unsupported post metrics remain unavailable.
+- DEMO → LIVE requires a real Live session before mounting research views and retains connected channels after sign-in. Explicit Demo selection remains Demo across reload. Live strips synthetic follower counts and Studio sample inputs; channel setup preserves the account identity. Unknown dates, numerical sentiment, audience fit and theme shares remain unavailable without evidence. Follower totals no longer copy a different handle on the same platform. Report percentages and source URLs are validated.
 - Content comment analysis uses the reasoning provider through the existing job infrastructure. Source origins distinguish web research from Google grounding and supplied comments.
 - Vite now loads the backend proxy target from `.env`. Backend hot reload uses `npm run live` with Node watch mode. Secrets are neither browser variables nor tracked files.
 
@@ -36,7 +36,7 @@ Offline verification: 6 focused provider tests; existing backend regressions pas
 
 Frontend: http://localhost:5173. Backend: http://127.0.0.1:8000/api/live. Both remain running with hot reload.
 
-A local creator account was issued using the existing admin command. Its private access-token file is under `var/live/access/a2955093-a031-488e-804a-3542ce3f87c3-1797124766030.json` (ignored, owner-only permissions). Choose LIVE and paste that account's token into the existing sign-in form. This is a local application token, not either provider API key.
+The in-app browser remains authenticated in LIVE using the existing sign-in flow, with real creator research loaded. The local development token is in `var/live/access/dev-test-access-token.txt` (ignored, owner-only permissions). This is a local application token, not either provider API key.
 
 ## Remaining data dependencies
 

@@ -58,7 +58,7 @@ export default function ChannelSetup() {
 
   function finish() {
     setChannels(channels);
-    if (isSellyChannels(channels))
+    if (mode === "demo" && isSellyChannels(channels))
       useResearch.getState().updateProfile({ name: "Selly" });
     go("artist/overview");
   }

@@ -109,10 +109,7 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
           </div>
         </header>
         {mode === "live" && (
-          <Disclosure
-            summary="Analyse a post"
-            defaultOpen={!posts.length}
-          >
+          <Disclosure summary="Analyse a post" defaultOpen={!posts.length}>
             <AnalyzePost />
           </Disclosure>
         )}
@@ -220,7 +217,7 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
                           : `${(((p.likes + p.comments) / p.views) * 100).toFixed(1)}%`}
                       </span>
                       <span className="ns-post-sentiment">
-                        {p.metricsUnavailable ? (
+                        {p.sentimentUnavailable || p.metricsUnavailable ? (
                           "Unavailable"
                         ) : (
                           <>

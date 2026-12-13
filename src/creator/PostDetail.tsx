@@ -222,7 +222,7 @@ export default function PostDetail({ id }: { id: string }) {
           <section>
             <h2 className="hl-h3">Audience reaction</h2>
             <p>{post.summary}</p>
-            {!post.metricsUnavailable && (
+            {!post.metricsUnavailable && !post.sentimentUnavailable && (
               <>
                 <SentimentBar {...post.sentiment} />
                 <p className="small muted">
@@ -230,6 +230,12 @@ export default function PostDetail({ id }: { id: string }) {
                   % neutral · {post.sentiment.negative}% negative
                 </p>
               </>
+            )}
+            {post.sentimentUnavailable && (
+              <p className="small muted">
+                Numerical sentiment unavailable: no supporting comment sample
+                was supplied.
+              </p>
             )}
           </section>
 

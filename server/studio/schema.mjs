@@ -14,7 +14,9 @@ const platform = z.enum([
 const sentiment = z.enum(["positive", "mixed", "negative"]);
 const priority = z.enum(["high", "medium", "low"]);
 const kind = z.enum(["observed", "estimate", "hypothesis"]);
-const link = z.object({ label: z.string(), url: z.string() });
+const sourceUrl = z.url({ protocol: /^https?$/ });
+const percent = z.number().min(0).max(100);
+const link = z.object({ label: z.string(), url: sourceUrl });
 
 const segment = z.object({
   name: z.string(),
@@ -121,17 +123,22 @@ export const creatorReport = z.object({
       z.object({
         platform,
         title: z.string(),
-        url: z.string().nullable(),
+        url: sourceUrl.nullable(),
         publishedAt: z.string().describe("ISO date (YYYY-MM-DD)."),
         durationSec: z.number().nullable(),
         views: z.number().nullable(),
         likes: z.number().nullable(),
         comments: z.number().nullable(),
-        sentiment: z.object({
-          positive: z.number(),
-          neutral: z.number(),
-          negative: z.number(),
-        }),
+        sentiment: z
+          .object({
+            positive: percent,
+            neutral: percent,
+            negative: percent,
+          })
+          .nullable()
+          .describe(
+            "Comment sentiment percentages only when a concrete comment sample supports them; otherwise null.",
+          ),
         summary: z
           .string()
           .describe("How the post is going and how it is perceived."),
@@ -140,7 +147,11 @@ export const creatorReport = z.object({
           .array(
             z.object({
               label: z.string(),
-              share: z.number(),
+              share: percent
+                .nullable()
+                .describe(
+                  "Share only when counted in a concrete sample; otherwise null.",
+                ),
               sentiment,
               example: z.string(),
             }),
@@ -171,8 +182,10 @@ export const creatorReport = z.object({
 export const hitlabReport = z.object({
   score: z
     .number()
+    .min(0)
+    .max(100)
     .describe(
-      "Publish readiness, 0-100: 75+ publish (or film) it, 60-74 fix first, below 60 hold.",
+      "Estimated creative readiness, 0-100: 75+ publish (or film) it, 60-74 fix first, below 60 hold.",
     ),
   summary: z.string(),
   hook: z.object({
@@ -205,7 +218,11 @@ export const hitlabReport = z.object({
     existing: z.array(
       z.object({
         segment: z.string(),
-        fit: z.number().describe("Percent fit, 0-100."),
+        fit: percent
+          .nullable()
+          .describe(
+            "Estimated fit only when defensible from supplied audience evidence; otherwise null.",
+          ),
         note: z.string(),
       }),
     ),
@@ -248,7 +265,7 @@ export const pulseReport = z.object({
       evidence: z.array(
         z.object({
           source: z.string(),
-          url: z.string().nullable(),
+          url: sourceUrl.nullable(),
           excerpt: z.string(),
           at: z.string().nullable(),
         }),

@@ -362,3 +362,109 @@ test("Live sign-in preserves channels, real research and mode boundaries", async
     page.getByText("Source-backed conversation", { exact: true }),
   ).toBeVisible();
 });
+
+test("Live preserves unknown sentiment and does not duplicate another channel's followers", async ({
+  page,
+}) => {
+  const partial = structuredClone(report);
+  partial.posts[0].sentiment =
+    null as unknown as (typeof partial.posts)[0]["sentiment"];
+  partial.posts[0].themes[0].share = null as unknown as number;
+  await page.route("**/api/live/health", (r) =>
+    json(r, 200, {
+      status: "ok",
+      gemini: "configured",
+      models: ["gemini-3.1-flash-lite"],
+      studio: {
+        provider: "claude",
+        configured: true,
+        model: "claude-sonnet-5-5",
+      },
+    }),
+  );
+  await page.route("**/api/live/studio/creator**", (r) =>
+    json(r, 200, partial),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore Artist demo" }).click();
+  for (const handle of ["realcreator", "anotheraccount"]) {
+    await page
+      .getByLabel("Profile link or handle")
+      .fill(`https://www.youtube.com/@${handle}`);
+    await page.getByRole("button", { name: "Add channel" }).click();
+  }
+  await page.getByRole("button", { name: /Analyse my channels/ }).click();
+  await expect(
+    page.getByText("Executive summary", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.locator(".ns-kpis>div").first().locator("dd").first(),
+  ).toHaveText("1.2M");
+  await page.goto("/#artist/overview/performance");
+  await expect(
+    page.locator(
+      '.ns-platforms a[href="https://www.youtube.com/@anotheraccount"] strong',
+    ),
+  ).toHaveText("Unavailable");
+  await page.goto("/#artist/content");
+  await expect(page.locator(".ns-post-sentiment").first()).toHaveText(
+    "Unavailable",
+  );
+  await page.locator(".ns-post-table a").first().click();
+  await expect(
+    page.getByText(
+      "Numerical sentiment unavailable: no supporting comment sample was supplied.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+});
+
+test("Live entry does not research before authentication and explicit Demo stays Demo", async ({
+  page,
+}) => {
+  let calls = 0;
+  await page.route("**/api/live/health", (r) =>
+    json(r, 200, {
+      status: "ok",
+      gemini: "configured",
+      models: [],
+      studio: {
+        provider: "claude",
+        configured: true,
+        model: "claude-sonnet-5-5",
+      },
+    }),
+  );
+  await page.route("**/api/live/studio/creator**", (r) => {
+    calls++;
+    return json(r, 200, report);
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore Artist demo" }).click();
+  await page.getByRole("button", { name: "Use demo channels" }).click();
+  await page.getByRole("button", { name: /Analyse my channels/ }).click();
+  await expect(
+    page.getByText("Executive summary", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("radio", { name: "LIVE", exact: true }).click();
+  await expect(page.getByLabel("Access token")).toBeVisible();
+  await expect(
+    page.getByText("LIVE / AUTHENTICATED CREATOR ACCESS", { exact: true }),
+  ).toBeVisible();
+  expect(calls).toBe(0);
+  await page.getByRole("button", { name: "Explore Artist demo" }).click();
+  await expect(
+    page.getByRole("button", { name: "Use demo channels" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => sessionStorage.getItem("hitlab-data-mode")),
+  ).toBe("demo");
+  await expect(
+    page.getByRole("heading", { name: "Where do you post?", exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Where do you post?", exact: true }),
+  ).toBeVisible();
+  expect(calls).toBe(0);
+});

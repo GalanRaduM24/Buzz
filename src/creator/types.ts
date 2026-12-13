@@ -284,6 +284,11 @@ export interface Observation {
 
 export interface SandboxAnalysis {
   mode?: SandboxMode;
+  /** Talent-aware Claude strategy over the Gemini observations (LIVE). */
+  strategy?: import("./strategy").StudioStrategy;
+  strategyError?: string;
+  /** Set when reopened from the server: generated earlier, no new AI call. */
+  savedAt?: string;
   thumbnail?: string;
   /** 0-100 publish readiness, when the model returns one. */
   score?: number;

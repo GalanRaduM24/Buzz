@@ -27,6 +27,9 @@ export const intelligence = {
     talentChannels: z.array(z.object({platform:z.enum(["youtube","instagram","tiktok","x","twitch","facebook"]),handle:text(80),url:https})).max(8).optional(),
     assetId: id.optional(), youtubeUrl: https.optional(), audienceContext: text(3000).optional(),
     marketResearch: z.boolean().default(true), refresh: z.boolean().default(false),
+    // Studio Intelligence: Claude strategy over Gemini's observations (one call).
+    strategy: z.boolean().default(false), title: text(200).optional(),
+    pulseSignals: z.array(z.object({ title: text(300), category: text(60), polarity: text(20), interpretation: text(1000), action: text(1000) })).max(8).optional(),
   }).refine(x => Boolean(x.assetId) !== Boolean(x.youtubeUrl), "Provide exactly one video source"),
 };
 

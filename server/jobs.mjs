@@ -124,7 +124,25 @@ export class Jobs {
         const asset = this.workflow.ownedAsset(review.creator_id, review.asset_id);
         result = await this.gemini.assess(this.workflow.assessmentInput(review), asset);
       } else if (row.kind === "hitlab") {
-        result = await this.gemini.hitlab(input, input.assetId && this.workflow.ownedAsset(owner.id, input.assetId));
+        const asset = input.assetId && this.workflow.ownedAsset(owner.id, input.assetId);
+        result = await this.gemini.hitlab(input, asset);
+        if (input.strategy && this.studio) {
+          // A failed strategy step keeps the paid Gemini result and says why.
+          try {
+            const { meta, ...strategy } = await this.studio.strategy({
+              observations: result.result, talent: input.talentContext, pulse: input.pulseSignals,
+              title: input.title, brief: input.brief, durationSeconds: asset?.duration_seconds,
+            });
+            const max = asset?.duration_seconds ?? Infinity;
+            const clamp = (v) => (v == null || v < 0 || v > max + 0.5 ? null : v);
+            for (const x of [...strategy.strengths, ...strategy.weaknesses]) x.startSeconds = clamp(x.startSeconds);
+            for (const x of strategy.suggestedEdits) { x.startSeconds = clamp(x.startSeconds); x.endSeconds = clamp(x.endSeconds); }
+            strategy.verdict.aiScore = Math.round(Math.max(0, Math.min(100, strategy.verdict.aiScore)));
+            result = { ...result, strategy: { ...strategy, meta }, models: [...result.models, meta.model] };
+          } catch (error) {
+            result = { ...result, strategyError: error instanceof LiveError ? error.message : "The strategy step failed." };
+          }
+        }
       } else if (row.kind === "content" && this.studio?.provider.configured) {
         result = await this.studio.content(input);
       } else {

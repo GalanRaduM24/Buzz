@@ -1,3 +1,6 @@
+import { recentPulse } from "./strategy";
+import type { StudioExtras } from "./strategy";
+import { talentIdFromChannels } from "../pulse/talent";
 // Creator data adapters. DEMO wraps the original mocks (unchanged); LIVE
 // calls the backend. The UI picks one through creatorAdapter() and never
 // mixes them: a LIVE failure is an error, not a fixture.
@@ -549,6 +552,57 @@ const insightTitle: Record<InsightCategory, string> = {
 const confidenceOf = (u: string): Observation["confidence"] =>
   /\bhigh\b/i.test(u) ? "low" : /\blow\b/i.test(u) ? "high" : "medium";
 
+/** Saved Studio analyses of one talent, reopened from the server (no AI). */
+export async function savedStudioAnalyses(
+  channels: Channel[],
+  signal?: AbortSignal,
+): Promise<SandboxAnalysis[]> {
+  const r = await request<{
+    analyses: {
+      jobId: string;
+      savedAt: string;
+      title: string | null;
+      assetId: string | null;
+      youtubeUrl: string | null;
+      durationSeconds: number | null;
+      output: Out<LiveHitlabOutput>;
+    }[];
+  }>("/studio/analyses", {
+    body: {
+      talentChannels: channels.map(({ platform, handle, url }) => ({
+        platform,
+        handle,
+        url,
+      })),
+    },
+    signal,
+  });
+  return r.analyses.map((x) => {
+    const a = sandboxFromLive(
+      x.output,
+      x.jobId,
+      {
+        name: x.title ?? "Saved analysis",
+        objective: "",
+        context: "",
+        link: x.youtubeUrl ?? undefined,
+        channels,
+      } as SandboxInput,
+      x.assetId
+        ? ({
+            id: x.assetId,
+            durationSeconds: x.durationSeconds,
+          } as unknown as LiveAsset)
+        : undefined,
+    );
+    return {
+      ...a,
+      source: { ...a.source, kind: x.assetId ? "upload" : "link" },
+      savedAt: x.savedAt,
+    };
+  });
+}
+
 function sandboxFromLive(
   out: Out<LiveHitlabOutput>,
   jobId: string,
@@ -556,6 +610,7 @@ function sandboxFromLive(
   asset?: LiveAsset,
 ): SandboxAnalysis {
   const r = out.result;
+  const extra = out as unknown as StudioExtras;
   const observations: Observation[] = r.insights.map((x, i) => ({
     id: `i${i}`,
     start: x.startSeconds ?? 0,
@@ -585,6 +640,9 @@ function sandboxFromLive(
     context: input.context || undefined,
     provenance: "gemini",
     model: out.models.join(", "),
+    strategy: extra.strategy,
+    strategyError: extra.strategyError,
+    score: extra.strategy?.verdict.aiScore,
     partial: r.status === "insufficient_data" || Boolean(out.groundingError),
     warnings: warningsOf(out),
     summary: r.summary,
@@ -824,6 +882,11 @@ export const liveCreatorAdapter: CreatorAdapter = {
           .slice(0, 3000),
         // Optional market research is a separate paid workflow; footage analysis needs one call.
         marketResearch: false,
+        // Gemini watches the asset; Claude turns its observations into a
+        // talent-aware verdict in the same job (persisted with it).
+        strategy: true,
+        title: input.name.slice(0, 200),
+        pulseSignals: recentPulse.get(talentIdFromChannels(input.channels)),
       },
       signal,
     });

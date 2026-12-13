@@ -7,6 +7,7 @@ import { GeminiStudio } from "./gemini.mjs";
 import { creatorTask, hitlabTask, pulseTask } from "./prompts.mjs";
 import { creatorReport, hitlabReport, pulseReport } from "./schema.mjs";
 import { settings } from "./runtime.mjs";
+import { strategyReport, strategyTask } from "./strategy.mjs";
 
 const TTL = 30 * 60_000;
 const commentReport = z.object({
@@ -142,6 +143,11 @@ export class Studio {
   pulse(input) {
     const key = `${this.provider.name}:${this.provider.model}:pulse:${JSON.stringify(input)}`;
     return this.cached(key, () => this.generate(pulseTask(input), pulseReport));
+  }
+  /** Claude strategy over Gemini video observations; no web tools. */
+  strategy(input) {
+    const provider = this.claude.configured ? this.claude : this.provider;
+    return this.generate(strategyTask(input), strategyReport, { provider, research: false });
   }
   async content(input) {
     const researched = Boolean(input.url) && !input.comments.length;

@@ -10,8 +10,12 @@ import { youTubeId } from "../components/media";
 import { describeError } from "../live/http";
 import { useMode } from "../live/mode";
 import { useCreator } from "./store";
-import { useStudio } from "./studio";
-import { creatorAdapter } from "./adapters";
+import {
+  creatorAdapter,
+  demoCreatorAdapter,
+  savedStudioAnalyses,
+} from "./adapters";
+import StrategyVerdict, { AssetPreview } from "./StrategyVerdict";
 import type { Progress } from "./adapters";
 import { creatorApi } from "./api";
 import { topFollowersFor } from "./mock";
@@ -453,20 +457,44 @@ function LlmDetails({ a }: { a: SandboxAnalysis }) {
   );
 }
 
+const strategyTone = {
+  publish: "publish",
+  revise: "fix",
+  rethink: "hold",
+} as const;
 function Result({ a }: { a: SandboxAnalysis }) {
   const r = a.legacy;
   const mode = a.mode ?? "video";
+  const s = a.strategy;
   const score = r?.score ?? a.score;
-  const tone = score === undefined ? "fix" : verdictFor(score);
-  const word =
-    score === undefined ? "Review" : verdictLabel[mode][verdictFor(score)];
+  const tone = s
+    ? strategyTone[s.verdict.label]
+    : score === undefined
+      ? "fix"
+      : verdictFor(score);
+  const word = s || score !== undefined ? verdictLabel[mode][tone] : "Review";
   const todo = tone === "publish" ? "Before you go" : "Fix these first";
   return (
     <section className="bz-result" aria-label="Result">
       <div className="bz-source small muted">
         <ProvenanceTag p={a.provenance === "demo" ? "demo" : "estimate"} />
         {a.model && <span>{a.model}</span>}
+        {a.savedAt && (
+          <span className="st-saved">
+            Previously generated · {new Date(a.savedAt).toLocaleString()} ·
+            reopened without a new AI request
+          </span>
+        )}
       </div>
+      {a.source.assetId && a.provenance !== "demo" && (
+        <AssetPreview assetId={a.source.assetId} />
+      )}
+      {a.strategyError && (
+        <p className="small muted" role="status">
+          <strong>Strategy step unavailable:</strong> {a.strategyError} Showing
+          Gemini&apos;s observations only.
+        </p>
+      )}
       {!r && a.warnings && a.warnings.length > 0 && (
         <p className="small muted" role="status">
           <strong>Not checked:</strong> {a.warnings.join(" ")}
@@ -477,11 +505,13 @@ function Result({ a }: { a: SandboxAnalysis }) {
         word={word}
         tone={tone}
         score={score}
-        verdict={r?.verdict ?? a.summary}
+        verdict={r?.verdict ?? s?.verdict.headline ?? a.summary}
         meta={
           r
             ? `${a.source.name} · est. first-week views ${compact(r.predictedViews[0])}–${compact(r.predictedViews[1])}`
-            : a.source.name
+            : s
+              ? `${a.source.name} · score is an AI assessment of readiness, not measured performance`
+              : a.source.name
         }
       />
       {r?.keyMetrics && (
@@ -495,10 +525,14 @@ function Result({ a }: { a: SandboxAnalysis }) {
           ))}
         </ul>
       )}
-      <Todo
-        title={todo}
-        items={r?.suggestions ?? a.recommendations.map((x) => x.action)}
-      />
+      {s ? (
+        <StrategyVerdict s={s} />
+      ) : (
+        <Todo
+          title={todo}
+          items={r?.suggestions ?? a.recommendations.map((x) => x.action)}
+        />
+      )}
       {r ? <Details r={{ ...r, id: a.id, mode }} /> : <LlmDetails a={a} />}
     </section>
   );
@@ -704,7 +738,6 @@ export default function Buzz() {
   const { analyses, setAnalyses, channels } = useCreator();
   const key = useCreator((s) => s.key);
   const mode = useMode((s) => s.mode);
-  const studio = useStudio((s) => s.status);
   const selly = mode === "demo" && isSellyChannels(channels);
   // Selly's form comes pre-filled with the “Fugiți de acasă” pilot link;
   // nothing is analysed until the user runs the test.
@@ -749,6 +782,24 @@ export default function Buzz() {
   > | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const [openId, setOpenId] = useState<string | null>(analyses[0]?.id ?? null);
+  // LIVE: reopen this talent's saved analyses from the server. No AI request.
+  useEffect(() => {
+    if (mode !== "live" || !channels.length) return;
+    const ctl = new AbortController();
+    savedStudioAnalyses(channels, ctl.signal)
+      .then((saved) => {
+        if (useCreator.getState().channels !== channels) return;
+        setAnalyses((list) => [
+          ...list,
+          ...saved.filter((x) => !list.some((y) => y.id === x.id)),
+        ]);
+        setOpenId((id) => id ?? saved[0]?.id ?? null);
+      })
+      .catch(() => {
+        /* Saved history is optional; the form still works. */
+      });
+    return () => ctl.abort();
+  }, [mode, channels, setAnalyses]);
   const open = analyses.find((a) => a.id === openId);
   const resultRef = useRef<HTMLDivElement>(null);
   const idea = media?.kind === "image" || ideaOnly;
@@ -806,7 +857,9 @@ export default function Buzz() {
           ? await captureFrame(media.url)
           : undefined;
       const yt = !media ? youTubeId(url) : null;
-      const a = await creatorAdapter().analyzeMedia(
+      // DEMO never reaches a paid model: fixtures only.
+      const adapter = mode === "live" ? creatorAdapter() : demoCreatorAdapter;
+      const a = await adapter.analyzeMedia(
         {
           file: video ? media.file : undefined,
           link: media || ideaOnly ? undefined : url,
@@ -1000,10 +1053,8 @@ export default function Buzz() {
             </Button>
             <p className="small muted">
               {mode === "live"
-                ? "Gemini evaluates media; Claude evaluates text concepts. Results are AI estimates."
-                : studio?.configured
-                  ? `Runs on ${studio.provider === "claude" ? "Claude" : "Gemini"} through the Buzz server.`
-                  : "DEMO returns a sample analysis."}
+                ? "Gemini watches and listens to the video; Claude turns its observations into a verdict for this talent. Results are AI estimates."
+                : "DEMO returns a sample analysis. No AI request is made."}
             </p>
           </>
         )}
@@ -1029,15 +1080,21 @@ export default function Buzz() {
               >
                 <strong>{a.legacy?.score ?? a.score ?? "–"}</strong>
                 <span>{a.source.name}</span>
-                <span className="small muted">{ago(a.createdAt)}</span>
+                <span className="small muted">
+                  {a.savedAt ? "Saved · " : ""}
+                  {ago(a.createdAt)}
+                </span>
               </button>
             ))}
           </nav>
         )}
 
         <p>
-          Analysis history stays in this session. AI verdicts are estimates;
-          audience testing supplies measured feedback.
+          {mode === "live"
+            ? "LIVE analyses are saved per talent and reopen without a new AI request."
+            : "Analysis history stays in this session."}{" "}
+          AI verdicts are estimates; audience testing supplies measured
+          feedback.
         </p>
         <AudienceTests />
         {analyses.length > 1 && (

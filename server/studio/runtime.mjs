@@ -25,7 +25,41 @@ export function settings(env = process.env) {
     if (env[name] && !/^[a-zA-Z0-9._-]+$/.test(env[name]))
       throw new Error(`${name} must be a model identifier.`);
   }
-  return { provider, timeoutMs, effort };
+  // Output budget per provider call (thinking + tool turns + report).
+  const maxOutputTokens = Number(env.AI_MAX_OUTPUT_TOKENS || 32000);
+  if (
+    !Number.isInteger(maxOutputTokens) ||
+    maxOutputTokens < 4000 ||
+    maxOutputTokens > 64000
+  )
+    throw new Error("AI_MAX_OUTPUT_TOKENS must be between 4000 and 64000.");
+  return { provider, timeoutMs, effort, maxOutputTokens };
+}
+/** Failures worth one attempt on the other provider. */
+export function canFailover(error) {
+  const status = Number(error?.status);
+  return (
+    [429, 500, 502, 503, 504, 529].includes(status) ||
+    [
+      "LLM_ACCESS",
+      "LLM_TIMEOUT",
+      "LLM_FAILED",
+      "LLM_INVALID_OUTPUT",
+      "LLM_TRUNCATED",
+      "LLM_MODEL_UNAVAILABLE",
+      "LLM_RATE_LIMITED",
+      "LLM_NETWORK",
+    ].includes(error?.code)
+  );
+}
+/** Logs which fields failed validation (paths only, never content). */
+export function logIssues(provider, issues) {
+  console.error(
+    `[studio] ${provider} output failed validation: ${issues
+      .slice(0, 12)
+      .map((i) => `${i.path.join(".") || "(root)"} ${i.code}`)
+      .join("; ")}`,
+  );
 }
 export function providerError(error, provider) {
   if (error instanceof LiveError) return error;
@@ -67,6 +101,19 @@ export function providerError(error, provider) {
       "LLM_TIMEOUT",
       `${name} timed out. Retry manually if needed.`,
     );
+  if (status === 529 || status >= 500)
+    return new LiveError(
+      status === 529 ? 529 : 502,
+      "LLM_FAILED",
+      `${name} is overloaded or failing (HTTP ${status}).`,
+    );
+  if (
+    !status &&
+    /fetch failed|ECONN|ENOTFOUND|EAI_AGAIN|socket|network|connection/i.test(
+      `${error.name} ${error.message} ${error.cause?.code ?? ""}`,
+    )
+  )
+    return new LiveError(503, "LLM_NETWORK", `${name} could not be reached.`);
   if (status === 400)
     return new LiveError(
       502,

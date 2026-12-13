@@ -104,13 +104,13 @@ test("Claude sends explicit credentials, bounded tool budget and validated tool 
   );
   assert.equal(r.data.summary, "Real structured result");
   assert.equal(sent.tools.length, 1);
-  assert.equal(sent.max_tokens, 10000);
+  assert.equal(sent.max_tokens, 32000);
   assert.equal(sent.betas, undefined);
 });
 test("rate limits do not trigger duplicate paid calls and enforce cooldown", async () => {
   const s = new Studio(env);
   let calls = 0;
-  s.claude.run = async () => {
+  s.claude.run = s.gemini.run = async () => {
     calls++;
     throw new LiveError(429, "LLM_RATE_LIMITED", "Cooldown", {
       retryAfterSeconds: 30,
@@ -124,7 +124,8 @@ test("rate limits do not trigger duplicate paid calls and enforce cooldown", asy
     () => s.pulse({ query: "a", channels }),
     (e) => e.status === 429,
   );
-  assert.equal(calls, 1);
+  // One Claude attempt and one Gemini fallback; both then cool down.
+  assert.equal(calls, 2);
   let attempts = 0;
   await assert.rejects(() =>
     boundedCall(async () => {

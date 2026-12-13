@@ -108,7 +108,8 @@ export async function request<T>(
   if (token) headers.Authorization = `Bearer ${token}`;
   if (init.body !== undefined) headers["Content-Type"] = "application/json";
   let res: Response;
-  const deadline = AbortSignal.timeout(150000);
+  // Paid AI may take two bounded provider attempts (primary, then fallback).
+  const deadline = AbortSignal.timeout(PAID.test(path) ? 270000 : 150000);
   const signal = init.signal
     ? AbortSignal.any([init.signal, deadline])
     : deadline;

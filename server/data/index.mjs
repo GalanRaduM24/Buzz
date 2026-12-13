@@ -713,7 +713,8 @@ export class PublicData {
   context(user, channels) {
     if (!channels?.length) return null;
     const id = this.connect(user, channels);
-    const view = this.view(user, id, 365, null);
+    // Every persisted post (newest first, capped at 100 below), not one year.
+    const view = this.view(user, id, null, null);
     return {
       talent: view.talent,
       accounts: view.accounts,

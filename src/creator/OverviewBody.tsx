@@ -324,7 +324,7 @@ export default function OverviewBody({
         <ErrorState
           compact
           title="Refresh failed"
-          message={`${errorTitle} Showing previous analysis.`}
+          message={`${errorTitle} ${o.provenance?.advice === "missing" ? "Showing collected data only." : "Showing previous analysis."}`}
           onRetry={onRefresh}
         />
       )}

@@ -26,6 +26,7 @@ interface Meta {
   model: string;
   generatedAt: string;
   seconds: number;
+  fallback?: { from: "gemini" | "claude"; reason: string };
 }
 interface Seg {
   name: string;
@@ -202,7 +203,7 @@ export function unconfigured(status: StudioStatus | null): ApiError {
 const prov = (m: Meta): "claude" | "gemini" =>
   m.provider === "claude" ? "claude" : "gemini";
 const label = (m: Meta) =>
-  `${m.provider === "claude" ? "Claude" : "Gemini"} · ${m.model}`;
+  `${m.provider === "claude" ? "Claude" : "Gemini"} · ${m.model}${m.fallback ? " (fallback)" : ""}`;
 
 function segment(s: Seg): AudienceSegment {
   return {

@@ -259,7 +259,25 @@ export class Gemini {
       );
   }
 
+  /** Video stage fallback: the main Gemini model, once (Claude cannot watch video). */
   async generate(model, parts, config = {}, systemInstruction = policy) {
+    try {
+      return await this.generateOnce(model, parts, config, systemInstruction);
+    } catch (error) {
+      const backup =
+        model === this.videoModel && this.model !== model ? this.model : null;
+      if (
+        !backup ||
+        ![429, 500, 502, 503, 504, 529].includes(Number(error.status))
+      )
+        throw error;
+      console.error(
+        `[gemini] ${model} failed (${error.code}); retrying once with ${backup}.`,
+      );
+      return this.generateOnce(backup, parts, config, systemInstruction);
+    }
+  }
+  async generateOnce(model, parts, config = {}, systemInstruction = policy) {
     this.ensureConfigured();
     const cooldown = this.cooldowns.get(model) ?? 0;
     if (cooldown > Date.now())

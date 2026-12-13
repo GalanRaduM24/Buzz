@@ -7,6 +7,7 @@ import { jsonSchema } from "./schema.mjs";
 import { system } from "./prompts.mjs";
 import {
   credential,
+  logIssues,
   settings,
   providerError,
   boundedCall,
@@ -18,6 +19,7 @@ export class GeminiStudio {
     this.model = env.GEMINI_MODEL?.trim() || "gemini-3.6-flash";
     const key = credential(env.GEMINI_API_KEY);
     this.timeoutMs = settings(env).timeoutMs;
+    this.maxTokens = settings(env).maxOutputTokens;
     this.configured = Boolean(key);
     this.client = key
       ? new GoogleGenAI({
@@ -65,7 +67,7 @@ export class GeminiStudio {
           systemInstruction: research
             ? system
             : "Inspect only the supplied image and concept. Separate visible observations from creative hypotheses. Never invent audience metrics, sources, comments or measured performance. Say which modalities were not supplied.",
-          maxOutputTokens: 10000,
+          maxOutputTokens: this.maxTokens,
           abortSignal: signal,
           ...(research ? { tools: [{ googleSearch: {} }] } : {}),
           ...config,
@@ -98,6 +100,13 @@ export class GeminiStudio {
         throw providerError(retryError, "gemini");
       }
     }
+    const finish = response.candidates?.[0]?.finishReason;
+    if (finish === "MAX_TOKENS")
+      throw new LiveError(
+        502,
+        "LLM_TRUNCATED",
+        "Gemini ran out of output tokens before finishing the report.",
+      );
     const text = (response.text ?? "")
       .trim()
       .replace(/^```(?:json)?\s*/i, "")
@@ -115,6 +124,7 @@ export class GeminiStudio {
       );
     }
     const parsed = schema.safeParse(json);
+    if (!parsed.success) logIssues("gemini", parsed.error.issues);
     if (!parsed.success)
       throw new LiveError(
         502,

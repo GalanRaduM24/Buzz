@@ -6,7 +6,7 @@ import { ClaudeStudio } from "./claude.mjs";
 import { GeminiStudio } from "./gemini.mjs";
 import { creatorTask, hitlabTask, pulseTask } from "./prompts.mjs";
 import { creatorReport, hitlabReport, pulseReport } from "./schema.mjs";
-import { settings } from "./runtime.mjs";
+import { canFailover, settings } from "./runtime.mjs";
 import { strategyReport, strategyTask } from "./strategy.mjs";
 
 const TTL = 30 * 60_000;
@@ -70,7 +70,59 @@ export class Studio {
       }
     return entry.value;
   }
-  async generate(task, schema, { provider = this.provider, ...options } = {}) {
+  /** The other text provider, when configured. */
+  alternate(provider) {
+    const other = provider === this.claude ? this.gemini : this.claude;
+    return other.configured ? other : null;
+  }
+  /**
+   * One logical operation = at most two provider attempts: the primary, then
+   * (on rate limit, overload, 5xx, network, timeout, auth/quota, truncated or
+   * invalid output) the configured alternate. Never both at once. Both return
+   * the same validated contract; meta records who produced the result.
+   */
+  async generate(
+    task,
+    schema,
+    { provider = this.provider, fallback = true, ...options } = {},
+  ) {
+    const backup = fallback ? this.alternate(provider) : null;
+    try {
+      return await this.attempt(provider, task, schema, {
+        ...options,
+        correct: !backup,
+      });
+    } catch (error) {
+      if (!backup || !canFailover(error)) throw error;
+      console.error(
+        `[studio] ${provider.name} failed (${error.code}); falling back to ${backup.name}.`,
+      );
+      try {
+        const result = await this.attempt(backup, task, schema, options);
+        return {
+          ...result,
+          meta: {
+            ...result.meta,
+            fallback: { from: provider.name, reason: error.code },
+          },
+        };
+      } catch (second) {
+        throw new LiveError(
+          second.status === 429 ? 429 : 502,
+          "LLM_ALL_PROVIDERS_FAILED",
+          `${provider.name === "claude" ? "Claude" : "Gemini"} (${error.code}) and ${backup.name === "claude" ? "Claude" : "Gemini"} (${second.code}) both failed. Retry in a minute; the last successful analysis is kept.`,
+          {
+            attempts: [
+              { provider: provider.name, code: error.code },
+              { provider: backup.name, code: second.code },
+            ],
+            retryAfterSeconds: second.details?.retryAfterSeconds,
+          },
+        );
+      }
+    }
+  }
+  async attempt(provider, task, schema, options) {
     if (!provider.configured)
       throw new LiveError(
         503,
@@ -136,6 +188,8 @@ export class Studio {
     }
     return this.generate(hitlabTask(input), hitlabReport, {
       provider: image ? this.gemini : this.provider,
+      // Claude never receives the image here, so it must not stand in for it.
+      fallback: !image,
       image,
       research: !image && input.channels.length > 0,
     });
@@ -147,7 +201,10 @@ export class Studio {
   /** Claude strategy over Gemini video observations; no web tools. */
   strategy(input) {
     const provider = this.claude.configured ? this.claude : this.provider;
-    return this.generate(strategyTask(input), strategyReport, { provider, research: false });
+    return this.generate(strategyTask(input), strategyReport, {
+      provider,
+      research: false,
+    });
   }
   async content(input) {
     const researched = Boolean(input.url) && !input.comments.length;

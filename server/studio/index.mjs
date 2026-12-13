@@ -90,7 +90,8 @@ export class Studio {
     try {
       return await this.attempt(provider, task, schema, {
         ...options,
-        correct: !backup,
+        // Claude may self-correct once only when no ready fallback exists.
+        correct: !backup || (this.cooldown.get(backup.name) ?? 0) > Date.now(),
       });
     } catch (error) {
       if (!backup || !canFailover(error)) throw error;

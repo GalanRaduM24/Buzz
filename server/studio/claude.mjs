@@ -9,6 +9,7 @@ import { system } from "./prompts.mjs";
 import {
   credential,
   logIssues,
+  validate,
   settings,
   providerError,
   boundedCall,
@@ -116,7 +117,7 @@ export class ClaudeStudio {
         (b) => b.type === "tool_use" && b.name === "submit_report",
       );
       if (call) {
-        const parsed = schema.safeParse(call.input);
+        const parsed = validate(schema, call.input);
         if (parsed.success) return { data: parsed.data, model: message.model };
         logIssues("claude", parsed.error.issues);
         // The schema is too large for strict tools, so validate here and let

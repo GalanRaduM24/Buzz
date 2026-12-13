@@ -8,6 +8,7 @@ import { system } from "./prompts.mjs";
 import {
   credential,
   logIssues,
+  validate,
   settings,
   providerError,
   boundedCall,
@@ -123,7 +124,7 @@ export class GeminiStudio {
         "Gemini did not return valid JSON.",
       );
     }
-    const parsed = schema.safeParse(json);
+    const parsed = validate(schema, json);
     if (!parsed.success) logIssues("gemini", parsed.error.issues);
     if (!parsed.success)
       throw new LiveError(

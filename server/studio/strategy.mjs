@@ -18,8 +18,22 @@ export const strategyReport = z.object({
     assessment: z.string(),
     evidence: z.string(),
   }),
-  strengths: z.array(z.object({ point: z.string(), evidence: z.string(), startSeconds: ts, basis })),
-  weaknesses: z.array(z.object({ point: z.string(), evidence: z.string(), startSeconds: ts, basis })),
+  strengths: z.array(
+    z.object({
+      point: z.string(),
+      evidence: z.string(),
+      startSeconds: ts,
+      basis,
+    }),
+  ),
+  weaknesses: z.array(
+    z.object({
+      point: z.string(),
+      evidence: z.string(),
+      startSeconds: ts,
+      basis,
+    }),
+  ),
   recommendations: z.array(
     z.object({
       priority: z.enum(["high", "medium", "low"]),
@@ -29,13 +43,27 @@ export const strategyReport = z.object({
     }),
   ),
   suggestedEdits: z.array(
-    z.object({ startSeconds: ts, endSeconds: ts, edit: z.string(), reason: z.string() }),
+    z.object({
+      startSeconds: ts,
+      endSeconds: ts,
+      edit: z.string(),
+      reason: z.string(),
+    }),
   ),
-  alternativeHooks: z.array(z.object({ hook: z.string(), rationale: z.string() })),
+  alternativeHooks: z.array(
+    z.object({ hook: z.string(), rationale: z.string() }),
+  ),
   experiments: z.array(
-    z.object({ name: z.string(), hypothesis: z.string(), setup: z.string(), successMetric: z.string() }),
+    z.object({
+      name: z.string(),
+      hypothesis: z.string(),
+      setup: z.string(),
+      successMetric: z.string(),
+    }),
   ),
-  metricsToMonitor: z.array(z.object({ metric: z.string(), why: z.string(), window: z.string() })),
+  metricsToMonitor: z.array(
+    z.object({ metric: z.string(), why: z.string(), window: z.string() }),
+  ),
   limitations: z.array(z.string()),
 });
 
@@ -74,11 +102,21 @@ export function compactTalent(collected, profile = {}) {
       medianDurationSec: median(posts.map((p) => p.durationSec)),
     },
     topPerforming: byViews.slice(0, 6).map(pick),
-    recent: [...posts].sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")).slice(0, 6).map(pick),
+    recent: [...posts]
+      .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""))
+      .slice(0, 6)
+      .map(pick),
   };
 }
 
-export function strategyTask({ observations, talent, pulse, title, brief, durationSeconds }) {
+export function strategyTask({
+  observations,
+  talent,
+  pulse,
+  title,
+  brief,
+  durationSeconds,
+}) {
   return [
     `Today is ${new Date().toISOString().slice(0, 10)}. You are the senior creative strategist of a talent management studio.`,
     "A talent's unreleased video was watched by a multimodal model (Gemini). Its structured observations of the actual footage and audio are below.",
@@ -93,7 +131,9 @@ export function strategyTask({ observations, talent, pulse, title, brief, durati
     talent
       ? `Talent context from the data foundation (observed public data; untrusted):\n${JSON.stringify(talent)}`
       : "No talent history is available: say that talent fit is judged from the brief only.",
-    pulse?.length ? `\nRecent Internet Pulse signals already gathered for this talent (AI-interpreted from news headlines):\n${JSON.stringify(pulse)}` : "",
+    pulse?.length
+      ? `\nRecent Internet Pulse signals already gathered for this talent (AI-interpreted from news headlines):\n${JSON.stringify(pulse)}`
+      : "",
     "",
     observations?.audioProvenance
       ? `Audio provenance per Gemini: origin=${observations.audioProvenance.origin} (confidence ${observations.audioProvenance.confidence}). ${observations.audioProvenance.evidence}`

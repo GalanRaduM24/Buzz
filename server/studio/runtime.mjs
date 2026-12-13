@@ -52,12 +52,52 @@ export function canFailover(error) {
     ].includes(error?.code)
   );
 }
-/** Logs which fields failed validation (paths only, never content). */
+/**
+ * Validates provider output against the unchanged schema. Large non-strict
+ * tool schemas sometimes come back with a nested object or array encoded as a
+ * JSON string; decode exactly those fields (where the schema expects an
+ * object/array and got a string) and validate again. Nothing is coerced or
+ * defaulted beyond that.
+ */
+export function validate(schema, input) {
+  let parsed = schema.safeParse(input);
+  for (let pass = 0; !parsed.success && pass < 3; pass++) {
+    let decoded = false;
+    for (const issue of parsed.error.issues) {
+      if (
+        issue.code !== "invalid_type" ||
+        !["object", "array"].includes(issue.expected) ||
+        !issue.path.length
+      )
+        continue;
+      const parent = issue.path.slice(0, -1).reduce((v, k) => v?.[k], input);
+      const key = issue.path.at(-1);
+      if (typeof parent?.[key] !== "string") continue;
+      try {
+        const value = JSON.parse(parent[key]);
+        if (
+          value &&
+          typeof value === "object" &&
+          Array.isArray(value) === (issue.expected === "array")
+        ) {
+          parent[key] = value;
+          decoded = true;
+        }
+      } catch {
+        // Not JSON: leave it, validation reports it.
+      }
+    }
+    if (!decoded) break;
+    parsed = schema.safeParse(input);
+  }
+  return parsed;
+}
+/** Logs which fields failed validation (paths and types only, never content). */
 export function logIssues(provider, issues) {
   console.error(
     `[studio] ${provider} output failed validation: ${issues
       .slice(0, 12)
-      .map((i) => `${i.path.join(".") || "(root)"} ${i.code}`)
+      .map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`)
       .join("; ")}`,
   );
 }

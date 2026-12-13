@@ -16,6 +16,9 @@ import {
   savedStudioAnalyses,
 } from "./adapters";
 import StrategyVerdict, { AssetPreview } from "./StrategyVerdict";
+import { audioOrigin } from "./strategy";
+import StudioCompare from "./StudioCompare";
+import { talentIdFromChannels } from "../pulse/talent";
 import type { Progress } from "./adapters";
 import { creatorApi } from "./api";
 import { topFollowersFor } from "./mock";
@@ -407,6 +410,44 @@ function LlmDetails({ a }: { a: SandboxAnalysis }) {
             <span className="muted">{a.hook.detail}</span>
           </p>
         </section>
+        {a.media && (
+          <section className="bz-sec">
+            <h3>What Gemini saw and heard</h3>
+            <ul className="bz-rows">
+              <li>
+                <span>
+                  <strong>Pacing & narrative</strong>
+                  <span className="muted"> · {a.media.pacing}</span>
+                </span>
+              </li>
+              {a.media.visual && (
+                <li>
+                  <span>
+                    <strong>Visual</strong>
+                    <span className="muted"> · {a.media.visual}</span>
+                  </span>
+                </li>
+              )}
+              {a.media.audio && (
+                <li>
+                  <span>
+                    <strong>Audible</strong>
+                    <span className="muted"> · {a.media.audio}</span>
+                  </span>
+                </li>
+              )}
+              <li>
+                <span>
+                  <strong>Audio origin</strong>
+                  <span className="muted">
+                    {" "}
+                    · {audioOrigin(a.media.audioProvenance)}
+                  </span>
+                </span>
+              </li>
+            </ul>
+          </section>
+        )}
         {a.observations.length > 0 && (
           <section className="bz-sec">
             <h3>Moments that matter</h3>
@@ -789,9 +830,12 @@ export default function Buzz() {
     savedStudioAnalyses(channels, ctl.signal)
       .then((saved) => {
         if (useCreator.getState().channels !== channels) return;
+        const tid = talentIdFromChannels(channels);
         setAnalyses((list) => [
           ...list,
-          ...saved.filter((x) => !list.some((y) => y.id === x.id)),
+          ...saved
+            .filter((x) => !list.some((y) => y.id === x.id))
+            .map((x) => ({ ...x, talentId: tid })),
         ]);
         setOpenId((id) => id ?? saved[0]?.id ?? null);
       })
@@ -801,6 +845,15 @@ export default function Buzz() {
     return () => ctl.abort();
   }, [mode, channels, setAnalyses]);
   const open = analyses.find((a) => a.id === openId);
+  // Comparison: only this talent's analyses that carry a Studio strategy.
+  const talentId = talentIdFromChannels(channels);
+  const comparable = analyses.filter(
+    (a) => a.strategy && a.talentId === talentId,
+  );
+  const [pair, setPair] = useState<[string?, string?]>([]);
+  const [comparing, setComparing] = useState(false);
+  const pairA = comparable.find((a) => a.id === pair[0]);
+  const pairB = comparable.find((a) => a.id === pair[1]);
   const resultRef = useRef<HTMLDivElement>(null);
   const idea = media?.kind === "image" || ideaOnly;
 
@@ -882,8 +935,10 @@ export default function Buzz() {
         useCreator.getState().channels !== channels
       )
         return;
+      setComparing(false);
       show({
         ...a,
+        talentId: talentIdFromChannels(channels),
         mode: idea ? "concept" : "video",
         thumbnail:
           thumbnail ??
@@ -1076,7 +1131,10 @@ export default function Buzz() {
                 key={a.id}
                 className={a.id === open?.id ? "active" : ""}
                 aria-current={a.id === open?.id ? "true" : undefined}
-                onClick={() => setOpenId(a.id)}
+                onClick={() => {
+                  setComparing(false);
+                  setOpenId(a.id);
+                }}
               >
                 <strong>{a.legacy?.score ?? a.score ?? "–"}</strong>
                 <span>{a.source.name}</span>
@@ -1097,32 +1155,75 @@ export default function Buzz() {
           feedback.
         </p>
         <AudienceTests />
-        {analyses.length > 1 && (
+        {comparable.length > 1 && (
           <div className="ns-variant-comparison">
-            <h2>Recent comparisons</h2>
-            <p>Separate analyses, not a controlled A/B test.</p>
-            {analyses.slice(0, 3).map((a) => (
-              <p key={a.id}>
-                <strong>{a.source.name}</strong> ·{" "}
-                {a.score ?? a.legacy?.score ?? "Score unavailable"} / 100 ·{" "}
-                {a.provenance === "demo" ? "Demo" : "AI estimate"}
-              </p>
+            <h2>Compare variants</h2>
+            <p>
+              Two saved analyses of this talent, side by side. An AI assessment,
+              not an audience A/B test.
+            </p>
+            {(["A", "B"] as const).map((v, i) => (
+              <label className="field-label" key={v}>
+                Variant {v}
+                <select
+                  value={pair[i] ?? ""}
+                  onChange={(e) =>
+                    setPair((p) =>
+                      i ? [p[0], e.target.value] : [e.target.value, p[1]],
+                    )
+                  }
+                >
+                  <option value="">Choose an analysis</option>
+                  {comparable.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.source.name} · {x.strategy!.verdict.aiScore}/100 ·{" "}
+                      {new Date(x.createdAt).toLocaleDateString()}
+                    </option>
+                  ))}
+                </select>
+              </label>
             ))}
+            <Button
+              type="button"
+              disabled={!pairA || !pairB || pairA === pairB}
+              onClick={() => {
+                setComparing(true);
+                setTimeout(
+                  () =>
+                    resultRef.current?.scrollIntoView({
+                      behavior: reducedMotion() ? "auto" : "smooth",
+                      block: "start",
+                    }),
+                  60,
+                );
+              }}
+            >
+              Compare A and B
+            </Button>
           </div>
         )}
       </aside>
       <div ref={resultRef} className="bz-anchor">
         <AnimatePresence mode="wait">
-          {open && (
-            <motion.div
-              key={open.id}
-              initial={{ opacity: 0, y: 16, filter: "blur(5px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <Result a={open} />
-            </motion.div>
+          {comparing && pairA && pairB ? (
+            <StudioCompare
+              key={`${pairA.id}:${pairB.id}`}
+              a={pairA}
+              b={pairB}
+              onClose={() => setComparing(false)}
+            />
+          ) : (
+            open && (
+              <motion.div
+                key={open.id}
+                initial={{ opacity: 0, y: 16, filter: "blur(5px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <Result a={open} />
+              </motion.div>
+            )
           )}
         </AnimatePresence>
       </div>

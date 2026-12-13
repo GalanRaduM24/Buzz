@@ -95,9 +95,15 @@ export function strategyTask({ observations, talent, pulse, title, brief, durati
       : "No talent history is available: say that talent fit is judged from the brief only.",
     pulse?.length ? `\nRecent Internet Pulse signals already gathered for this talent (AI-interpreted from news headlines):\n${JSON.stringify(pulse)}` : "",
     "",
+    observations?.audioProvenance
+      ? `Audio provenance per Gemini: origin=${observations.audioProvenance.origin} (confidence ${observations.audioProvenance.confidence}). ${observations.audioProvenance.evidence}`
+      : "Audio provenance was not assessed: treat the origin of any audio (live vs. soundtrack) as unknown.",
+    "",
     "Rules:",
     "- Personalise: every recommendation's whyForThisTalent must refer to this talent's identity, recent content, measured history (e.g. top-performing titles, median views, typical duration) or Pulse signals. If the context does not support it, say it is a general best practice.",
     "- basis: 'observed' only for facts present in the Gemini observations; 'judgment' for your creative assessment; 'hypothesis' for predictions about audience behaviour.",
+    "- Grounding: an observation Gemini marks as uncertain, or any claim about audio origin that is not 'live_capture' with medium/high confidence, must not be presented as fact. Do not call vocals live or the performer's own voice unless established; if it matters, recommend verifying it (e.g. confirm the audio source before publishing) instead of building on it.",
+    "- Every strength, weakness and recommendation must trace to a specific Gemini observation or to the talent context; do not introduce new facts about the video.",
     "- startSeconds/endSeconds only when the observations give a timestamp; otherwise null. Never exceed the duration.",
     "- verdict.aiScore (0-100) is your AI assessment of readiness, not a measurement. Never state expected views, measured retention, real audience feedback or virality.",
     "- Give 3-5 strengths, 3-5 weaknesses, 4-6 prioritised recommendations, 2-6 concrete suggested edits, exactly 3 alternative hooks for the first 3 seconds, 2-3 publication experiments (e.g. thumbnail/title A/B, hook variants, posting window, Shorts cut) and 4-6 metrics to monitor after publishing.",

@@ -287,6 +287,28 @@ export interface SandboxAnalysis {
   /** Talent-aware Claude strategy over the Gemini observations (LIVE). */
   strategy?: import("./strategy").StudioStrategy;
   strategyError?: string;
+  /** Gemini's structured read of the footage and audio (LIVE). */
+  media?: {
+    structure: string;
+    topic: string;
+    pacing: string;
+    visual: string | null;
+    audio: string | null;
+    audioProvenance?: {
+      heard: string;
+      origin:
+        | "live_capture"
+        | "soundtrack_or_overlay"
+        | "voiceover"
+        | "mixed"
+        | "undetermined"
+        | "no_audio";
+      evidence: string;
+      confidence: "low" | "medium" | "high";
+    } | null;
+  };
+  /** Talent the analysis belongs to (channel-derived id). */
+  talentId?: string;
   /** Set when reopened from the server: generated earlier, no new AI call. */
   savedAt?: string;
   thumbnail?: string;

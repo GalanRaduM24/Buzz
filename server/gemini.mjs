@@ -606,7 +606,11 @@ export class Gemini {
         "Watch the supplied video. Analyze structure, topic, format, opening, narrative, pacing, visuals, audible content, strong moments and timestamped hotspots. " +
           "Label retention risks as predictions, never measured retention. Do not output view forecasts, audience percentages or arbitrary virality scores. " +
           "Separate audience-fit hypotheses from footage observations. Give concrete evidence, explanation, improvement and uncertainty per insight. " +
-          "Use null for unverified timestamps or modalities and propose useful human testing questions.",
+          "Use null for unverified timestamps or modalities and propose useful human testing questions. " +
+          "Audio grounding: in audioContent and audioProvenance.heard describe only what is audible (speech, sung vocals, instruments, genre, levels, crowd noise). " +
+          "Treat where the audio comes from as a separate inference in audioProvenance.origin: claim live_capture only when the audio is visibly synchronised with on-screen mouths or instruments and has live-room characteristics; " +
+          "a polished or electronic track over performance footage may be a soundtrack, overlay or lip-sync. If sync cannot be verified, use 'undetermined' and say why in evidence. " +
+          "Never describe vocals as live or as the performer's own voice unless that is established. Observations about the audio must not depend on an assumed origin.",
         {
           audienceContext: input.audienceContext,
           durationSeconds: asset?.duration_seconds,

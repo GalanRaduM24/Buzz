@@ -641,6 +641,14 @@ function sandboxFromLive(
     provenance: "gemini",
     model: out.models.join(", "),
     strategy: extra.strategy,
+    media: {
+      structure: r.structure,
+      topic: r.topicAndFormat,
+      pacing: r.narrativeAndPacing,
+      visual: r.visualContent,
+      audio: r.audioContent,
+      audioProvenance: r.audioProvenance ?? null,
+    },
     strategyError: extra.strategyError,
     score: extra.strategy?.verdict.aiScore,
     partial: r.status === "insufficient_data" || Boolean(out.groundingError),
@@ -905,29 +913,6 @@ export const liveCreatorAdapter: CreatorAdapter = {
 // Outside LIVE, every creator is analysed by the studio LLM configured on
 // the server (AI_PROVIDER). Sample data is used only for the Selly demo
 // channels while no LLM is configured; a real creator never gets fixtures.
-async function pick(channels: Channel[]): Promise<CreatorAdapter> {
-  if (
-    useMode.getState().mode === "demo" &&
-    channels.length &&
-    isSellyChannels(channels)
-  )
-    return demoCreatorAdapter;
-  const status = await studioStatus();
-  if (status?.configured) return studioAdapter;
-  if (channels.length && isSellyChannels(channels)) return demoCreatorAdapter;
-  throw unconfigured(status);
-}
-
-const studioOrDemoAdapter: CreatorAdapter = {
-  overview: async (channels, on, signal) =>
-    (await pick(channels)).overview(channels, on, signal),
-  posts: async (channels, signal) =>
-    (await pick(channels)).posts(channels, signal),
-  analyzeMedia: async (input, on, signal) =>
-    (await pick(input.channels)).analyzeMedia(input, on, signal),
-  pulse: async (query, channels, on, signal) =>
-    (await pick(channels)).pulse(query, channels, on, signal),
-};
 
 // LIVE research always uses the selected server reasoning provider. Media goes to Gemini.
 const liveOrClaudeAdapter: CreatorAdapter = {
@@ -956,30 +941,6 @@ export function enableSamplePreview() {
   // Explicit opt-in; restricted to the existing Selly fixture in DEMO mode.
   sessionStorage.setItem("buzz-sample-preview", "selly");
 }
-export const creatorAdapter = (): CreatorAdapter => {
-  if (useMode.getState().mode === "live") return liveOrClaudeAdapter;
-  if (sessionStorage.getItem("buzz-sample-preview") === "selly")
-    return {
-      overview: (channels, on, signal) =>
-        (isSellyChannels(channels)
-          ? demoCreatorAdapter
-          : studioOrDemoAdapter
-        ).overview(channels, on, signal),
-      posts: (channels, signal) =>
-        (isSellyChannels(channels)
-          ? demoCreatorAdapter
-          : studioOrDemoAdapter
-        ).posts(channels, signal),
-      analyzeMedia: (input, on, signal) =>
-        (isSellyChannels(input.channels)
-          ? demoCreatorAdapter
-          : studioOrDemoAdapter
-        ).analyzeMedia(input, on, signal),
-      pulse: (query, channels, on, signal) =>
-        (isSellyChannels(channels)
-          ? demoCreatorAdapter
-          : studioOrDemoAdapter
-        ).pulse(query, channels, on, signal),
-    };
-  return studioOrDemoAdapter;
-};
+export const creatorAdapter = (): CreatorAdapter =>
+  // DEMO always uses fixtures: it never reaches a paid model.
+  useMode.getState().mode === "live" ? liveOrClaudeAdapter : demoCreatorAdapter;

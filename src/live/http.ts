@@ -3,6 +3,12 @@
 // every other credential stay on the server; the browser only holds the
 // opaque bearer token issued to this user.
 import type { LiveErrorBody, LiveJob } from "./contract";
+import { useMode } from "./mode";
+
+// Endpoints that spend paid inference. DEMO must never reach them, whatever
+// code path asks: this guard sits under every adapter and component.
+const PAID =
+  /^\/(studio\/(creator|hitlab|pulse)|creators\/analyze|content\/analyze|hitlab\/analyze|pulse\/scan|reviews\/[^/]+\/assess)(\?|$)/;
 
 export const API_BASE = (
   import.meta.env.VITE_API_BASE_URL || "/api/live"
@@ -89,6 +95,12 @@ export async function request<T>(
     signal?: AbortSignal;
   } = {},
 ): Promise<T> {
+  if (useMode.getState().mode !== "live" && PAID.test(path))
+    throw new ApiError(
+      "validation",
+      "DEMO uses sample data only. Switch to LIVE to run AI analysis.",
+      { retryable: false },
+    );
   const headers: Record<string, string> = {
     Accept: "application/json",
     ...init.headers,

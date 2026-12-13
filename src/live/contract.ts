@@ -96,6 +96,9 @@ export interface LiveHitlabOutput {
   narrativeAndPacing: string;
   visualContent: string | null;
   audioContent: string | null;
+  audioProvenance?: NonNullable<
+    import("../creator/types").SandboxAnalysis["media"]
+  >["audioProvenance"];
   existingAudienceFit: string | null;
   potentialNewAudiences: string[];
   audienceMismatch: string[];

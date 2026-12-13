@@ -62,3 +62,22 @@ export interface PulseHint {
   action: string;
 }
 export const recentPulse = new Map<string, PulseHint[]>();
+
+const originLabel = {
+  live_capture: "Live capture",
+  soundtrack_or_overlay: "Soundtrack or overlay",
+  voiceover: "Voice-over",
+  mixed: "Mixed sources",
+  undetermined: "Undetermined",
+  no_audio: "No audio",
+} as const;
+/** Audio origin is an inference, kept apart from what is audible. */
+export function audioOrigin(
+  p?: NonNullable<
+    import("./types").SandboxAnalysis["media"]
+  >["audioProvenance"],
+) {
+  return p
+    ? `${originLabel[p.origin]} (inferred, ${p.confidence} confidence) — ${p.evidence}`
+    : "Not assessed in this analysis: whether the audio is live or a soundtrack is unknown.";
+}

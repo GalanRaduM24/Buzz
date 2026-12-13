@@ -57,8 +57,9 @@ export class ClaudeStudio {
         name: "submit_report",
         description:
           "Submit the final report. Call it exactly once, after the research, with every field filled.",
-        // Strict where the API can compile the schema (the Overview report
-        // is too large for strict grammar); zod validates either way.
+        // Strict where the API can compile the schema. The Overview grammar
+        // is rejected as too large even within the union limit, so it is
+        // validated here and corrected once; zod validates either way.
         ...(strict ? { strict: true } : {}),
         input_schema: jsonSchema(schema),
       },
@@ -128,8 +129,7 @@ export class ClaudeStudio {
         if (parsed.success) return { data: parsed.data, model: message.model };
         logIssues("claude", parsed.error.issues, call.input);
         // The schema is too large for strict tools, so validate here and let
-        // Claude fix the specific fields once, unless a fallback provider
-        // will take the second attempt instead.
+        // Claude fix the specific fields once before any failover.
         if (!correct || corrections++ >= 1)
           throw new LiveError(
             502,

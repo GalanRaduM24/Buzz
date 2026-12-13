@@ -82,14 +82,15 @@ export function createLiveServer(options = {}) {
   route("POST", "/data/creator", "creator", ({ user, data }) =>
     publicData.retrieve(user, publicData.connect(user, data.channels), data), dataInput);
 
+  const userFor = (request) => identify(db, /^Bearer ([\w-]+)$/i.exec(request.headers.authorization ?? "")?.[1]);
   const collectedFor = (request, channels) => {
-    const user = identify(db, /^Bearer ([\w-]+)$/i.exec(request.headers.authorization ?? "")?.[1]);
+    const user = userFor(request);
     return user?.role === "creator" ? publicData.context(user, channels) : null;
   };
   // Existing Studio access is preserved; only authenticated creators receive persisted talent context.
   route("POST", "/studio/creator", "public", async ({ request, data, url }) => {
     const collected = collectedFor(request, data.channels);
-    const result = await studio.creator({ ...data, collected }, url.searchParams.get("refresh") === "1");
+    const result = await studio.creator({ ...data, collected, owner: collected ? userFor(request)?.id : undefined }, url.searchParams.get("refresh") === "1");
     if (collected) db.run("INSERT INTO public_insights VALUES (?,?,?) ON CONFLICT(talent_id) DO UPDATE SET generated_at=excluded.generated_at,payload=excluded.payload",
       collected.talent.id, result.meta.generatedAt, JSON.stringify(result));
     return result;

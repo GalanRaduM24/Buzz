@@ -235,3 +235,112 @@ test("creator reports allow unknown sample metrics and reject impossible percent
   data.posts[0].sentiment = { positive: 200, neutral: 0, negative: 0 };
   assert.equal(creatorReport.safeParse(data).success, false);
 });
+
+// Reproduces the LIVE failure: every audience segment without `platforms`.
+const segment = (name) => ({
+  name,
+  platforms: ["youtube"],
+  kind: "observed",
+  share: null,
+  growth: null,
+  detail: "Evidence.",
+});
+const flatReport = () => ({
+  status: "ok",
+  name: "Creator",
+  role: "Romanian singer",
+  asOf: "13 Dec 2026",
+  channels: [
+    { platform: "youtube", handle: "creator", followers: null, source: null },
+  ],
+  mainAudience: [segment("a"), segment("b"), segment("c")],
+  emergingAudience: [segment("d"), segment("e")],
+  discussions: [],
+  views: [],
+  viewsNote: "Not found.",
+  reactions: [],
+  reactionsNote: "Coverage tone.",
+  conclusion: "Grounded.",
+  tips: [],
+  sources: [],
+  posts: [],
+});
+const withoutPlatforms = () => {
+  const r = flatReport();
+  for (const seg of [...r.mainAudience, ...r.emergingAudience])
+    delete seg.platforms;
+  return r;
+};
+const answer = (input) => ({
+  finalMessage: async () => ({
+    model: "claude-test",
+    stop_reason: "tool_use",
+    content: [{ type: "tool_use", name: "submit_report", id: "r", input }],
+  }),
+});
+test("Claude corrects omitted fields once before any failover", async () => {
+  const s = new Studio(env);
+  const sent = [];
+  s.claude.client.messages.stream = (r) => {
+    sent.push(structuredClone(r));
+    return answer(sent.length === 1 ? withoutPlatforms() : flatReport());
+  };
+  s.gemini.run = async () => assert.fail("Gemini must not be called");
+  const r = await s.creator({ channels });
+  assert.equal(sent.length, 2);
+  const feedback = sent[1].messages.at(-1).content[0];
+  assert.equal(feedback.is_error, true);
+  assert.match(feedback.content, /mainAudience\.0\.platforms/);
+  assert.match(feedback.content, /emergingAudience\.1\.platforms/);
+  assert.equal(r.meta.provider, "claude");
+  assert.deepEqual(r.overview.mainAudience[0].platforms, ["youtube"]);
+  const { creatorReport } = await import("./schema.mjs");
+  const { meta, ...report } = r;
+  assert.ok(meta && creatorReport.safeParse(report).success);
+});
+test("missing fields are never filled in; Gemini cooldown honours retryDelay", async () => {
+  const s = new Studio(env);
+  let claudeCalls = 0;
+  s.claude.client.messages.stream = () => {
+    claudeCalls++;
+    return answer(withoutPlatforms());
+  };
+  let geminiCalls = 0;
+  s.gemini.run = async () => {
+    geminiCalls++;
+    throw providerError(
+      { status: 429, message: '{"error":{"details":[{"retryDelay":"37s"}]}}' },
+      "gemini",
+    );
+  };
+  await assert.rejects(
+    () => s.creator({ channels }),
+    (e) =>
+      e.code === "LLM_ALL_PROVIDERS_FAILED" &&
+      e.details.attempts[0].code === "LLM_INVALID_OUTPUT" &&
+      e.details.retryAfterSeconds === 37,
+  );
+  assert.equal(claudeCalls, 2);
+  assert.equal(geminiCalls, 1);
+  // Gemini is cooling down for its own retryDelay: not called again.
+  await assert.rejects(() => s.creator({ channels }, true));
+  assert.equal(geminiCalls, 1);
+});
+test("cached Overview reports are scoped per account and talent", async () => {
+  const s = new Studio(env);
+  let calls = 0;
+  s.claude.run = async () => {
+    calls++;
+    return { data: { status: "ok" }, model: "claude-test" };
+  };
+  const collected = { talent: { id: "shared-roster-talent" } };
+  await s.creator({ channels, collected, owner: "account-a" });
+  await s.creator({ channels, collected, owner: "account-a" });
+  await s.creator({ channels, collected, owner: "account-b" });
+  await s.creator({
+    channels,
+    collected: { talent: { id: "other-talent" } },
+    owner: "account-a",
+  });
+  assert.equal(calls, 3);
+});

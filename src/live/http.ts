@@ -59,7 +59,11 @@ try {
 } catch {
   token = null;
 }
+let session = 0;
+/** Changes whenever the signed-in account changes; scopes browser caches. */
+export const sessionEpoch = () => session;
 export function setToken(t: string | null) {
+  if (t !== token) session++;
   token = t;
   try {
     if (t) sessionStorage.setItem(TOKEN_KEY, t);

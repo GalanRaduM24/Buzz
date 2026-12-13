@@ -3,6 +3,8 @@ import { motion } from "motion/react";
 import { useMode } from "./mode";
 import type { DataMode } from "./mode";
 import { request } from "./http";
+import { updateStudioStatus } from "../creator/studio";
+import { useResearch, go } from "../research/state";
 import type { LiveHealth } from "./contract";
 
 export function useLiveHealth() {
@@ -16,12 +18,15 @@ export function useLiveHealth() {
       try {
         const h = await request<LiveHealth>("/health");
         if (cancelled) return;
+        if (h.studio) updateStudioStatus(h.studio);
         if (h.status !== "ok")
           setHealth("down", "The live service reports a problem.");
-        else if (h.gemini !== "configured")
+        else if (!h.studio?.configured || h.gemini !== "configured")
           setHealth(
             "degraded",
-            "Connected, but Gemini isn't configured on the server. AI analysis will fail; bounties still work.",
+            !h.studio?.configured
+              ? "The reasoning provider is not configured. Talent intelligence and Pulse are unavailable."
+              : "Gemini is not configured. Reasoning is available; video and image analysis are unavailable.",
           );
         else setHealth("ok", `Connected · ${h.models.join(", ")}`);
       } catch (e) {
@@ -54,7 +59,12 @@ export default function ModeSwitch() {
           key={m}
           role="radio"
           aria-checked={mode === m}
-          onClick={() => mode !== m && setMode(m)}
+          onClick={() => {
+            if (mode === m) return;
+            setMode(m);
+            if (m === "live" && useResearch.getState().session?.demo)
+              go("auth/signin");
+          }}
         >
           {mode === m && (
             <motion.span layoutId="mode-pill" className="hl-mode-pill" />

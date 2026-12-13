@@ -12,7 +12,7 @@
     "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
     "format": "prettier --write src tests *.ts *.json index.html README.md",
     "format:check": "prettier --check src tests *.ts *.json index.html README.md",
-    "live": "node --env-file-if-exists=.env server/index.mjs",
+    "live": "node --watch --env-file-if-exists=.env server/index.mjs",
     "live:pilot": "node --env-file-if-exists=.env server/admin.mjs pilot",
     "live:admin": "node --env-file-if-exists=.env server/admin.mjs",
     "live:probe": "node --env-file-if-exists=.env server/gemini-probe.mjs",

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { setToken } from "../live/http";
 import type {
   Assignment,
   Experiment,
@@ -164,6 +165,7 @@ export const useResearch = create<State>((set, get) => ({
   },
   logout: () => {
     const s = get();
+    setToken(null);
     try {
       sessionStorage.removeItem("hitlab-live-session");
       sessionStorage.removeItem("hitlab-live-token");

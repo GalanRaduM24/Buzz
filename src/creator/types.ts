@@ -127,7 +127,7 @@ export interface PostComment {
   id: string;
   author: string;
   text: string;
-  sentiment: Sentiment;
+  sentiment?: Sentiment;
   likes: number;
 }
 

@@ -23,13 +23,13 @@ const segment = z.object({
     .number()
     .nullable()
     .describe(
-      "Percent of the audience, 0-100. Give your best estimate from the evidence (kind 'estimate'); null only if the creator is unknown.",
+      "Audience percentage only when a source or a concrete sample supports it. Otherwise null; do not guess.",
     ),
   growth: z
     .number()
     .nullable()
     .describe(
-      "Estimated percent change over ~90 days, from follower/view trends and coverage. null only if nothing points either way.",
+      "Growth over 90 days only when comparable dated evidence supports it; otherwise null.",
     ),
   detail: z.string().describe("One sentence with the concrete evidence."),
   platforms: z.array(platform),
@@ -312,6 +312,11 @@ export const input = {
   creator: z.object({ channels: z.array(channelInput).min(1).max(8) }),
   hitlab: z
     .object({
+      image: z
+        .string()
+        .max(14 * 1024 * 1024)
+        .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/)
+        .optional(),
       // No link = a video idea that is not filmed yet.
       link: z.string().url().max(500).optional(),
       title: z.string().max(200).default(""),
@@ -319,7 +324,10 @@ export const input = {
       context: z.string().max(3000).default(""),
       channels: z.array(channelInput).max(8).default([]),
     })
-    .refine((v) => v.link || v.context, "Send a link or describe the idea."),
+    .refine(
+      (v) => v.link || v.context || v.image,
+      "Send a link or describe the idea.",
+    ),
   pulse: z.object({
     query: z.string().min(2).max(300),
     channels: z.array(channelInput).max(8).default([]),

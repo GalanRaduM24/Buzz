@@ -110,7 +110,7 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
         </header>
         {mode === "live" && (
           <Disclosure
-            summary="Analyse a post with Gemini"
+            summary="Analyse a post"
             defaultOpen={!posts.length}
           >
             <AnalyzePost />

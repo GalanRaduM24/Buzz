@@ -197,7 +197,7 @@ test("without a configured LLM a real creator gets an error, never sample data",
 });
 
 test("Buzz sends a clip or an idea to the configured LLM", async ({ page }) => {
-  const sent: { link?: string; context?: string }[] = [];
+  const sent: { link?: string; context?: string; image?: string }[] = [];
   await page.route("**/api/live/health", (r) =>
     json(r, 200, {
       status: "ok",
@@ -254,6 +254,7 @@ test("Buzz sends a clip or an idea to the configured LLM", async ({ page }) => {
   await expect(page.getByText("Open on the stake.")).toBeVisible();
   await expect(page.locator(".bz-metrics")).toHaveCount(0);
   expect(sent[0].link).toBeUndefined();
+  expect(sent[0].image).toMatch(/^data:image\/png;base64,/);
   expect(sent[0].context).toContain("give up my phone");
   await page
     .getByRole("button", { name: "Write an idea", exact: true })
@@ -270,4 +271,94 @@ test("Buzz sends a clip or an idea to the configured LLM", async ({ page }) => {
   await expect(page.locator(".bz-recent button")).toHaveCount(2);
   expect(sent[1].link).toBeUndefined();
   expect(sent[1].context).toContain("objects in my kitchen");
+});
+
+test("Live sign-in preserves channels, real research and mode boundaries", async ({
+  page,
+}) => {
+  let researchCalls = 0;
+  await page.route("**/api/live/health", (r) =>
+    json(r, 200, {
+      status: "ok",
+      gemini: "configured",
+      models: ["gemini-3.6-flash"],
+      studio: {
+        provider: "claude",
+        configured: true,
+        model: "claude-sonnet-5-5",
+        multimodal: {
+          provider: "gemini",
+          configured: true,
+          model: "gemini-3.6-flash",
+        },
+      },
+    }),
+  );
+  await page.route("**/api/live/session", (r) =>
+    json(r, 200, {
+      id: "live-test-creator",
+      displayName: "Live Creator",
+      role: "creator",
+      seeded: false,
+    }),
+  );
+  await page.route("**/api/live/studio/creator**", (r) => {
+    researchCalls++;
+    return json(r, 200, report);
+  });
+  await addChannel(page, "https://www.youtube.com/@realcreator");
+  await expect(page.locator(".ns-talent-trigger strong")).toHaveText(
+    "Real Creator",
+  );
+  await page.getByRole("radio", { name: "LIVE", exact: true }).click();
+  await expect(page.getByLabel("Access token")).toBeVisible();
+  await page.getByLabel("Access token").fill("test-live-token");
+  await page
+    .getByRole("button", { name: "Sign in to LIVE", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Summary", level: 1, exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".ns-talent-trigger strong")).toHaveText(
+    "Real Creator",
+  );
+  await expect(page.getByText("Demo data", { exact: true })).toHaveCount(0);
+  expect(researchCalls).toBe(1);
+  await page
+    .getByRole("navigation", { name: "Analytical sections" })
+    .getByRole("link", { name: "Internet Pulse", exact: true })
+    .click();
+  await page.route("**/api/live/studio/pulse", (r) =>
+    json(r, 200, {
+      meta,
+      story: { headline: "Source-backed conversation", dek: "Research" },
+      conclusion: "Public sources reviewed.",
+      reaction: null,
+      observations: [],
+      narratives: [
+        {
+          title: "Album",
+          summary: "Public release announcement",
+          share: null,
+          evidence: [
+            {
+              source: "Publisher",
+              url: "https://example.com/album",
+              excerpt: "Release announcement",
+              at: null,
+            },
+          ],
+        },
+      ],
+      momentum: [],
+      signals: [],
+      opportunities: [],
+      risks: [],
+      recommendations: [],
+    }),
+  );
+  await page.getByRole("button", { name: "Run now", exact: true }).click();
+  await expect(
+    page.getByText("Source-backed conversation", { exact: true }),
+  ).toBeVisible();
 });

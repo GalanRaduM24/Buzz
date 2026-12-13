@@ -5,19 +5,33 @@ import { GoogleGenAI } from "@google/genai";
 import { LiveError } from "../errors.mjs";
 import { jsonSchema } from "./schema.mjs";
 import { system } from "./prompts.mjs";
+import {
+  credential,
+  settings,
+  providerError,
+  boundedCall,
+} from "./runtime.mjs";
 
 export class GeminiStudio {
   constructor(env = process.env) {
     this.name = "gemini";
     this.model = env.GEMINI_MODEL?.trim() || "gemini-3.6-flash";
-    const key = env.GEMINI_API_KEY?.trim();
+    const key = credential(env.GEMINI_API_KEY);
+    this.timeoutMs = settings(env).timeoutMs;
     this.configured = Boolean(key);
     this.client = key
-      ? new GoogleGenAI({ apiKey: key, httpOptions: { timeout: 5 * 60_000 } })
+      ? new GoogleGenAI({
+          apiKey: key,
+          httpOptions: {
+            timeout: this.timeoutMs,
+            retryOptions: { attempts: 1 },
+          },
+        })
       : null;
   }
 
-  async run(task, schema) {
+  async run(task, schema, { image, research = !image } = {}) {
+    const signal = AbortSignal.timeout(this.timeoutMs);
     if (!this.client)
       throw new LiveError(
         503,
@@ -29,11 +43,31 @@ export class GeminiStudio {
     const call = (config) =>
       this.client.models.generateContent({
         model: this.model,
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        contents: [
+          {
+            role: "user",
+            parts: [
+              ...(image
+                ? [
+                    {
+                      inlineData: {
+                        mimeType: image.mimeType,
+                        data: image.data,
+                      },
+                    },
+                  ]
+                : []),
+              { text: prompt },
+            ],
+          },
+        ],
         config: {
-          systemInstruction: system,
-          maxOutputTokens: 32768,
-          tools: [{ googleSearch: {} }],
+          systemInstruction: research
+            ? system
+            : "Inspect only the supplied image and concept. Separate visible observations from creative hypotheses. Never invent audience metrics, sources, comments or measured performance. Say which modalities were not supplied.",
+          maxOutputTokens: 10000,
+          abortSignal: signal,
+          ...(research ? { tools: [{ googleSearch: {} }] } : {}),
           ...config,
         },
       });
@@ -41,16 +75,27 @@ export class GeminiStudio {
     try {
       // Newer Gemini models accept a response schema together with Search;
       // older ones reject the combination, so fall back to JSON-in-text.
-      response = await call({
-        responseMimeType: "application/json",
-        responseJsonSchema: shape,
-      });
+      response = await boundedCall(
+        () =>
+          call({
+            responseMimeType: "application/json",
+            responseJsonSchema: shape,
+          }),
+        signal,
+      );
     } catch (error) {
-      if (Number(error.status) !== 400) throw providerError(error);
+      if (
+        Number(error.status) !== 400 ||
+        !research ||
+        !/schema|response.*(json|mime)|structured|google.?search|grounding/i.test(
+          String(error.message),
+        )
+      )
+        throw providerError(error, "gemini");
       try {
-        response = await call({});
+        response = await boundedCall(() => call({}), signal);
       } catch (retryError) {
-        throw providerError(retryError);
+        throw providerError(retryError, "gemini");
       }
     }
     const text = (response.text ?? "")
@@ -78,32 +123,4 @@ export class GeminiStudio {
       );
     return { data: parsed.data, model: response.modelVersion || this.model };
   }
-}
-
-function providerError(error) {
-  if (error instanceof LiveError) return error;
-  const status = Number(error.status ?? error.code);
-  if (status === 429)
-    return new LiveError(
-      429,
-      "LLM_RATE_LIMITED",
-      "Gemini rate limited the request. Retry later.",
-    );
-  if ([401, 403, 404].includes(status))
-    return new LiveError(
-      503,
-      "LLM_ACCESS",
-      "Gemini rejected the API key or the configured model is unavailable.",
-    );
-  if (
-    error.name === "TimeoutError" ||
-    error.name === "AbortError" ||
-    status === 504
-  )
-    return new LiveError(504, "LLM_TIMEOUT", "Gemini timed out. Retry later.");
-  return new LiveError(
-    502,
-    "LLM_FAILED",
-    "Gemini could not complete this request.",
-  );
 }

@@ -13,19 +13,20 @@ import { input as studioInput } from "./studio/schema.mjs";
 const maxJsonBytes = 1024 * 1024;
 
 function send(response, status, data) {
+  if(status===429)response.setHeader("Retry-After", String(data.error?.details?.retryAfterSeconds??60));
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
   response.end(JSON.stringify({ mode: "live", ...data }));
 }
 
-async function body(request, schema) {
+async function body(request, schema, limit = maxJsonBytes) {
   require(request.headers["content-type"]?.split(";")[0].trim().toLowerCase() === "application/json",
     415, "EXPECTED_JSON", "Send an application/json request body.");
-  require(Number(request.headers["content-length"] ?? 0) <= maxJsonBytes, 413, "BODY_TOO_LARGE", "The JSON body exceeds 1 MiB.");
+  require(Number(request.headers["content-length"] ?? 0) <= limit, 413, "BODY_TOO_LARGE", "The JSON body exceeds the allowed size.");
   const chunks = [];
   let size = 0;
   for await (const chunk of request.iterator({ destroyOnReturn: false })) {
     size += chunk.length;
-    require(size <= maxJsonBytes, 413, "BODY_TOO_LARGE", "The JSON body exceeds 1 MiB.");
+    require(size <= limit, 413, "BODY_TOO_LARGE", "The JSON body exceeds the allowed size.");
     chunks.push(chunk);
   }
   let json;
@@ -53,7 +54,7 @@ export function createLiveServer(options = {}) {
   } = options;
   const workflow = new Workflow(db);
   const media = new Media(db, options.mediaDirectory);
-  const jobs = new Jobs(db, workflow, gemini);
+  const jobs = new Jobs(db, workflow, gemini, studio);
   const routes = [];
   function route(method, path, role, action, schema, status = 200) {
     routes.push({ method, regex: new RegExp(`^/api/live${path.replace(":id", "([^/]+)")}/?$`), role, action, schema, status });
@@ -61,7 +62,8 @@ export function createLiveServer(options = {}) {
 
   route("GET", "/health", "public", () => ({
     status: "ok", gemini: gemini.ready() ? "configured" : "unconfigured",
-    models: gemini.ready() ? [...new Set([gemini.model, gemini.fastModel])] : [],
+    models: gemini.ready() ? [...new Set([gemini.model, gemini.fastModel, gemini.videoModel].filter(Boolean))] : [],
+    videoModel: gemini.videoModel,
     studio: studio.status(),
   }));
 
@@ -155,7 +157,7 @@ export function createLiveServer(options = {}) {
         require(user, 401, "AUTH_REQUIRED", "A valid live bearer token is required.");
         require(selected.role === "any" || user.role === selected.role, 403, "FORBIDDEN", "This live account cannot perform that action.");
       }
-      const data = selected.schema && await body(request, selected.schema);
+      const data = selected.schema && await body(request, selected.schema, url.pathname === "/api/live/studio/hitlab" ? 15 * 1024 * 1024 : maxJsonBytes);
       const result = await selected.action({ user, resourceId, url, request, response, data });
       if (!response.headersSent) send(response, selected.status, { data: result });
     } catch (error) {

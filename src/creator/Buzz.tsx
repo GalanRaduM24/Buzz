@@ -27,7 +27,7 @@ import { conceptSteps, sandboxSteps } from "./api";
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const VIDEO_TYPES = ["video/mp4"];
 const MAX_IMAGE_MB = 10;
-const MAX_VIDEO_MB = 500;
+const MAX_VIDEO_MB = 250;
 const MIN_DESCRIPTION = 20;
 
 type Verdict = "publish" | "fix" | "hold";
@@ -691,7 +691,7 @@ function Dropzone({
               paste a link
             </span>
             <span className="small muted">
-              MP4 up to 500 MB · PNG, JPG or WebP up to 10 MB
+              MP4 up to 250 MB · PNG, JPG or WebP up to 10 MB
             </span>
           </label>
         )}
@@ -1000,7 +1000,7 @@ export default function Buzz() {
             </Button>
             <p className="small muted">
               {mode === "live"
-                ? "Runs through the Buzz live service."
+                ? "Gemini evaluates media; Claude evaluates text concepts. Results are AI estimates."
                 : studio?.configured
                   ? `Runs on ${studio.provider === "claude" ? "Claude" : "Gemini"} through the Buzz server.`
                   : "DEMO returns a sample analysis."}

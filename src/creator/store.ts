@@ -118,6 +118,8 @@ export const useCreator = create<CreatorState>((set, get) => ({
     });
   },
   setChannels: (channels) => {
+    if (useMode.getState().mode === "live")
+      channels = channels.map((c) => ({ ...c, followers: 0 }));
     requestVersion++;
     overviewAbort?.abort();
     postsAbort?.abort();
@@ -184,7 +186,19 @@ export const useCreator = create<CreatorState>((set, get) => ({
         postsAbort.signal,
       );
       if (get().key !== k || version !== requestVersion) return;
-      set({ posts, ticks: 0, postsLoaded: true, postsFetchedAt: Date.now() });
+      set((s) => ({
+        posts: [
+          ...s.posts.filter(
+            (p) =>
+              p.id.startsWith("live-") &&
+              !posts.some((next) => next.id === p.id),
+          ),
+          ...posts,
+        ],
+        ticks: 0,
+        postsLoaded: true,
+        postsFetchedAt: Date.now(),
+      }));
     } catch (e) {
       if (get().key === k && version === requestVersion)
         set({ postsError: describeError(e), postsLoaded: true });

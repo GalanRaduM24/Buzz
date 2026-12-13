@@ -1889,7 +1889,7 @@ export interface components {
                 /** Format: date-time */
                 generatedAt: string;
                 /** @enum {string} */
-                grounding: "google_search" | "supplied_data" | "unavailable" | "not_requested";
+                grounding: "google_search" | "web_search" | "supplied_data" | "unavailable" | "not_requested";
                 sources: {
                     /** Format: uri */
                     url: string;
@@ -1897,7 +1897,7 @@ export interface components {
                     /** Format: date-time */
                     retrievedAt: string;
                     /** @enum {string} */
-                    origin: "google_search" | "supplied";
+                    origin: "google_search" | "web_search" | "supplied";
                     id: string;
                 }[];
                 result: {

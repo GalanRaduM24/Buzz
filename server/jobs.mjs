@@ -19,10 +19,11 @@ function view(row) {
 }
 
 export class Jobs {
-  constructor(db, workflow, gemini) {
+  constructor(db, workflow, gemini, studio = null) {
     this.db = db;
     this.workflow = workflow;
     this.gemini = gemini;
+    this.studio = studio;
     this.active = new Set();
     this.timer = setInterval(() => this.tick(), 500).unref();
   }
@@ -55,8 +56,8 @@ export class Jobs {
 
   enqueue(user, kind, { refresh, ...input }) {
     if (kind === "hitlab" && input.assetId) this.workflow.ownedAsset(user.id, input.assetId);
-    this.gemini.ensureConfigured();
-    const key = hash(JSON.stringify(canonical({ kind, input, model: this.gemini.model, fastModel: this.gemini.fastModel })));
+    if (kind !== "content" || !this.studio?.provider.configured) this.gemini.ensureConfigured();
+    const key = hash(JSON.stringify(canonical({ kind, input, model: kind === "content" && this.studio?.provider.configured ? this.studio.provider.model : this.gemini.model, fastModel: this.gemini.fastModel, videoModel: this.gemini.videoModel })));
     return this.db.transaction(() => {
       const inFlight = this.db.one("SELECT * FROM jobs WHERE owner_id = ? AND cache_key = ? AND state IN ('queued','running') LIMIT 1", user.id, key);
       if (inFlight) return view(inFlight);
@@ -124,6 +125,8 @@ export class Jobs {
         result = await this.gemini.assess(this.workflow.assessmentInput(review), asset);
       } else if (row.kind === "hitlab") {
         result = await this.gemini.hitlab(input, input.assetId && this.workflow.ownedAsset(owner.id, input.assetId));
+      } else if (row.kind === "content" && this.studio?.provider.configured) {
+        result = await this.studio.content(input);
       } else {
         result = await this.gemini[row.kind](input);
       }

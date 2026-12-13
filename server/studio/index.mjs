@@ -94,10 +94,13 @@ export class Studio {
   ) {
     const backup = fallback ? this.alternate(provider) : null;
     try {
+      // Claude may fix schema violations once, in the same conversation, with
+      // the exact failing fields, before the other provider is tried: the
+      // reproduced LIVE failure was five omitted `platforms` arrays, which a
+      // correction turn fixes, while the fallback was already rate-limited.
       return await this.attempt(provider, task, schema, {
         ...options,
-        // Claude may self-correct once only when no ready fallback exists.
-        correct: !backup || (this.cooldown.get(backup.name) ?? 0) > Date.now(),
+        correct: true,
       });
     } catch (error) {
       if (!backup || !canFailover(error)) throw error;
@@ -165,9 +168,11 @@ export class Studio {
       throw error;
     }
   }
-  creator({ channels, collected }, refresh = false) {
+  creator({ channels, collected, owner }, refresh = false) {
+    // Scoped to the account and the talent: a cached report is never served
+    // to another account or artist, even for the same shared roster talent.
     const key =
-      `${this.provider.name}:${this.provider.model}:creator:${collected?.talent?.id ?? "legacy"}:${collected ? hash(JSON.stringify(collected)) : ""}:` +
+      `${this.provider.name}:${this.provider.model}:creator:${owner ?? "public"}:${collected?.talent?.id ?? "legacy"}:${collected ? hash(JSON.stringify(collected)) : ""}:` +
       channels
         .map((c) => `${c.platform}:${c.handle.toLowerCase()}`)
         .sort()

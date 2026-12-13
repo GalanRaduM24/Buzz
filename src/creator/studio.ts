@@ -386,6 +386,7 @@ function creatorReport(
   signal?: AbortSignal,
   refresh = false,
 ) {
+  // Per signed-in account and channel set: never reused across accounts.
   const key =
     `${accountScope()}:` +
     channels

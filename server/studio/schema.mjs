@@ -20,6 +20,11 @@ const link = z.object({ label: z.string(), url: sourceUrl });
 
 const segment = z.object({
   name: z.string(),
+  platforms: z
+    .array(platform)
+    .describe(
+      "Required. Platforms from the channel list where this segment is evidenced; [] when none is specific.",
+    ),
   kind,
   share: z
     .number()
@@ -34,7 +39,6 @@ const segment = z.object({
       "Growth over 90 days only when comparable dated evidence supports it; otherwise null.",
     ),
   detail: z.string().describe("One sentence with the concrete evidence."),
-  platforms: z.array(platform),
 });
 
 export const creatorReport = z.object({

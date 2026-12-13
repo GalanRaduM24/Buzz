@@ -172,16 +172,18 @@ function LivePulse({ talent }: { talent: TalentContext }) {
       });
       memo.set(key, result);
       // Studio Intelligence reuses signals already loaded (no extra call).
-      recentPulse.set(
-        `${account}:${talentIdFromChannels(talent.channels)}`,
-        (result.interpretation?.signals ?? []).slice(0, 8).map((s) => ({
-          title: s.title,
-          category: s.category,
-          polarity: s.polarity,
-          interpretation: s.interpretation,
-          action: s.action,
-        })),
-      );
+      if (talent.channels?.length) {
+        recentPulse.set(
+          `${account}:${talentIdFromChannels(talent.channels)}`,
+          (result.interpretation?.signals ?? []).slice(0, 8).map((s) => ({
+            title: s.title,
+            category: s.category,
+            polarity: s.polarity,
+            interpretation: s.interpretation,
+            action: s.action,
+          })),
+        );
+      }
       if (!ctl.signal.aborted) setScan(result);
     } catch (e) {
       if (!ctl.signal.aborted) setError(describeError(e));

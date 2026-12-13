@@ -118,6 +118,8 @@ export interface paths {
                                     /** @description Exactly the top 3 audience segments. */
                                     mainAudience: {
                                         name: string;
+                                        /** @description Required. Platforms from the channel list where this segment is evidenced; [] when none is specific. */
+                                        platforms: ("youtube" | "instagram" | "tiktok" | "x" | "twitch" | "facebook")[];
                                         /** @enum {string} */
                                         kind: "observed" | "estimate" | "hypothesis";
                                         /** @description Audience percentage only when a source or a concrete sample supports it. Otherwise null; do not guess. */
@@ -126,11 +128,12 @@ export interface paths {
                                         growth: number | null;
                                         /** @description One sentence with the concrete evidence. */
                                         detail: string;
-                                        platforms: ("youtube" | "instagram" | "tiktok" | "x" | "twitch" | "facebook")[];
                                     }[];
                                     /** @description Exactly 2 segments with the highest growth potential. */
                                     emergingAudience: {
                                         name: string;
+                                        /** @description Required. Platforms from the channel list where this segment is evidenced; [] when none is specific. */
+                                        platforms: ("youtube" | "instagram" | "tiktok" | "x" | "twitch" | "facebook")[];
                                         /** @enum {string} */
                                         kind: "observed" | "estimate" | "hypothesis";
                                         /** @description Audience percentage only when a source or a concrete sample supports it. Otherwise null; do not guess. */
@@ -139,7 +142,6 @@ export interface paths {
                                         growth: number | null;
                                         /** @description One sentence with the concrete evidence. */
                                         detail: string;
-                                        platforms: ("youtube" | "instagram" | "tiktok" | "x" | "twitch" | "facebook")[];
                                     }[];
                                     /** @description At most 5, the most important recent conversations about the creator. */
                                     discussions: {

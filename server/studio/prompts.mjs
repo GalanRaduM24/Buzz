@@ -58,6 +58,7 @@ export function creatorTask(channels, collected) {
     "monthly views for the last 6 months where a tracker publishes them; the tone of reactions per month for the same months with the event behind each month;",
     "a qualitative sample of the most recent collected posts across the channels (up to 8) with how each is perceived, the common ideas in its comments or coverage, any worrying pattern, and what to do now;",
     "a conclusion in at most two sentences and 3-5 concrete tips.",
+    "submit_report must contain every field of its schema: each audience segment needs name, platforms (an array, [] if none is specific), kind, share, growth and detail. Use null or [] for unknown values; never leave a field out.",
     "If you cannot identify the creator, return status 'insufficient_data' with empty arrays and say why in viewsNote.",
   ].join("\n");
 }

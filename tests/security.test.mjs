@@ -14,11 +14,11 @@ async function setup(t, options = {}) {
   const temp = await mkdtemp(join(tmpdir(), "buzz-security-"));
   const studio = new Studio({});
   let calls = 0;
-  studio.creator = async ({ collected }) => {
+  studio.creator = async ({ owner }) => {
     calls++;
     return {
       meta: { generatedAt: new Date().toISOString() },
-      privateAccount: collected.accountId,
+      privateAccount: owner,
     };
   };
   studio.hitlab = studio.pulse = async () => {
@@ -94,6 +94,26 @@ test("paid Studio operations reject anonymous and tester accounts before provide
     200,
   );
   assert.equal(s.calls(), 1);
+});
+test("custom-channel Studio context remains scoped to its authenticated creator", async (t) => {
+  const s = await setup(t);
+  const customChannels = [
+    {
+      platform: "youtube",
+      handle: "unlisted-creator",
+      url: "https://www.youtube.com/@unlisted-creator",
+    },
+  ];
+  const manager = await s.request("/studio/creator", s.manager, {
+    channels: customChannels,
+  });
+  const other = await s.request("/studio/creator", s.other, {
+    channels: customChannels,
+  });
+  assert.equal(manager.status, 200);
+  assert.equal(manager.data.data.privateAccount, s.manager.id);
+  assert.equal(other.status, 200);
+  assert.equal(other.data.data.privateAccount, s.other.id);
 });
 test("AI requests have bounded account windows and Retry-After; CORS and input validation remain enforced", async (t) => {
   const s = await setup(t, { aiRateLimit: { limit: 1 } });

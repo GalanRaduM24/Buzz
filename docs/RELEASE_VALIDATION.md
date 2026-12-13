@@ -13,4 +13,12 @@ One logical Studio generation attempts at most the configured primary provider a
 
 ## Integration validation
 
-Final integration checks are recorded here after they complete. No paid AI inference is used by the integration checks.
+The integrated API contract was regenerated from the runtime schemas. Final local results:
+
+- Type-check, production build, and lint passed.
+- Credential-free backend suite: 29 passed, 3 provider-dependent tests skipped, 0 failed.
+- Focused browser smoke: 14 passed, including talent isolation, LIVE/Demo boundaries, Growth, Pulse, Content, and saved Studio comparison.
+- Secret history scan: 61 findings classified as 58 verified file digests and 3 exact historical public-token exceptions; 0 unresolved. No secret values were emitted.
+- Dependency audit: 0 vulnerabilities.
+
+The browser and backend checks used mocks and disabled provider access; no paid AI inference was triggered. The reported genuine Claude check above was not repeated.

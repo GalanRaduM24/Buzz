@@ -85,13 +85,12 @@ export function createLiveServer(options = {}) {
     publicData.retrieve(user, publicData.connect(user, data.channels), data), dataInput);
 
   const collectedFor = (user, channels) => {
-    const context = publicData.context(user, channels);
-    return context ? { ...context, accountId: user.id } : null;
+    return publicData.context(user, channels);
   };
   // Paid operations require creator authorization before parsing input or calling a provider.
   route("POST", "/studio/creator", "creator", async ({ user, data, url }) => {
     const collected = collectedFor(user, data.channels);
-    const result = await studio.creator({ ...data, collected }, url.searchParams.get("refresh") === "1");
+    const result = await studio.creator({ ...data, collected, owner: user.id }, url.searchParams.get("refresh") === "1");
     if (collected) db.run("INSERT INTO account_insights VALUES (?,?,?,?) ON CONFLICT(owner_id,talent_id) DO UPDATE SET generated_at=excluded.generated_at,payload=excluded.payload",
       user.id, collected.talent.id, result.meta.generatedAt, JSON.stringify(result));
     return result;

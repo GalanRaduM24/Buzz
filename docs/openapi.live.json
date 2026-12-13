@@ -226,6 +226,21 @@
                                   "name": {
                                     "type": "string"
                                   },
+                                  "platforms": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "enum": [
+                                        "youtube",
+                                        "instagram",
+                                        "tiktok",
+                                        "x",
+                                        "twitch",
+                                        "facebook"
+                                      ]
+                                    },
+                                    "description": "Required. Platforms from the channel list where this segment is evidenced; [] when none is specific."
+                                  },
                                   "kind": {
                                     "type": "string",
                                     "enum": [
@@ -251,29 +266,15 @@
                                   "detail": {
                                     "type": "string",
                                     "description": "One sentence with the concrete evidence."
-                                  },
-                                  "platforms": {
-                                    "type": "array",
-                                    "items": {
-                                      "type": "string",
-                                      "enum": [
-                                        "youtube",
-                                        "instagram",
-                                        "tiktok",
-                                        "x",
-                                        "twitch",
-                                        "facebook"
-                                      ]
-                                    }
                                   }
                                 },
                                 "required": [
                                   "name",
+                                  "platforms",
                                   "kind",
                                   "share",
                                   "growth",
-                                  "detail",
-                                  "platforms"
+                                  "detail"
                                 ],
                                 "additionalProperties": false
                               },
@@ -287,6 +288,21 @@
                                   "name": {
                                     "type": "string"
                                   },
+                                  "platforms": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "enum": [
+                                        "youtube",
+                                        "instagram",
+                                        "tiktok",
+                                        "x",
+                                        "twitch",
+                                        "facebook"
+                                      ]
+                                    },
+                                    "description": "Required. Platforms from the channel list where this segment is evidenced; [] when none is specific."
+                                  },
                                   "kind": {
                                     "type": "string",
                                     "enum": [
@@ -312,29 +328,15 @@
                                   "detail": {
                                     "type": "string",
                                     "description": "One sentence with the concrete evidence."
-                                  },
-                                  "platforms": {
-                                    "type": "array",
-                                    "items": {
-                                      "type": "string",
-                                      "enum": [
-                                        "youtube",
-                                        "instagram",
-                                        "tiktok",
-                                        "x",
-                                        "twitch",
-                                        "facebook"
-                                      ]
-                                    }
                                   }
                                 },
                                 "required": [
                                   "name",
+                                  "platforms",
                                   "kind",
                                   "share",
                                   "growth",
-                                  "detail",
-                                  "platforms"
+                                  "detail"
                                 ],
                                 "additionalProperties": false
                               },

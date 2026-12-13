@@ -115,15 +115,18 @@ export function providerError(error, provider) {
   const status = Number(error.status ?? error.code);
   const name = provider === "claude" ? "Claude" : "Gemini";
   if (status === 429) {
+    // Retry-After header (Claude), else Gemini's RetryInfo "retryDelay": "37s".
     const retry =
-      error.headers?.get?.("retry-after") ?? error.headers?.["retry-after"];
+      error.headers?.get?.("retry-after") ??
+      error.headers?.["retry-after"] ??
+      /"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/.exec(String(error.message))?.[1];
     return new LiveError(
       429,
       "LLM_RATE_LIMITED",
       `${name} rate limited the request. Retry after the provider cooldown.`,
       {
         retryAfterSeconds:
-          Number(retry) > 0 ? Math.min(Number(retry), 3600) : 60,
+          Number(retry) > 0 ? Math.min(Math.ceil(Number(retry)), 3600) : 60,
       },
     );
   }

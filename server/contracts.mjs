@@ -27,6 +27,9 @@ export const intelligence = {
     talentChannels: z.array(z.object({platform:z.enum(["youtube","instagram","tiktok","x","twitch","facebook"]),handle:text(80),url:https})).max(8).optional(),
     assetId: id.optional(), youtubeUrl: https.optional(), audienceContext: text(3000).optional(),
     marketResearch: z.boolean().default(true), refresh: z.boolean().default(false),
+    // Studio Intelligence: Claude strategy over Gemini's observations (one call).
+    strategy: z.boolean().default(false), title: text(200).optional(),
+    pulseSignals: z.array(z.object({ title: text(300), category: text(60), polarity: text(20), interpretation: text(1000), action: text(1000) })).max(8).optional(),
   }).refine(x => Boolean(x.assetId) !== Boolean(x.youtubeUrl), "Provide exactly one video source"),
 };
 
@@ -49,6 +52,12 @@ export const output = {
     status: z.enum(["analyzed", "insufficient_data"]), summary: text(3500), structure: text(3500),
     topicAndFormat: text(2000), openingHook: text(2000), narrativeAndPacing: text(3000),
     visualContent: text(3000).nullable(), audioContent: text(3000).nullable(),
+    // What is audible vs. where it comes from. Origin is only asserted with
+    // audiovisual evidence (e.g. lip/instrument sync); otherwise undetermined.
+    audioProvenance: z.object({
+      heard: text(1500), origin: z.enum(["live_capture", "soundtrack_or_overlay", "voiceover", "mixed", "undetermined", "no_audio"]),
+      evidence: text(1000), confidence: z.enum(["low", "medium", "high"]),
+    }).nullable(),
     existingAudienceFit: text(2000).nullable(), potentialNewAudiences: z.array(text()).max(6), audienceMismatch: z.array(text()).max(6),
     insights: z.array(z.object({
       category: z.enum(["opening_hook", "narrative", "pacing", "visual", "audio", "predicted_retention_risk", "strong_moment", "hotspot", "audience_fit"]),

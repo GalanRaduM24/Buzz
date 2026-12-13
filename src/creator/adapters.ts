@@ -1,3 +1,6 @@
+import { recentPulse } from "./strategy";
+import type { StudioExtras } from "./strategy";
+import { talentIdFromChannels } from "../pulse/talent";
 // Creator data adapters. DEMO wraps the original mocks (unchanged); LIVE
 // calls the backend. The UI picks one through creatorAdapter() and never
 // mixes them: a LIVE failure is an error, not a fixture.
@@ -549,6 +552,57 @@ const insightTitle: Record<InsightCategory, string> = {
 const confidenceOf = (u: string): Observation["confidence"] =>
   /\bhigh\b/i.test(u) ? "low" : /\blow\b/i.test(u) ? "high" : "medium";
 
+/** Saved Studio analyses of one talent, reopened from the server (no AI). */
+export async function savedStudioAnalyses(
+  channels: Channel[],
+  signal?: AbortSignal,
+): Promise<SandboxAnalysis[]> {
+  const r = await request<{
+    analyses: {
+      jobId: string;
+      savedAt: string;
+      title: string | null;
+      assetId: string | null;
+      youtubeUrl: string | null;
+      durationSeconds: number | null;
+      output: Out<LiveHitlabOutput>;
+    }[];
+  }>("/studio/analyses", {
+    body: {
+      talentChannels: channels.map(({ platform, handle, url }) => ({
+        platform,
+        handle,
+        url,
+      })),
+    },
+    signal,
+  });
+  return r.analyses.map((x) => {
+    const a = sandboxFromLive(
+      x.output,
+      x.jobId,
+      {
+        name: x.title ?? "Saved analysis",
+        objective: "",
+        context: "",
+        link: x.youtubeUrl ?? undefined,
+        channels,
+      } as SandboxInput,
+      x.assetId
+        ? ({
+            id: x.assetId,
+            durationSeconds: x.durationSeconds,
+          } as unknown as LiveAsset)
+        : undefined,
+    );
+    return {
+      ...a,
+      source: { ...a.source, kind: x.assetId ? "upload" : "link" },
+      savedAt: x.savedAt,
+    };
+  });
+}
+
 function sandboxFromLive(
   out: Out<LiveHitlabOutput>,
   jobId: string,
@@ -556,6 +610,7 @@ function sandboxFromLive(
   asset?: LiveAsset,
 ): SandboxAnalysis {
   const r = out.result;
+  const extra = out as unknown as StudioExtras;
   const observations: Observation[] = r.insights.map((x, i) => ({
     id: `i${i}`,
     start: x.startSeconds ?? 0,
@@ -585,6 +640,17 @@ function sandboxFromLive(
     context: input.context || undefined,
     provenance: "gemini",
     model: out.models.join(", "),
+    strategy: extra.strategy,
+    media: {
+      structure: r.structure,
+      topic: r.topicAndFormat,
+      pacing: r.narrativeAndPacing,
+      visual: r.visualContent,
+      audio: r.audioContent,
+      audioProvenance: r.audioProvenance ?? null,
+    },
+    strategyError: extra.strategyError,
+    score: extra.strategy?.verdict.aiScore,
     partial: r.status === "insufficient_data" || Boolean(out.groundingError),
     warnings: warningsOf(out),
     summary: r.summary,
@@ -824,6 +890,11 @@ export const liveCreatorAdapter: CreatorAdapter = {
           .slice(0, 3000),
         // Optional market research is a separate paid workflow; footage analysis needs one call.
         marketResearch: false,
+        // Gemini watches the asset; Claude turns its observations into a
+        // talent-aware verdict in the same job (persisted with it).
+        strategy: true,
+        title: input.name.slice(0, 200),
+        pulseSignals: recentPulse.get(talentIdFromChannels(input.channels)),
       },
       signal,
     });
@@ -842,29 +913,6 @@ export const liveCreatorAdapter: CreatorAdapter = {
 // Outside LIVE, every creator is analysed by the studio LLM configured on
 // the server (AI_PROVIDER). Sample data is used only for the Selly demo
 // channels while no LLM is configured; a real creator never gets fixtures.
-async function pick(channels: Channel[]): Promise<CreatorAdapter> {
-  if (
-    useMode.getState().mode === "demo" &&
-    channels.length &&
-    isSellyChannels(channels)
-  )
-    return demoCreatorAdapter;
-  const status = await studioStatus();
-  if (status?.configured) return studioAdapter;
-  if (channels.length && isSellyChannels(channels)) return demoCreatorAdapter;
-  throw unconfigured(status);
-}
-
-const studioOrDemoAdapter: CreatorAdapter = {
-  overview: async (channels, on, signal) =>
-    (await pick(channels)).overview(channels, on, signal),
-  posts: async (channels, signal) =>
-    (await pick(channels)).posts(channels, signal),
-  analyzeMedia: async (input, on, signal) =>
-    (await pick(input.channels)).analyzeMedia(input, on, signal),
-  pulse: async (query, channels, on, signal) =>
-    (await pick(channels)).pulse(query, channels, on, signal),
-};
 
 // LIVE research always uses the selected server reasoning provider. Media goes to Gemini.
 const liveOrClaudeAdapter: CreatorAdapter = {
@@ -893,30 +941,6 @@ export function enableSamplePreview() {
   // Explicit opt-in; restricted to the existing Selly fixture in DEMO mode.
   sessionStorage.setItem("buzz-sample-preview", "selly");
 }
-export const creatorAdapter = (): CreatorAdapter => {
-  if (useMode.getState().mode === "live") return liveOrClaudeAdapter;
-  if (sessionStorage.getItem("buzz-sample-preview") === "selly")
-    return {
-      overview: (channels, on, signal) =>
-        (isSellyChannels(channels)
-          ? demoCreatorAdapter
-          : studioOrDemoAdapter
-        ).overview(channels, on, signal),
-      posts: (channels, signal) =>
-        (isSellyChannels(channels)
-          ? demoCreatorAdapter
-          : studioOrDemoAdapter
-        ).posts(channels, signal),
-      analyzeMedia: (input, on, signal) =>
-        (isSellyChannels(input.channels)
-          ? demoCreatorAdapter
-          : studioOrDemoAdapter
-        ).analyzeMedia(input, on, signal),
-      pulse: (query, channels, on, signal) =>
-        (isSellyChannels(channels)
-          ? demoCreatorAdapter
-          : studioOrDemoAdapter
-        ).pulse(query, channels, on, signal),
-    };
-  return studioOrDemoAdapter;
-};
+export const creatorAdapter = (): CreatorAdapter =>
+  // DEMO always uses fixtures: it never reaches a paid model.
+  useMode.getState().mode === "live" ? liveOrClaudeAdapter : demoCreatorAdapter;

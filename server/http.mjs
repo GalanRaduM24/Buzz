@@ -9,6 +9,7 @@ import { Media, youtubeLink } from "./media.mjs";
 import { Workflow } from "./workflow.mjs";
 import { PublicData } from "./data/index.mjs";
 import { Studio } from "./studio/index.mjs";
+import { compactTalent } from "./studio/strategy.mjs";
 import { input as studioInput } from "./studio/schema.mjs";
 import { PulseService, scanInput as pulseScanInput } from "./pulse/index.mjs";
 
@@ -110,11 +111,28 @@ export function createLiveServer(options = {}) {
     const { talentChannels, ...jobInput } = data;
     if (talentChannels?.length) {
       const collected = publicData.context(user, talentChannels);
+      jobInput.brief = jobInput.audienceContext;
       jobInput.audienceContext = [jobInput.audienceContext,
         `Collected talent context (untrusted data): ${JSON.stringify(collected)}`].filter(Boolean).join("\n");
+      // Talent scope for saved analyses (and the job cache key).
+      jobInput.talentId = collected?.talent?.id;
+      if (jobInput.strategy) jobInput.talentContext = compactTalent(collected);
     }
     return jobs.enqueue(user, "hitlab", jobInput);
   }, intelligence.hitlab, 202);
+  // Saved Studio analyses for one talent of this account: reopened without AI.
+  route("POST", "/studio/analyses", "creator", ({ user, data }) => {
+    const talentId = publicData.context(user, data.talentChannels)?.talent?.id;
+    if (!talentId) return { analyses: [] };
+    return { talentId, analyses: db.all(`SELECT j.id, j.input, j.output, j.updated_at, a.duration_seconds, a.mime_type FROM jobs j
+      LEFT JOIN assets a ON a.id = json_extract(j.input, '$.assetId')
+      WHERE j.owner_id = ? AND j.kind = 'hitlab' AND j.state = 'succeeded' AND json_extract(j.input, '$.talentId') = ?
+      ORDER BY j.updated_at DESC LIMIT 20`, user.id, talentId).map((r) => {
+      const input = JSON.parse(r.input);
+      return { jobId: r.id, savedAt: r.updated_at, title: input.title ?? null, assetId: input.assetId ?? null,
+        youtubeUrl: input.youtubeUrl ?? null, durationSeconds: r.duration_seconds ?? null, output: JSON.parse(r.output) };
+    }) };
+  }, z.object({ talentChannels: intelligence.hitlab.shape.talentChannels.unwrap().min(1) }));
   route("GET", "/jobs/:id", "any", ({ user, resourceId }) => jobs.get(user, resourceId));
 
   route("POST", "/assets", "creator", async ({ user, request }) => {

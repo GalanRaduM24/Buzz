@@ -20,6 +20,7 @@ import { Button, Select } from "../components/ui";
 import { ErrorState, Loading, ProvenanceTag } from "../components/states";
 import { describeError } from "../live/http";
 import { useMode } from "../live/mode";
+import { recentPulse } from "../creator/strategy";
 import { PanelHeader } from "../creator/Analytics";
 import { scanPulse } from "./api";
 import type {
@@ -139,6 +140,17 @@ function LivePulse({ talent }: { talent: TalentContext }) {
         signal: ctl.signal,
       });
       memo.set(key, result);
+      // Studio Intelligence reuses signals already loaded (no extra call).
+      recentPulse.set(
+        talent.id,
+        (result.interpretation?.signals ?? []).slice(0, 8).map((s) => ({
+          title: s.title,
+          category: s.category,
+          polarity: s.polarity,
+          interpretation: s.interpretation,
+          action: s.action,
+        })),
+      );
       if (!ctl.signal.aborted) setScan(result);
     } catch (e) {
       if (!ctl.signal.aborted) setError(describeError(e));

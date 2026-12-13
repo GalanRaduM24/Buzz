@@ -1,0 +1,200 @@
+/* Studio Intelligence verdict · reuses .bz-todo surfaces and tokens. */
+.st-root {
+  display: grid;
+  gap: 16px;
+}
+.st-root .bz-todo {
+  padding: 18px 22px;
+}
+.st-root h2 {
+  font-size: 15px;
+  margin: 0 0 12px;
+}
+.st-exec p {
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 8px 0 14px;
+}
+.st-fit {
+  display: grid;
+  gap: 4px;
+  border-left: 2px solid var(--accent-ai-strong, #7957ff);
+  padding-left: 14px;
+  font-size: 12px;
+}
+.st-fit small,
+.st-root li small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.st-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.st-list,
+.st-recs,
+.st-hooks,
+.st-metrics {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.st-list li,
+.st-recs li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.st-list li > span,
+.st-recs li > span,
+.st-hooks li,
+.st-metrics li {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  min-width: 0;
+  font-size: 13px;
+}
+.st-list code {
+  flex: none;
+  font-size: 11px;
+  color: var(--accent-signal, #e8ff47);
+  min-width: 44px;
+}
+.st-prio {
+  flex: none;
+  width: 56px;
+  font:
+    10px/1.6 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.st-prio.high {
+  color: var(--accent-signal, #e8ff47);
+}
+.st-hooks {
+  counter-reset: hook;
+}
+.st-hooks li strong {
+  font-family: var(--serif, Georgia, serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 15px;
+}
+.st-metrics {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.st-basis {
+  font-size: 9px;
+  border-radius: 20px;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.st-basis.observed {
+  color: var(--positive, #8fd19e);
+}
+.st-basis.hypothesis {
+  color: var(--warn, #f3cf69);
+}
+.st-limits {
+  margin: 14px 0 0;
+}
+.st-preview {
+  width: 100%;
+  max-height: 360px;
+  border-radius: 10px;
+  background: #000;
+}
+.st-saved {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 11px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 3px 10px;
+  color: var(--accent);
+}
+@media (max-width: 860px) {
+  .st-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Variant comparison */
+.st-compare {
+  display: grid;
+  gap: 20px;
+  padding: 20px 22px;
+}
+.st-compare-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.st-compare-grid {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 20px;
+}
+.st-compare-row {
+  display: contents;
+}
+.st-compare-row > * {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.st-compare-col {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid transparent;
+}
+.st-compare-col.win {
+  border-bottom-color: var(--accent-signal, #e8ff47);
+}
+.st-compare-score {
+  font-size: 26px;
+  font-weight: 600;
+}
+.st-compare-score small {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 6px;
+}
+.st-compare-pick {
+  border-left: 2px solid var(--accent-ai-strong, #7957ff);
+  padding-left: 16px;
+}
+.st-compare-pick h3 {
+  margin: 6px 0;
+  font-size: 18px;
+}
+.st-compare-pick p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 4px 0;
+}
+.ns-variant-comparison select {
+  width: 100%;
+  margin-top: 4px;
+}
+@media (max-width: 860px) {
+  .st-compare-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .st-compare-grid > div:first-child,
+  .st-compare-row > .bz-label {
+    grid-column: 1 / -1;
+  }
+}

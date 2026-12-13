@@ -9,6 +9,7 @@ import { Media, youtubeLink } from "./media.mjs";
 import { Workflow } from "./workflow.mjs";
 import { Studio } from "./studio/index.mjs";
 import { input as studioInput } from "./studio/schema.mjs";
+import { PulseService, scanInput as pulseScanInput } from "./pulse/index.mjs";
 
 const maxJsonBytes = 1024 * 1024;
 
@@ -55,6 +56,7 @@ export function createLiveServer(options = {}) {
   const workflow = new Workflow(db);
   const media = new Media(db, options.mediaDirectory);
   const jobs = new Jobs(db, workflow, gemini, studio);
+  const pulse = options.pulse ?? new PulseService(studio);
   const routes = [];
   function route(method, path, role, action, schema, status = 200) {
     routes.push({ method, regex: new RegExp(`^/api/live${path.replace(":id", "([^/]+)")}/?$`), role, action, schema, status });
@@ -74,6 +76,9 @@ export function createLiveServer(options = {}) {
     studio.creator(data, url.searchParams.get("refresh") === "1"), studioInput.creator);
   route("POST", "/studio/hitlab", "public", ({ data }) => studio.hitlab(data), studioInput.hitlab);
   route("POST", "/studio/pulse", "public", ({ data }) => studio.pulse(data), studioInput.pulse);
+  // Internet Pulse intelligence (server/pulse): observed sources + AI reading.
+  route("GET", "/pulse/status", "public", () => pulse.status());
+  route("POST", "/pulse/scan", "public", ({ data }) => pulse.scan(data), pulseScanInput);
   route("GET", "/session", "any", ({ user }) => user);
 
   route("POST", "/creators/analyze", "creator", ({ user, data }) => jobs.enqueue(user, "creator", data), intelligence.creator, 202);

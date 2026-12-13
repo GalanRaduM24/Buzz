@@ -55,6 +55,7 @@ const provenanceText: Record<Provenance, string> = {
   estimate: "AI estimate",
   missing: "Not available",
   demo: "Demo data",
+  prewritten: "Prewritten AI briefing",
 };
 
 export function ProvenanceTag({

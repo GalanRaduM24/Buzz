@@ -34,6 +34,7 @@ import DataStatus from "./DataStatus";
 import InternetPulse from "../pulse/InternetPulse";
 import { talentFromCreator } from "../pulse/talent";
 import type { CreatorOverview } from "./types";
+import { BriefPanel, BriefRow, Watchlist, useBrief } from "./BriefPanel";
 
 export default function OverviewBody({
   o,
@@ -53,6 +54,9 @@ export default function OverviewBody({
   const { platform, range } = useWorkspaceFilters();
   const { posts, channels, analyses, data } = useCreator();
   const mode = useMode((s) => s.mode);
+  // A collected snapshot (LIVE, or the DEMO roster) renders as observed data.
+  const observed = mode === "live" || !!data;
+  const brief = useBrief();
   const current = sections.find((s) => s.id === section) ?? sections[0];
   const latest =
     mode === "live"
@@ -97,7 +101,7 @@ export default function OverviewBody({
               n +
               (o.followersByChannel?.[
                 `${c.platform}:${c.handle.toLowerCase()}`
-              ] ?? (mode === "live" ? Number.NaN : c.followers)),
+              ] ?? (observed ? Number.NaN : c.followers)),
             0,
           );
   const risks = filtered.filter((p) =>
@@ -258,7 +262,7 @@ export default function OverviewBody({
         : String(risks.length),
       note: "Warnings & critical signals · requires analyzed posts",
       p:
-        mode === "demo" && !filtered.some((p) => p.analyzedAt)
+        !observed && !filtered.some((p) => p.analyzedAt)
           ? ("demo" as const)
           : !filtered.some((p) => p.analyzedAt)
             ? ("missing" as const)
@@ -294,7 +298,7 @@ export default function OverviewBody({
       p: "demo" as const,
     },
   ];
-  const metrics = mode === "live" ? liveMetrics : demoMetrics;
+  const metrics = observed ? liveMetrics : demoMetrics;
   return (
     <div className={`hl-page ns-overview ns-section-${current.id}`}>
       <header className="ns-page-heading">
@@ -367,7 +371,19 @@ export default function OverviewBody({
                 </Disclosure>
               )}
               <ProvenanceTag p={o.provenance?.advice} />
-              {o.tips[0] && (
+              {brief && (
+                <>
+                  <div className="ns-brief-signal">
+                    <span className="ns-eyebrow positive">Next move</span>
+                    <p>{brief.summary.nextMove}</p>
+                  </div>
+                  <div className="ns-brief-signal">
+                    <span className="ns-eyebrow negative">Risk to review</span>
+                    <p>{brief.summary.riskToReview}</p>
+                  </div>
+                </>
+              )}
+              {!brief && o.tips[0] && (
                 <div className="ns-brief-signal">
                   <span className="ns-eyebrow positive">Next move</span>
                   <h3>{o.tips[0].title}</h3>
@@ -394,32 +410,42 @@ export default function OverviewBody({
           </div>
           <div className="ns-summary-bottom">
             <Recommendations o={o} limit={2} />
-            <section>
-              <PanelHeader
-                title="On the radar"
-                link="Internet Pulse"
-                href={workspaceHref("artist/overview/internet-pulse")}
-              />
-              {o.discussions.slice(0, 2).map((d) => (
-                <div className="ns-radar" key={d.title}>
-                  <span className={`ns-eyebrow ${d.sentiment ?? ""}`}>
-                    {d.sentiment ?? "Coverage"}
-                  </span>
-                  <h3>{d.title}</h3>
-                  <p>{d.summary}</p>
-                </div>
-              ))}
-            </section>
+            {brief ? (
+              <Watchlist b={brief} />
+            ) : (
+              <section>
+                <PanelHeader
+                  title="On the radar"
+                  link="Internet Pulse"
+                  href={workspaceHref("artist/overview/internet-pulse")}
+                />
+                {o.discussions.slice(0, 2).map((d) => (
+                  <div className="ns-radar" key={d.title}>
+                    <span className={`ns-eyebrow ${d.sentiment ?? ""}`}>
+                      {d.sentiment ?? "Coverage"}
+                    </span>
+                    <h3>{d.title}</h3>
+                    <p>{d.summary}</p>
+                  </div>
+                ))}
+              </section>
+            )}
           </div>
         </>
       )}
       {section === "performance" && (
         <>
+          {brief && (
+            <BriefPanel title="Performance interpretation">
+              <p className="ns-editorial">{brief.performance.brief}</p>
+              <BriefRow label="Risk to review" text={brief.performance.risk} />
+            </BriefPanel>
+          )}
           {data && <SnapshotHistory />}
           <PerformanceChart o={o} />
           <div className="ns-two-columns">
             <PlatformBreakdown o={o} />
-            {mode === "live" ? (
+            {observed ? (
               <SnapshotChange stats={snapshotStats} />
             ) : (
               <Unavailable
@@ -432,6 +458,15 @@ export default function OverviewBody({
       )}
       {section === "audience" && (
         <>
+          {brief && (
+            <BriefPanel title="Audience hypotheses">
+              <p>{brief.audience.brief}</p>
+              <BriefRow
+                label="How to validate"
+                text={brief.audience.measurementPlan}
+              />
+            </BriefPanel>
+          )}
           <div className="ns-two-columns">
             <section>
               <PanelHeader title="Core audience" meta="Segment estimates" />
@@ -464,6 +499,19 @@ export default function OverviewBody({
       )}
       {section === "content-series" && (
         <>
+          {brief && (
+            <BriefPanel title="Content analysis">
+              <p>{brief["content-series"].brief}</p>
+              <BriefRow
+                label="Editorial recommendation"
+                text={brief["content-series"].seriesRecommendation}
+              />
+              <BriefRow
+                label="Series status"
+                text={brief["content-series"].seriesStatus}
+              />
+            </BriefPanel>
+          )}
           <div className="ns-two-columns">
             <section>
               <PanelHeader
@@ -521,7 +569,7 @@ export default function OverviewBody({
                 {frequencyNote}. Weekday patterns require at least three dated
                 posts across more than one publication date.
               </p>
-              <ProvenanceTag p={mode === "live" ? "observed" : "demo"} />
+              <ProvenanceTag p={observed ? "observed" : "demo"} />
               <PanelHeader title="Series intelligence" />
               <Unavailable
                 title="Series-level metrics"
@@ -536,11 +584,19 @@ export default function OverviewBody({
           </div>
         </>
       )}
-      {section === "internet-pulse" && (
-        <InternetPulse talent={talentFromCreator(o, channels, data)} />
-      )}
+      {section === "internet-pulse" &&
+        (brief ? (
+          <Watchlist b={brief} />
+        ) : (
+          <InternetPulse talent={talentFromCreator(o, channels, data)} />
+        ))}
       {section === "benchmarking" && (
         <>
+          {brief && (
+            <BriefPanel title="Historical self-benchmark">
+              <p>{brief.benchmarking.brief}</p>
+            </BriefPanel>
+          )}
           <div className="ns-two-columns">
             <PlatformBreakdown o={o} />
             <section>
@@ -576,6 +632,18 @@ export default function OverviewBody({
       )}
       {section === "growth-strategy" && (
         <>
+          {brief && (
+            <BriefPanel title="Objective">
+              <p className="ns-editorial">
+                {brief["growth-strategy"].objective}
+              </p>
+              <BriefRow
+                label="Success metrics"
+                text={brief["growth-strategy"].successMetrics}
+              />
+              <BriefRow label="Status" text={brief["growth-strategy"].status} />
+            </BriefPanel>
+          )}
           <div className="ns-two-columns">
             <Recommendations o={o} />
             <section>
@@ -602,7 +670,7 @@ export default function OverviewBody({
               const n =
                 o.followersByChannel?.[
                   `${c.platform}:${c.handle.toLowerCase()}`
-                ] ?? (mode === "live" ? Number.NaN : c.followers);
+                ] ?? (observed ? Number.NaN : c.followers);
               const precise = !Number.isFinite(n)
                 ? "Unavailable"
                 : new Intl.NumberFormat("en", {

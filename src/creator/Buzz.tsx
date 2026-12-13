@@ -13,12 +13,16 @@ import { useCreator } from "./store";
 import {
   creatorAdapter,
   demoCreatorAdapter,
+  fromSaved,
   savedStudioAnalyses,
 } from "./adapters";
 import StrategyVerdict, { AssetPreview } from "./StrategyVerdict";
 import { audioOrigin } from "./strategy";
 import StudioCompare from "./StudioCompare";
 import { talentIdFromChannels } from "../pulse/talent";
+import { artistOf } from "./globalRecords";
+import { BriefPanel, BriefRow, useBrief } from "./BriefPanel";
+import antoniaSaved from "../../data/demo-studio-antonia.json";
 import type { Progress } from "./adapters";
 import { creatorApi } from "./api";
 import { topFollowersFor } from "./mock";
@@ -844,6 +848,22 @@ export default function Buzz() {
       });
     return () => ctl.abort();
   }, [mode, channels, setAnalyses]);
+  // DEMO roster: reopen only real saved analyses shipped for this artist.
+  const rosterArtist = mode === "demo" ? artistOf(channels) : null;
+  const brief = useBrief();
+  useEffect(() => {
+    if (rosterArtist !== antoniaSaved.artistId) return;
+    const tid = talentIdFromChannels(channels);
+    const saved = antoniaSaved.analyses.map((x) => ({
+      ...fromSaved(x as unknown as Parameters<typeof fromSaved>[0], channels),
+      talentId: tid,
+    }));
+    setAnalyses((list) => [
+      ...list,
+      ...saved.filter((x) => !list.some((y) => y.id === x.id)),
+    ]);
+    setOpenId((id) => id ?? saved[0]?.id ?? null);
+  }, [rosterArtist, channels, setAnalyses]);
   const open = analyses.find((a) => a.id === openId);
   // Comparison: only this talent's analyses that carry a Studio strategy.
   const talentId = talentIdFromChannels(channels);
@@ -882,6 +902,10 @@ export default function Buzz() {
 
   async function run(e: React.FormEvent) {
     e.preventDefault();
+    if (rosterArtist)
+      return setError(
+        "This demo shows the prewritten creative brief and saved analyses only. Switch to LIVE to analyse a new video.",
+      );
     const url = link.trim();
     if (!media && !url && !ideaOnly)
       return setError("Add an MP4, a thumbnail, or paste a link.");
@@ -966,6 +990,22 @@ export default function Buzz() {
         title="Test it before the world sees it."
         subtitle="Video, thumbnail or idea. A clearer next move, before you publish."
       ></PageHeader>
+      {brief && (
+        <BriefPanel title={brief.studio.title}>
+          <span className="ns-tag">Creative brief · not an analysis</span>
+          <p className="ns-editorial">{brief.studio.objective}</p>
+          <BriefRow
+            label="Proposed experiment"
+            text={brief.studio.variantPlan}
+          />
+          <BriefRow
+            label="Review criteria"
+            text={brief.studio.reviewCriteria.join(" · ")}
+          />
+          <BriefRow label="Measure" text={brief.studio.measurementPlan} />
+          <BriefRow label="Note" text={brief.studio.note} />
+        </BriefPanel>
+      )}
 
       <form className="bz-card" onSubmit={run} ref={form} noValidate>
         {(originPost || originTip) && (
@@ -1109,7 +1149,9 @@ export default function Buzz() {
             <p className="small muted">
               {mode === "live"
                 ? "Gemini watches and listens to the video; Claude turns its observations into a verdict for this talent. Results are AI estimates."
-                : "DEMO returns a sample analysis. No AI request is made."}
+                : rosterArtist
+                  ? "Demo roster: shows saved analyses and the prewritten creative brief only. New verdicts require LIVE. No AI request is made."
+                  : "DEMO returns a sample analysis. No AI request is made."}
             </p>
           </>
         )}

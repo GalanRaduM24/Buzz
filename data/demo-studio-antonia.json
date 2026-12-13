@@ -1,0 +1,557 @@
+{
+ "note": "Saved Studio analyses for Antonia (authorized composite sample), exported from the Studio preview. Outputs only: no media, no talent context. Shown in DEMO as previously generated; no inference is run.",
+ "artistId": "antonia",
+ "analyses": [
+  {
+   "jobId": "a8e99edb-c32d-42ce-9d5f-cf9c00836ea2",
+   "savedAt": "2026-12-13T02:44:21.047Z",
+   "title": "Live on stage — new single teaser",
+   "durationSeconds": 11.378033,
+   "output": {
+    "result": {
+     "status": "analyzed",
+     "summary": "An 11-second teaser video featuring a close-up, high-energy live performance of a female singer (ANTONIA) on stage. The shot focuses on her singing into a microphone under dramatic blue and warm stage lighting.",
+     "structure": "Continuous single-take shot focusing on the artist from a side-profile perspective.",
+     "topicAndFormat": "Short-form promotional content for a single release, using live performance footage to build anticipation.",
+     "openingHook": "The video starts mid-performance with an immediate close-up, cutting straight into the energy of the singer and stage lighting without an introductory buffer.",
+     "narrativeAndPacing": "The pacing is determined by the rhythmic motion of the singer and the dynamic stage lights. It maintains a consistent, high-energy vibe appropriate for a teaser.",
+     "visualContent": "A side-angle, close-up shot of the performer holding a microphone. She is silhouetted against a dark background, lit by a vibrant blue light from one side and a warm, glowing light (possibly a stage light or flash) from the other. Her head movements follow the rhythm of the performance.",
+     "audioContent": "Music and vocals are heard, characterized by a pop/dance production style with clear, processed lead vocals.",
+     "audioProvenance": {
+      "heard": "Contemporary pop/dance music with rhythmic vocal delivery.",
+      "origin": "soundtrack_or_overlay",
+      "evidence": "The audio is a polished, studio-level track. While the singer is performing, the lack of crowd noise or natural ambient reverberation consistent with a live venue suggests a studio recording was overlaid onto the performance footage.",
+      "confidence": "high"
+     },
+     "existingAudienceFit": "This is well-aligned with ANTONIA's established brand as a pop performer. It leverages her visual identity to re-engage an existing fan base that expects music-centric updates.",
+     "potentialNewAudiences": [
+      "Fans of contemporary pop and club music",
+      "Social media users who consume high-energy, performance-based short-form video",
+      "Potential event bookers or industry professionals"
+     ],
+     "audienceMismatch": [
+      "Users specifically looking for raw, unfiltered 'behind-the-scenes' content may be disappointed by the studio-track overlay",
+      "Audience segments preferring long-form documentary-style content"
+     ],
+     "insights": [
+      {
+       "category": "visual",
+       "observation": "The lighting choice creates a strong contrast and silhouette.",
+       "startSeconds": 0,
+       "endSeconds": 11,
+       "evidence": "Blue and warm light sources framing the singer's side profile.",
+       "possibleExplanation": "Intentional artistic choice to create a moody, high-energy aesthetic consistent with concert photography.",
+       "recommendedImprovement": "Consider adding a subtle color grade to further emphasize the contrast if used for promotional materials.",
+       "uncertainty": "low"
+      },
+      {
+       "category": "audio",
+       "observation": "The audio is clearly a studio track overlay.",
+       "startSeconds": 0,
+       "endSeconds": 11,
+       "evidence": "High fidelity, lack of stage ambient noise.",
+       "possibleExplanation": "Common practice for promotional music teasers to ensure maximum audio clarity.",
+       "recommendedImprovement": "If aiming for a more authentic 'live' feel, consider mixing in subtle ambient room sounds or crowd reaction to ground the track.",
+       "uncertainty": "low"
+      }
+     ],
+     "creativeRecommendations": [
+      "Add text overlay to the video indicating the song title and release date.",
+      "Include a clear call-to-action (e.g., 'Pre-save link in bio') to convert viewers.",
+      "Vary the camera angles in future teasers to show more of the stage and performance scale."
+     ],
+     "humanTestingQuestions": [
+      "Does this video make you want to listen to the full song?",
+      "Do you perceive this as a live performance or a promotional edit?",
+      "Is the identity of the artist immediately clear to you?"
+     ],
+     "limitations": [
+      "The analysis is based on a very short sample size (11 seconds).",
+      "The audio-visual synchronization is not natively present, limiting inferences about the actual live setting."
+     ]
+    },
+    "models": [
+     "gemini-3.1-flash-lite",
+     "claude-sonnet-5-5"
+    ],
+    "grounding": "not_requested",
+    "sources": [],
+    "provenance": "live",
+    "generatedAt": "2026-12-13T02:44:00.797Z",
+    "marketResearch": null,
+    "strategy": {
+     "verdict": {
+      "label": "revise",
+      "aiScore": 55,
+      "headline": "Visually strong, single-shot teaser, but it has no song title, release date or CTA, and the audio source needs checking before it goes out."
+     },
+     "executiveAssessment": "Per Gemini, the cut is one continuous side-profile close-up with blue and warm lighting, starting mid-performance. That suits a short teaser. As supplied, though, it doesn't tell viewers what the song is or what to do next. Gemini also says the audio is likely a studio track laid over stage footage (high confidence). Confirm the audio source and the sync before presenting it as live. I did not watch the video, so all of this rests on those observations.",
+     "talentFit": {
+      "assessment": "Good fit with her pop identity and her short-form habits. Her recent Shorts get modest views compared with her peaks, so a teaser needs a clear reason to engage.",
+      "evidence": "Gemini calls it aligned with ANTONIA's pop-performer brand. Her median is 22,265 views at a typical 17 s. Top Shorts run 8–11 s (the 8 s 🥹😍 reached 474,901 views). The latest posts got 788–9,252 views."
+     },
+     "strengths": [
+      {
+       "point": "Immediate hook",
+       "evidence": "The video starts mid-performance with a close-up and no intro buffer.",
+       "startSeconds": 0,
+       "basis": "observed"
+      },
+      {
+       "point": "Striking lighting and silhouette",
+       "evidence": "Blue and warm light frame her side profile against a dark background, in a concert-photography style.",
+       "startSeconds": 0,
+       "basis": "observed"
+      },
+      {
+       "point": "Length suits the channel",
+       "evidence": "At 11.4 s it sits close to her successful 8–11 s Shorts.",
+       "startSeconds": null,
+       "basis": "judgment"
+      },
+      {
+       "point": "Consistent high-energy mood",
+       "evidence": "Pacing follows her head movements and the lights, with a steady energy level.",
+       "startSeconds": null,
+       "basis": "observed"
+      }
+     ],
+     "weaknesses": [
+      {
+       "point": "No song title, date or CTA",
+       "evidence": "Gemini recommends adding a title overlay, release date and pre-save CTA. None is mentioned in the footage.",
+       "startSeconds": null,
+       "basis": "observed"
+      },
+      {
+       "point": "Audio origin is unverified as live",
+       "evidence": "Gemini rates the audio as a likely studio overlay (high confidence), with no crowd or room sound. Viewers could read it as misleading if it is framed as live.",
+       "startSeconds": 0,
+       "basis": "observed"
+      },
+      {
+       "point": "Single angle gives no sense of scale",
+       "evidence": "It is one side-profile take, and Gemini suggests varying angles in future teasers.",
+       "startSeconds": null,
+       "basis": "observed"
+      },
+      {
+       "point": "Silhouetted face may weaken recognition",
+       "evidence": "Gemini suggests testing whether her identity is immediately clear, since she is silhouetted in profile.",
+       "startSeconds": null,
+       "basis": "judgment"
+      }
+     ],
+     "recommendations": [
+      {
+       "priority": "high",
+       "action": "Confirm the audio source and the vocal sync before publishing. Avoid captions that call it a live vocal unless that is verified.",
+       "whyForThisTalent": "Her fans have responded to official music content, and a mislabelled live claim risks trust. This is general best practice, since the source is unknown.",
+       "basis": "judgment"
+      },
+      {
+       "priority": "high",
+       "action": "Add an on-screen song title, release date and a 'pre-save' CTA.",
+       "whyForThisTalent": "Recent posts have emoji-only titles and no clear music call to action. Her peak posts are music videos with named titles, such as NO HATE.",
+       "basis": "observed"
+      },
+      {
+       "priority": "medium",
+       "action": "Add a light colour grade and, if possible, a brief face-forward moment.",
+       "whyForThisTalent": "With 900k YouTube followers, instant recognition matters in a feed where her recent Shorts have only low thousands of views.",
+       "basis": "judgment"
+      },
+      {
+       "priority": "medium",
+       "action": "Put the strongest vocal line or drop in the first seconds, and give the video a loop-friendly ending.",
+       "whyForThisTalent": "Her best short, at 8 s, worked at brief length. Gemini's observations give no timing for the musical peak, so this needs checking in the edit.",
+       "basis": "hypothesis"
+      },
+      {
+       "priority": "low",
+       "action": "Plan a follow-up with wider stage angles and audience reaction.",
+       "whyForThisTalent": "Gemini flagged the single angle as limited, and a follow-up can show scale.",
+       "basis": "observed"
+      }
+     ],
+     "suggestedEdits": [
+      {
+       "startSeconds": 0,
+       "endSeconds": 3,
+       "edit": "Overlay the song title and 'New single' in a small, safe-zone lower-third.",
+       "reason": "Gemini noted that no title or branding is present."
+      },
+      {
+       "startSeconds": 8,
+       "endSeconds": 11.37,
+       "edit": "End with the release date and 'Pre-save – link in bio'.",
+       "reason": "Gemini recommends a clear CTA to convert viewers."
+      },
+      {
+       "startSeconds": null,
+       "endSeconds": null,
+       "edit": "Apply a subtle colour grade to emphasise blue/warm contrast.",
+       "reason": "Gemini suggested this to strengthen the look."
+      },
+      {
+       "startSeconds": null,
+       "endSeconds": null,
+       "edit": "Optionally mix in light crowd or room ambience, but only if the footage is genuinely live and this is disclosed.",
+       "reason": "Gemini noted the lack of ambient sound; it should not imply a live vocal unless verified."
+      }
+     ],
+     "alternativeHooks": [
+      {
+       "hook": "Start on the loudest vocal moment, with the title text 'New single' already on screen.",
+       "rationale": "This gives immediate musical payoff and context."
+      },
+      {
+       "hook": "Open with the warm light flash on her profile, then cut to the vocal.",
+       "rationale": "It uses the strongest visual contrast Gemini described."
+      },
+      {
+       "hook": "Open with text 'Stiti piesa?' over the first beat.",
+       "rationale": "This reuses a question title from her own Oct post (52k views), so it fits her voice. It is a hypothesis."
+      }
+     ],
+     "experiments": [
+      {
+       "name": "CTA overlay vs clean",
+       "hypothesis": "The version with the title and date overlay will drive more pre-save clicks than the clean version.",
+       "setup": "Post both versions on different days or platforms, with the same caption.",
+       "successMetric": "Link clicks / pre-saves per view"
+      },
+      {
+       "name": "Hook variant test",
+       "hypothesis": "Opening on the vocal peak will hold more viewers than opening on the lighting.",
+       "setup": "Publish two 11 s cuts with different first 3 s.",
+       "successMetric": "Viewed-vs-swiped-away rate and average view duration"
+      },
+      {
+       "name": "Caption framing",
+       "hypothesis": "A caption naming the song will bring more comments than the emoji-only captions she uses now.",
+       "setup": "Compare a descriptive caption with her usual emoji style.",
+       "successMetric": "Comments per 1,000 views"
+      }
+     ],
+     "metricsToMonitor": [
+      {
+       "metric": "Viewed vs swiped away",
+       "why": "Checks whether the mid-performance hook holds.",
+       "window": "First 48 hours"
+      },
+      {
+       "metric": "Average percentage viewed / loop rate",
+       "why": "An 11 s clip should be rewatched.",
+       "window": "First 7 days"
+      },
+      {
+       "metric": "Views vs her 22,265 median",
+       "why": "Compares it with her baseline.",
+       "window": "7 days"
+      },
+      {
+       "metric": "Pre-save or link clicks",
+       "why": "Measures conversion to the release.",
+       "window": "First 7 days"
+      },
+      {
+       "metric": "Comments mentioning the audio or whether it is live",
+       "why": "Shows how the audio is perceived.",
+       "window": "First 72 hours"
+      }
+     ],
+     "limitations": [
+      "I did not watch the video. This is based on Gemini's observations of an 11 s clip.",
+      "Audio origin is inferred as a studio overlay, not confirmed.",
+      "No real audience data exists for this video.",
+      "Instagram performance data was not supplied, only a YouTube account."
+     ],
+     "meta": {
+      "provider": "claude",
+      "model": "claude-sonnet-5-5",
+      "generatedAt": "2026-12-13T02:44:21.047Z",
+      "seconds": 20
+     }
+    }
+   }
+  },
+  {
+   "jobId": "462c4429-1aba-49d5-976c-98719815d187",
+   "savedAt": "2026-12-13T02:43:29.134Z",
+   "title": "Live on stage — teaser B (title card)",
+   "durationSeconds": 11.378033,
+   "output": {
+    "result": {
+     "status": "analyzed",
+     "summary": "An 11-second promotional clip for a new music single by the artist ANTONIA, featuring concert footage and a graphic overlay for call-to-action.",
+     "structure": "The video starts with a close-up of the artist performing on stage under blue and orange lighting, followed by an overlay in the final seconds directing viewers to check the link in bio.",
+     "topicAndFormat": "Short-form music marketing content designed for platforms like YouTube Shorts or Instagram Reels.",
+     "openingHook": "Immediate high-energy visual of the performer with a microphone, establishing the 'live concert' vibe instantly.",
+     "narrativeAndPacing": "Direct and high-tempo; the entire video functions as a visual loop leading to a static call-to-action.",
+     "visualContent": "Single shot of a female singer on stage holding a microphone, backlit by blue and warm orange spotlights. In the final three seconds, a white text graphic reading 'NEW SINGLE / OUT NOW' and 'Full video - link in bio' appears over the footage.",
+     "audioContent": "Electronic dance music track playing throughout the clip.",
+     "audioProvenance": {
+      "heard": "Upbeat, produced electronic music track.",
+      "origin": "soundtrack_or_overlay",
+      "evidence": "The audio has the polished quality of a studio-produced track rather than a raw, live concert recording with ambient crowd noise or spatial echoes.",
+      "confidence": "high"
+     },
+     "existingAudienceFit": "This is a direct fit for ANTONIA's existing subscriber base, as it utilizes performance aesthetics consistent with her established musical brand and music video promotion strategy.",
+     "potentialNewAudiences": [
+      "Listeners of high-energy pop/electronic music",
+      "Concert enthusiasts discovering performers through algorithm-driven feeds"
+     ],
+     "audienceMismatch": [
+      "Viewers seeking raw or acoustic performances",
+      "Users looking for behind-the-scenes or personal vlog-style content"
+     ],
+     "insights": [
+      {
+       "category": "opening_hook",
+       "observation": "Immediate engagement through stage presence.",
+       "startSeconds": 0,
+       "endSeconds": 2,
+       "evidence": "Video begins at the peak of the action, utilizing high-contrast lighting.",
+       "possibleExplanation": "Captures viewer interest by immediately showing the subject's identity and professional context.",
+       "recommendedImprovement": "Maintain current pacing but ensure lighting doesn't obscure artist features in the very first frame.",
+       "uncertainty": "low"
+      },
+      {
+       "category": "strong_moment",
+       "observation": "Text overlay introduction.",
+       "startSeconds": 8,
+       "endSeconds": 11.37,
+       "evidence": "Introduction of clear, high-contrast text overlay on the bottom left.",
+       "possibleExplanation": "Directs the viewer's attention to the purpose of the video (promotion) without stopping the flow of the performance.",
+       "recommendedImprovement": "Consider a dynamic animation for the text entry to increase visual retention in the final seconds.",
+       "uncertainty": "low"
+      }
+     ],
+     "creativeRecommendations": [
+      "Experiment with slight color grading variations in the final seconds to make the text overlay 'pop' even more against the blue stage lighting.",
+      "Consider adding a short audio snippet of the actual vocal line from the new single to make the call-to-action more compelling."
+     ],
+     "humanTestingQuestions": [
+      "Does the text overlay appear too late or too early for you to notice the call-to-action?",
+      "Does the contrast between the text and the dark stage lighting make the link-in-bio information easy to read?",
+      "Would a 30-second version with a more direct snippet of the song's chorus be more likely to lead you to visit the link?"
+     ],
+     "limitations": [
+      "The analysis is limited by the short duration of the video, which offers little room for narrative arc development.",
+      "The audio origin is inferred from production quality; studio recording conditions cannot be confirmed."
+     ]
+    },
+    "models": [
+     "gemini-3.1-flash-lite",
+     "claude-sonnet-5-5"
+    ],
+    "grounding": "not_requested",
+    "sources": [],
+    "provenance": "live",
+    "generatedAt": "2026-12-13T02:43:08.305Z",
+    "marketResearch": null,
+    "strategy": {
+     "verdict": {
+      "label": "revise",
+      "aiScore": 55,
+      "headline": "Clear, on-brand single-shot teaser with a readable CTA, but the audio is a studio overlay, the cut is thin and the CTA is cramped into the last 3 seconds."
+     },
+     "executiveAssessment": "Per Gemini's observations, this is a single continuous stage shot with a NEW SINGLE / OUT NOW card in the last ~3 seconds. It is a coherent promo, but it has little hook beyond the look and little payoff for the song. The audio was judged a studio-produced track (high confidence), not live capture, so don't present it as a live performance. I did not watch the video; this relies on the observations.",
+     "talentFit": {
+      "assessment": "Good format fit with ANTONIA's short, 8–23s posting habit and her music-promo identity. However, her recent Shorts are casual and emoji-titled, and they get roughly 5–9k views against a 22k median, so a polished promo is a different register.",
+      "evidence": "Median duration is 17s and median views are 22,265. Her recent posts get 788–9,252 views, while top posts include official music videos (1.33M, 521k) and an 8s clip (475k). Gemini notes consistency with her performance aesthetic."
+     },
+     "strengths": [
+      {
+       "point": "Immediate high-energy opening",
+       "evidence": "Gemini: the video starts at the peak of the action with high-contrast blue and orange lighting and a microphone close-up.",
+       "startSeconds": 0,
+       "basis": "observed"
+      },
+      {
+       "point": "Clear call-to-action that doesn't interrupt the footage",
+       "evidence": "White 'NEW SINGLE / OUT NOW' and 'Full video - link in bio' text appears over the performance in the final seconds.",
+       "startSeconds": 8,
+       "basis": "observed"
+      },
+      {
+       "point": "Length suits the format and her history",
+       "evidence": "At 11.4s it is within the short range of her typical 17s median and her 8–11s posts.",
+       "startSeconds": null,
+       "basis": "judgment"
+      },
+      {
+       "point": "Consistent with her established brand",
+       "evidence": "Gemini rates the fit with her existing subscribers as direct, based on performance aesthetics.",
+       "startSeconds": null,
+       "basis": "observed"
+      }
+     ],
+     "weaknesses": [
+      {
+       "point": "Audio is a studio track, not a live capture",
+       "evidence": "Gemini judges the audio origin to be soundtrack_or_overlay with high confidence. Calling the clip 'live' or the vocals hers would be unsupported.",
+       "startSeconds": null,
+       "basis": "observed"
+      },
+      {
+       "point": "Single shot with no variation",
+       "evidence": "Gemini describes one shot and little room for an arc. Retention may be weak, but this is a prediction.",
+       "startSeconds": null,
+       "basis": "hypothesis"
+      },
+      {
+       "point": "CTA is late and static",
+       "evidence": "The text arrives at about 8s and Gemini suggests animation. Legibility against the dark blue lighting is an open question.",
+       "startSeconds": 8,
+       "basis": "observed"
+      },
+      {
+       "point": "No song-identifying moment",
+       "evidence": "Gemini notes the track is generic EDM, and the vocal line from the single is not highlighted. No title or song name appears.",
+       "startSeconds": null,
+       "basis": "judgment"
+      }
+     ],
+     "recommendations": [
+      {
+       "priority": "high",
+       "action": "Confirm the audio source and that it is the new single's actual master before publishing. Don't describe it as live.",
+       "whyForThisTalent": "Gemini flags the audio as a studio overlay, and the CTA promises a single. Fans of her official videos like NO HATE would expect the real song.",
+       "basis": "observed"
+      },
+      {
+       "priority": "high",
+       "action": "Use the most recognisable hook or vocal line of the single as the audio, and add the song title to the card.",
+       "whyForThisTalent": "Her 'Stiti piesa?' (52k views, 8s) suggests song recognition drives engagement for her.",
+       "basis": "judgment"
+      },
+      {
+       "priority": "medium",
+       "action": "Animate the card entry and test the contrast of the text against the blue lighting.",
+       "whyForThisTalent": "General best practice. Gemini asks about legibility and suggests animation.",
+       "basis": "observed"
+      },
+      {
+       "priority": "medium",
+       "action": "Add a second angle or a quick cut or two within the 8s of footage before the card.",
+       "whyForThisTalent": "Her recent 5–9k posts show low pull, so variation may help. It's a hypothesis.",
+       "basis": "hypothesis"
+      },
+      {
+       "priority": "medium",
+       "action": "Write a caption with a personal, conversational line plus the link, in her usual style.",
+       "whyForThisTalent": "Her better-performing captions are conversational, e.g. 'Ne certam sa ne impacam' (118k).",
+       "basis": "judgment"
+      }
+     ],
+     "suggestedEdits": [
+      {
+       "startSeconds": 8,
+       "endSeconds": 11.37,
+       "edit": "Animate the text in and add a subtle dark gradient behind it for legibility.",
+       "reason": "Gemini recommends dynamic entry and raises the contrast question."
+      },
+      {
+       "startSeconds": 0,
+       "endSeconds": 2,
+       "edit": "Make sure the artist's face is clear in the first frame, avoiding heavy backlighting.",
+       "reason": "Gemini's note on lighting obscuring features."
+      },
+      {
+       "startSeconds": 8,
+       "endSeconds": 11.37,
+       "edit": "Add the single's title to the card alongside NEW SINGLE / OUT NOW.",
+       "reason": "The card as described names no song."
+      },
+      {
+       "startSeconds": null,
+       "endSeconds": null,
+       "edit": "Swap in the real vocal hook of the single as the audio, once verified.",
+       "reason": "Gemini suggests a vocal snippet to make the CTA more compelling."
+      }
+     ],
+     "alternativeHooks": [
+      {
+       "hook": "Open on the single's strongest vocal line over the close-up, with no text.",
+       "rationale": "Immediate song recognition."
+      },
+      {
+       "hook": "Open on a text line such as 'New single. Friday.' over the stage shot.",
+       "rationale": "Sets the purpose in the first seconds rather than at 8s."
+      },
+      {
+       "hook": "Start with a quick 0.5s flash of the light burst, then cut to the singer's face.",
+       "rationale": "Adds a pattern interrupt while keeping the concert feel."
+      }
+     ],
+     "experiments": [
+      {
+       "name": "CTA timing",
+       "hypothesis": "An earlier card (from ~5s) lifts link clicks versus the card at 8s.",
+       "setup": "Publish two cuts with the card at 5s or 8s on comparable days.",
+       "successMetric": "Link-in-bio clicks or profile visits per view"
+      },
+      {
+       "name": "Audio hook",
+       "hypothesis": "Using the chorus rather than the intro increases completion.",
+       "setup": "Two cuts with identical visuals and different song sections.",
+       "successMetric": "Average percentage viewed"
+      },
+      {
+       "name": "Format split",
+       "hypothesis": "A conversational, emoji-style caption outperforms a promo caption for her audience.",
+       "setup": "Same video with two caption styles on YouTube and Reels.",
+       "successMetric": "Views and likes versus her 22k median"
+      }
+     ],
+     "metricsToMonitor": [
+      {
+       "metric": "Views versus her 22,265 median",
+       "why": "Her baseline for Shorts.",
+       "window": "First 48h and 7 days"
+      },
+      {
+       "metric": "Average view duration and completion",
+       "why": "Tests the single-shot pacing in an 11s clip.",
+       "window": "First 48h"
+      },
+      {
+       "metric": "Link clicks or profile visits",
+       "why": "The CTA is the goal.",
+       "window": "First 7 days"
+      },
+      {
+       "metric": "Streams or views of the single",
+       "why": "Measures conversion beyond the clip.",
+       "window": "7 days"
+      },
+      {
+       "metric": "Comments about the audio or 'live'",
+       "why": "Flags any audio-provenance confusion.",
+       "window": "First 72h"
+      },
+      {
+       "metric": "Swipe-away rate in the first 3s",
+       "why": "Evaluates the hook.",
+       "window": "First 48h"
+      }
+     ],
+     "limitations": [
+      "I did not watch the video; this relies on Gemini's observations, which describe a single shot.",
+      "The audio origin is inferred from production quality, not confirmed.",
+      "Text legibility and exact timings are not verified; the card is described as 'final three seconds' and 8s.",
+      "The AI score is a readiness judgment, not a measurement or forecast."
+     ],
+     "meta": {
+      "provider": "claude",
+      "model": "claude-sonnet-5-5",
+      "generatedAt": "2026-12-13T02:43:29.133Z",
+      "seconds": 21
+     }
+    }
+   }
+  }
+ ]
+}

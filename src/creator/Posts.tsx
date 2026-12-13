@@ -17,6 +17,7 @@ import { useWorkspaceFilters, workspaceHref, postInRange } from "./workspace";
 import { Unavailable } from "./NightShell";
 import AnalyzePost from "./AnalyzePost";
 import DataStatus from "./DataStatus";
+import { BriefPanel, BriefRow, useBrief } from "./BriefPanel";
 import PostDetail from "./PostDetail";
 import { PostThumb } from "./PostThumb";
 import {
@@ -59,13 +60,15 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
     postsFetchedAt,
   } = useCreator();
   const mode = useMode((s) => s.mode);
+  // Fixture posts are samples; a collected snapshot (DEMO roster) is observed.
+  const sample = mode === "demo" && !data;
   const { platform, range } = useWorkspaceFilters();
   const [query, setQuery] = useState("");
   const [view, setView] = useState("posts");
   const [sort, setSort] = useState("attention");
   const [status, setStatus] = useState("all");
   const simulated =
-    mode === "demo" && posts.length > 0 && !posts.some((p) => p.analyzedAt);
+    sample && posts.length > 0 && !posts.some((p) => p.analyzedAt);
   const latest =
     mode === "live"
       ? Date.now()
@@ -113,6 +116,7 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
         return b.publishedAt - a.publishedAt || a.title.localeCompare(b.title);
       });
   }, [posts, platform, range, query, view, status, sort, latest]);
+  const brief = useBrief();
   return (
     <div className={`hl-page ns-content ${selectedId ? "has-detail" : ""}`}>
       <div className="ns-content-main">
@@ -148,6 +152,19 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
           </div>
         </header>
         <DataStatus insights={!data?.insights} />
+        {brief && (
+          <BriefPanel title="Creative recommendation">
+            <p>{brief.content.brief}</p>
+            <BriefRow
+              label="Recommendation"
+              text={brief.content.recommendation}
+            />
+            <BriefRow
+              label="Comparison rule"
+              text={brief.content.comparisonNote}
+            />
+          </BriefPanel>
+        )}
         {mode === "live" && data?.insights && (
           <section
             className="ns-content-advice"
@@ -301,7 +318,7 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
                             <small
                               className={`ns-content-performance ${comparison.tier}`}
                             >
-                              {mode === "demo" ? "Demo · " : ""}
+                              {sample ? "Demo · " : ""}
                               {comparison.tier === "top"
                                 ? "Top-performing"
                                 : comparison.tier === "under"
@@ -371,9 +388,9 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
               </div>
             )}
             <div className="ns-content-note">
-              <ProvenanceTag p={mode === "demo" ? "demo" : "observed"} />
+              <ProvenanceTag p={sample ? "demo" : "observed"} />
               <span>
-                {mode === "demo"
+                {sample
                   ? "Demo metrics are illustrative. Engagement = (likes + comments) ÷ views; comparisons use earlier demo posts."
                   : "Views, likes and comments are shown when collected. Engagement = (likes + comments) ÷ views; comparisons use earlier posts of the same talent, platform and format."}
               </span>

@@ -9,6 +9,26 @@ export default function DataStatus({
 }) {
   const { data, analyzing, syncData, researchInsights } = useCreator();
   const mode = useMode((s) => s.mode);
+  if (mode !== "live" && data)
+    return (
+      <div className="ns-data-status" role="status">
+        <div>
+          <strong>Historical public data · Prewritten AI briefing</strong>
+          <p>
+            {data.posts.length} snapshot posts · Collected{" "}
+            {data.sync?.lastSuccessAt
+              ? new Date(data.sync.lastSuccessAt).toLocaleString()
+              : "date unavailable"}{" "}
+            · Global Records roster
+          </p>
+          <small>
+            Observed values come from the historical public snapshot with their
+            collection dates. Briefings were written before the demo and are not
+            generated or refreshed here. No API or AI requests.
+          </small>
+        </div>
+      </div>
+    );
   if (mode !== "live" || !data) return null;
   const sync = data.sync;
   const historical =

@@ -355,6 +355,11 @@ body {
   color: var(--buzz-violet-text);
   border-color: var(--buzz-lavender-tint);
 }
+.hl-prov.prewritten {
+  color: var(--buzz-violet-text);
+  border-color: var(--buzz-lavender-tint);
+  border-style: dashed;
+}
 .hl-prov.missing {
   border-style: dashed;
 }

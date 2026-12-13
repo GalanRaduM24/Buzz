@@ -2642,3 +2642,48 @@ body:has(.hl-header) .genre-chips {
 .ns-snapshot-table { width:100%; border-collapse:collapse; text-align:left; font-size:12px; margin-bottom:16px; }
 .ns-snapshot-table th,.ns-snapshot-table td { padding:12px 8px; border-bottom:1px solid var(--line,#292929); white-space:nowrap; }
 .ns-snapshot-table th { color:var(--muted,#aaa); font-weight:400; }
+
+/* Prewritten AI briefing panels (DEMO roster). */
+.ns-brief-panel {
+  border-top: 1px solid var(--border-hairline);
+  padding-top: 4px;
+  margin-bottom: 28px;
+}
+.ns-brief-body {
+  display: grid;
+  gap: 12px;
+  max-width: 78ch;
+  margin-bottom: 12px;
+}
+.ns-brief-body p,
+.ns-brief-signal p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 4px 0 0;
+}
+.ns-brief-body .ns-editorial {
+  color: var(--text-primary);
+  font-size: 16px;
+}
+.ns-brief-body .ns-tag {
+  justify-self: start;
+}
+.ns-watchlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ns-watchlist li {
+  border: 1px dashed var(--border-hairline);
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.ns-talent-sheet .ns-talent-list {
+  max-height: min(60vh, 560px);
+  overflow-y: auto;
+}

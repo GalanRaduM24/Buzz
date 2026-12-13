@@ -3,6 +3,7 @@ import { platformMeta } from "./mock";
 import type { Post } from "./types";
 
 export function postThumbnail(p: Post): string | undefined {
+  if (p.offline) return undefined;
   if (p.thumbnail) return p.thumbnail;
   const yt = p.url ? youTubeId(p.url) : null;
   return yt ? `https://i.ytimg.com/vi/${yt}/mqdefault.jpg` : undefined;

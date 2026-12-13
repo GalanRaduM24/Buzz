@@ -577,7 +577,23 @@ export async function savedStudioAnalyses(
     },
     signal,
   });
-  return r.analyses.map((x) => {
+  return r.analyses.map((x) => fromSaved(x, channels));
+}
+
+/** A stored hitlab job output as a reopened Studio analysis (no inference). */
+export function fromSaved(
+  x: {
+    jobId: string;
+    savedAt: string;
+    title: string | null;
+    assetId?: string | null;
+    youtubeUrl?: string | null;
+    durationSeconds: number | null;
+    output: Out<LiveHitlabOutput>;
+  },
+  channels: Channel[],
+): SandboxAnalysis {
+  {
     const a = sandboxFromLive(
       x.output,
       x.jobId,
@@ -600,7 +616,7 @@ export async function savedStudioAnalyses(
       source: { ...a.source, kind: x.assetId ? "upload" : "link" },
       savedAt: x.savedAt,
     };
-  });
+  }
 }
 
 function sandboxFromLive(

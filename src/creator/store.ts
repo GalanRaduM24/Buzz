@@ -11,6 +11,30 @@ import { incomingFor, makeComment } from "./mock";
 import { isSellyChannels } from "./personas/selly";
 import { describeError } from "../live/http";
 import { useMode } from "../live/mode";
+import {
+  DEFAULT_ARTIST,
+  artistOf,
+  channelsFor,
+  demoOverview,
+  demoPosts,
+  snapshot,
+} from "./globalRecords";
+
+/** DEMO roster talent: built locally from the shipped snapshot and briefing. */
+function rosterState(channels: Channel[]) {
+  const artist = artistOf(channels);
+  if (!artist || useMode.getState().mode !== "demo") return null;
+  const data = snapshot(artist);
+  return {
+    data,
+    overview: demoOverview(data, channels),
+    posts: demoPosts(data),
+    postsLoaded: true,
+    postsFetchedAt: data.sync?.lastSuccessAt
+      ? Date.parse(data.sync.lastSuccessAt)
+      : null,
+  };
+}
 
 let overviewAbort: AbortController | null = null;
 let postsAbort: AbortController | null = null;
@@ -171,6 +195,9 @@ export const useCreator = create<CreatorState>((set, get) => ({
     } catch {
       channels = [];
     }
+    // The demo opens on a Global Records artist; Selly stays selectable.
+    if (sessionId && !channels.length && useMode.getState().mode === "demo")
+      channels = channelsFor(DEFAULT_ARTIST);
     requestVersion++;
     overviewAbort?.abort();
     postsAbort?.abort();
@@ -225,6 +252,9 @@ export const useCreator = create<CreatorState>((set, get) => ({
   },
   analyze: async () => {
     if (useMode.getState().mode === "live") return get().syncData(true);
+    const roster = rosterState(get().channels);
+    if (roster)
+      return set({ ...roster, overviewError: null, analyzing: false });
     if (get().analyzing) return;
     if (get().overview) refreshStudio();
     const k = get().key;
@@ -257,6 +287,9 @@ export const useCreator = create<CreatorState>((set, get) => ({
   },
   loadPosts: async () => {
     if (useMode.getState().mode === "live") return get().syncData();
+    const roster = rosterState(get().channels);
+    if (roster)
+      return set({ ...roster, postsError: null, postsLoading: false });
     if (get().postsLoading) return;
     const k = get().key;
     const version = requestVersion;
@@ -298,6 +331,8 @@ export const useCreator = create<CreatorState>((set, get) => ({
     if (
       !posts.length ||
       useMode.getState().mode !== "demo" ||
+      // Historical snapshot metrics never receive simulated activity.
+      artistOf(channels) ||
       posts.some((p) => p.analyzedAt)
     )
       return;

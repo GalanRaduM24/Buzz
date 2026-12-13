@@ -26,6 +26,27 @@ import { sections, useWorkspaceFilters, workspaceHref } from "./workspace";
 import { spring } from "../lib/motion";
 import { request } from "../live/http";
 import type { Channel } from "./types";
+import { talents as rosterTalents } from "./globalRecords";
+import { sellyChannels } from "./personas/selly";
+
+const talentKey = (channels: Channel[]) =>
+  channels
+    .map((c) => `${c.platform}:${c.handle}`)
+    .sort()
+    .join("|");
+/** DEMO: the Global Records roster plus the original Selly sample. */
+const demoRoster: Talent[] = [
+  ...rosterTalents().map((t) => ({
+    id: talentKey(t.channels),
+    name: t.name,
+    channels: t.channels,
+  })),
+  {
+    id: talentKey(sellyChannels as Channel[]),
+    name: "Selly · sample persona",
+    channels: sellyChannels.map((c, i) => ({ ...c, id: `selly-${i}` })),
+  },
+];
 
 const icons = [
   LayoutGrid,
@@ -173,10 +194,7 @@ export function TalentBar() {
   const [open, setOpen] = useState(false);
   const [talents, setTalents] = useState<Talent[]>([]);
   const registryKey = `buzz-talents-${mode}-${sessionId}`;
-  const id = channels
-    .map((c) => `${c.platform}:${c.handle}`)
-    .sort()
-    .join("|");
+  const id = talentKey(channels);
   const activeId = mode === "live" ? (data?.talent.id ?? id) : id;
   useEffect(() => {
     if (mode !== "live") return;
@@ -294,7 +312,15 @@ export function TalentBar() {
           animate={{ opacity: 1, y: 0 }}
           transition={spring}
         >
-          {talents.map((t) => (
+          {(mode === "live"
+            ? talents
+            : [
+                ...demoRoster,
+                ...talents.filter(
+                  (t) => !demoRoster.some((r) => r.id === t.id),
+                ),
+              ]
+          ).map((t) => (
             <button
               key={t.id}
               aria-current={t.id === activeId ? "true" : undefined}

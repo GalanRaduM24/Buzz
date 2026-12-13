@@ -311,7 +311,7 @@ export default function PostDetail({ id }: { id: string }) {
                     className={`ns-content-performance ${comparison.tier}`}
                     role="status"
                   >
-                    {mode === "demo" ? "Demo sample · " : ""}
+                    {mode === "demo" && !data ? "Demo sample · " : ""}
                     {comparison.tier === "top"
                       ? "Top-performing"
                       : comparison.tier === "under"

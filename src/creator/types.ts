@@ -95,7 +95,13 @@ export interface CreatorOverview {
 
 /** observed = read from a platform/API; estimate = AI inference;
  *  missing = not available; demo = fixture data. */
-export type Provenance = "observed" | "estimate" | "missing" | "demo";
+export type Provenance =
+  | "observed"
+  | "estimate"
+  | "missing"
+  | "demo"
+  /** Externally authored AI text shipped with the demo dataset. */
+  | "prewritten";
 
 export interface OverviewMetric {
   label: string;
@@ -133,6 +139,8 @@ export interface PostComment {
 
 export interface Post {
   sourceKind?: "historical" | "live";
+  /** Demo snapshot post: never load remote thumbnails or players. */
+  offline?: boolean;
   collectedAt?: string;
   format?: string;
   formatNote?: string;

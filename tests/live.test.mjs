@@ -566,6 +566,15 @@ test("published OpenAPI is reproducible and includes the live adapter paths", as
   );
   assert.deepEqual(contract, openApi());
   assert.equal(contract.paths["/hitlab/analyze"].post["x-role"], "creator");
+  for (const name of ["creator", "hitlab", "pulse"]) {
+    const operation = contract.paths[`/studio/${name}`].post;
+    assert.equal(operation["x-role"], "creator");
+    assert.deepEqual(operation.security, [{ bearerAuth: [] }]);
+    const result = operation.responses["200"].content["application/json"].schema.properties.data;
+    assert.ok(result.required.includes("meta"));
+    assert.ok(result.properties.meta.required.includes("provider"));
+    assert.ok(result.properties.meta.required.includes("model"));
+  }
   assert.equal(
     contract.paths["/reviews/{id}/assess"].post.responses["202"].description,
     "Success",

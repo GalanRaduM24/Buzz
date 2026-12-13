@@ -234,6 +234,19 @@ export interface paths {
                                     /** @description What to do now: continue, follow up fast, respond, or delete and apologise, with why. */
                                     advice: string;
                                 }[];
+                                meta: {
+                                    /** @enum {string} */
+                                    provider: "gemini" | "claude";
+                                    model: string;
+                                    /** Format: date-time */
+                                    generatedAt: string;
+                                    seconds: number;
+                                    fallback?: {
+                                        /** @enum {string} */
+                                        from: "gemini" | "claude";
+                                        reason: string;
+                                    };
+                                };
                             };
                         };
                     };
@@ -354,6 +367,19 @@ export interface paths {
                                 }[];
                                 humanTestingQuestions: string[];
                                 limitations: string[];
+                                meta: {
+                                    /** @enum {string} */
+                                    provider: "gemini" | "claude";
+                                    model: string;
+                                    /** Format: date-time */
+                                    generatedAt: string;
+                                    seconds: number;
+                                    fallback?: {
+                                        /** @enum {string} */
+                                        from: "gemini" | "claude";
+                                        reason: string;
+                                    };
+                                };
                             };
                         };
                     };
@@ -455,6 +481,19 @@ export interface paths {
                                 opportunities: string[];
                                 risks: string[];
                                 recommendations: string[];
+                                meta: {
+                                    /** @enum {string} */
+                                    provider: "gemini" | "claude";
+                                    model: string;
+                                    /** Format: date-time */
+                                    generatedAt: string;
+                                    seconds: number;
+                                    fallback?: {
+                                        /** @enum {string} */
+                                        from: "gemini" | "claude";
+                                        reason: string;
+                                    };
+                                };
                             };
                         };
                     };

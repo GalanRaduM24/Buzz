@@ -19,6 +19,7 @@ import {
 import { Button, Select } from "../components/ui";
 import { ErrorState, Loading, ProvenanceTag } from "../components/states";
 import { describeError } from "../live/http";
+import { useMode } from "../live/mode";
 import { PanelHeader } from "../creator/Analytics";
 import { scanPulse } from "./api";
 import type {
@@ -79,17 +80,44 @@ const ago = (iso: string) => {
 };
 
 export default function InternetPulse({ talent }: { talent: TalentContext }) {
+  const mode = useMode((s) => s.mode);
+  // DEMO never calls live sources or the AI provider.
+  if (mode !== "live")
+    return (
+      <div className="ns-unavailable">
+        <span className="ns-tag">Demo workspace</span>
+        <h3>Internet Pulse runs on live public sources</h3>
+        <p>
+          A scan reads news indexes and Wikipedia attention, then runs a paid AI
+          reading, so it is off in DEMO. Switch to LIVE and sign in to scan{" "}
+          {talent.name}.
+        </p>
+      </div>
+    );
+  return <LivePulse talent={talent} />;
+}
+
+function LivePulse({ talent }: { talent: TalentContext }) {
   const reduced = useReducedMotion();
-  const [market, setMarket] = useState<PulseLocale>(() => {
+  const saved = (): PulseLocale | null => {
     try {
-      const saved = localStorage.getItem(prefKey(talent.id));
-      if (saved) return JSON.parse(saved);
+      return JSON.parse(localStorage.getItem(prefKey(talent.id)) ?? "null");
     } catch {
-      /* Optional preference. */
+      return null;
     }
-    return talent.locale ?? markets[0].value;
-  });
-  const key = `${talent.id}|${marketKey(market)}|${talent.name}`;
+  };
+  // Manager's explicit choice > verified profile locale > global English.
+  const [market, setMarket] = useState<PulseLocale>(
+    () => saved() ?? talent.locale ?? markets[0].value,
+  );
+  const [chosen, setChosen] = useState(() => saved() !== null);
+  useEffect(() => {
+    setMarket(saved() ?? talent.locale ?? markets[0].value);
+    setChosen(saved() !== null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [talent.id, talent.locale?.language, talent.locale?.country]);
+  // Scoped by mode, talent context and market; LIVE only reaches here.
+  const key = `live|${JSON.stringify(talent)}|${marketKey(market)}`;
   const [scan, setScan] = useState<PulseScan | null>(
     () => memo.get(key) ?? null,
   );
@@ -137,6 +165,7 @@ export default function InternetPulse({ talent }: { talent: TalentContext }) {
     } catch {
       /* Optional preference. */
     }
+    setChosen(true);
     setMarket(next);
   }
 
@@ -165,6 +194,11 @@ export default function InternetPulse({ talent }: { talent: TalentContext }) {
             ))}
           </Select>
         </label>
+        {!chosen && !talent.locale && (
+          <span className="ip-updated">
+            No verified home market in the profile · choose one
+          </span>
+        )}
         {scan && (
           <span className="ip-updated">
             Updated {ago(scan.generatedAt)} · {scan.mentions.length} records
@@ -227,6 +261,19 @@ function PulseView({ scan }: { scan: PulseScan }) {
   const coverageDelta = delta(m.coverage7d, m.coveragePrev7d);
   const attentionDelta = delta(m.attention7d, m.attentionPrev7d);
 
+  const failed = scan.sources.filter((s) => s.status === "error");
+  if (!scan.mentions.length && !scan.series.attention && failed.length)
+    return (
+      <div className="ns-unavailable">
+        <span className="ns-tag">Sources unavailable</span>
+        <h3>The public sources did not answer</h3>
+        <p>
+          {failed.map((s) => `${s.label}: ${s.detail}`).join(" · ")}. Nothing is
+          shown rather than partial guesses. Try Refresh in a minute.
+        </p>
+        <SourceList scan={scan} />
+      </div>
+    );
   if (!scan.mentions.length && !scan.series.attention)
     return (
       <div className="ns-unavailable">
@@ -690,13 +737,17 @@ function SignalsPanel({
 }
 
 function MentionsPanel({ scan }: { scan: PulseScan }) {
-  const filtered = Boolean(scan.interpretation);
+  const ai = Boolean(scan.interpretation);
+  const hasContext = scan.mentions.some((m) => m.match?.context.length);
+  const filtered = ai || hasContext;
+  const about = (m: PulseMention) =>
+    ai ? Boolean(m.ai?.relevant) : Boolean(m.match?.context.length);
   const [scope, setScope] = useState<"relevant" | "all">("relevant");
   const [stance, setStance] = useState<"all" | "positive" | "negative">("all");
   const [limit, setLimit] = useState(12);
   const list = scan.mentions.filter(
     (m) =>
-      (!filtered || scope === "all" || m.ai?.relevant) &&
+      (!filtered || scope === "all" || about(m)) &&
       (stance === "all" || m.ai?.stance === stance),
   );
   return (
@@ -721,15 +772,17 @@ function MentionsPanel({ scan }: { scan: PulseScan }) {
               All name matches
             </button>
           </div>
-          <Select
-            value={stance}
-            onChange={(e) => setStance(e.target.value as typeof stance)}
-            aria-label="Headline stance"
-          >
-            <option value="all">Any stance</option>
-            <option value="positive">Positive headlines</option>
-            <option value="negative">Negative headlines</option>
-          </Select>
+          {ai && (
+            <Select
+              value={stance}
+              onChange={(e) => setStance(e.target.value as typeof stance)}
+              aria-label="Headline stance"
+            >
+              <option value="all">Any stance</option>
+              <option value="positive">Positive headlines</option>
+              <option value="negative">Negative headlines</option>
+            </Select>
+          )}
         </div>
       )}
       {!list.length ? (
@@ -737,13 +790,16 @@ function MentionsPanel({ scan }: { scan: PulseScan }) {
       ) : (
         <ul className="ip-mentions">
           {list.slice(0, limit).map((m) => (
-            <li key={m.id} className={m.ai?.relevant === false ? "off" : ""}>
+            <li key={m.id} className={filtered && !about(m) ? "off" : ""}>
               <time dateTime={m.publishedAt}>{fmtDate(m.publishedAt)}</time>
               <a href={m.url} target="_blank" rel="noreferrer">
                 <strong>{m.title}</strong>
                 <small>
                   {m.publisher}
                   {m.ai?.topic ? ` · ${m.ai.topic}` : ""}
+                  {m.match?.context.length
+                    ? ` · matched ${m.match.context.join(", ")}`
+                    : ""}
                 </small>
               </a>
               {m.ai && (

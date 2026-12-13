@@ -30,8 +30,16 @@ const tag = (xml, name) => {
 
 /** Google News RSS search: real indexed articles with publisher and time.
  *  The feed returns at most ~100 items, ordered by relevance. */
-export async function googleNews({ terms, locale, days = 60, signal }) {
-  const q = `${terms.map((t) => `"${t.replace(/"/g, "")}"`).join(" OR ")} when:${days}d`;
+export async function googleNews({ terms, context = [], exclude = [], locale, days = 60, signal }) {
+  const quote = (t) => `"${t.replace(/"/g, "")}"`;
+  const q = [
+    terms.length > 1 ? `(${terms.map(quote).join(" OR ")})` : quote(terms[0]),
+    context.length ? `(${context.map(quote).join(" OR ")})` : "",
+    ...exclude.map((t) => `-${quote(t)}`),
+    `when:${days}d`,
+  ]
+    .filter(Boolean)
+    .join(" ");
   const { language, country } = locale;
   const hl = country === "US" && language === "en" ? "en-US" : language;
   const url =
@@ -99,6 +107,8 @@ let gdeltNext = 0;
  *  Tone is GDELT's own measurement (roughly -10 negative … +10 positive). */
 export async function gdeltTone({ terms, signal }) {
   const wait = gdeltNext - Date.now();
+  // Never hold a scan hostage to GDELT's queue.
+  if (wait > 8_000) throw new Error("Skipped: GDELT request queue is full");
   gdeltNext = Math.max(Date.now(), gdeltNext) + 5_500;
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   const query = terms.length > 1 ? `(${terms.map((t) => `"${t}"`).join(" OR ")})` : `"${terms[0]}"`;

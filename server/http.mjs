@@ -77,8 +77,9 @@ export function createLiveServer(options = {}) {
   route("POST", "/studio/hitlab", "public", ({ data }) => studio.hitlab(data), studioInput.hitlab);
   route("POST", "/studio/pulse", "public", ({ data }) => studio.pulse(data), studioInput.pulse);
   // Internet Pulse intelligence (server/pulse): observed sources + AI reading.
-  route("GET", "/pulse/status", "public", () => pulse.status());
-  route("POST", "/pulse/scan", "public", ({ data }) => pulse.scan(data), pulseScanInput);
+  // Authenticated LIVE creator accounts only: scans spend AI quota.
+  route("GET", "/pulse/status", "any", () => pulse.status());
+  route("POST", "/pulse/scan", "creator", ({ data, user }) => pulse.scan(data, user), pulseScanInput);
   route("GET", "/session", "any", ({ user }) => user);
 
   route("POST", "/creators/analyze", "creator", ({ user, data }) => jobs.enqueue(user, "creator", data), intelligence.creator, 202);

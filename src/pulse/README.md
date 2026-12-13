@@ -9,11 +9,13 @@ a `TalentContext` built from the profile. Nothing else needs to change.
 **API:** `POST /api/live/pulse/scan`
 `{ talent: TalentContext, market?: {language, country}, refresh?: boolean }` → `PulseScan`
 (`src/pulse/types.ts`, validated by `server/pulse/index.mjs`). `GET /api/live/pulse/status`.
-Results are cached in memory for 20 minutes per talent and market. `refresh: true` bypasses the cache.
+Requires a LIVE `creator` bearer token (status: any signed-in account). Results are cached for 20 minutes per account, talent context and market. `refresh: true` bypasses the cache. DEMO mode never calls these endpoints.
 
 Useful profile fields: a stable `id`, `aliases` (legal or stage names), `description` and
 `keywords` (used to tell the talent apart from people with the same name), `locale` (home news market) and a
-verified `wikipedia` title (otherwise the article is matched by name and flagged).
+verified `wikipedia` title (otherwise the article is matched by name and flagged),
+`excludeTerms` (namesakes). `talentFromCreator(o, channels, profile)` merges verified
+roster fields over the derived ones; locale is never inferred from AI text.
 
 **Observed sources:** Google News RSS (per market), Wikimedia daily pageviews,
 GDELT DOC tone timeline (best-effort, rate-limited to 1 request every 5 s).

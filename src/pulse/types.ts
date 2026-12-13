@@ -23,7 +23,9 @@ export interface TalentContext {
   description?: string;
   /** Disambiguating context terms (genre, label, projects). Max 8. */
   keywords?: string[];
-  /** Home market; default news market for the scan. */
+  /** Namesakes excluded from news search (e.g. "Selly Oak"). Max 6. */
+  excludeTerms?: string[];
+  /** Verified home market; the default news market for the scan. */
   locale?: PulseLocale;
   /** Verified Wikipedia article; otherwise matched by name and flagged. */
   wikipedia?: { lang: string; title: string };
@@ -49,6 +51,9 @@ export interface PulseMention {
   publisher: string;
   publishedAt: string;
   locale: string;
+  /** Observed: aliases, keywords or verified handles that tie the record to
+   *  the talent ("context search" = found by a context-qualified query). */
+  match: { context: string[] };
   /** AI reading of the headline; absent when interpretation is off. */
   ai?: {
     relevant: boolean;

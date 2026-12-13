@@ -10,11 +10,16 @@ export const talentIdFromChannels = (channels: Channel[]) =>
     .sort()
     .join("|");
 
+/** Verified profile metadata (e.g. a Global Records roster entry). Fields
+ *  given here win over what is derived from the overview. */
+export type TalentProfile = Partial<Omit<TalentContext, "channels">>;
+
 export function talentFromCreator(
   o: CreatorOverview,
   channels: Channel[],
+  profile: TalentProfile = {},
 ): TalentContext {
-  return {
+  const base: TalentContext = {
     id: talentIdFromChannels(channels) || `name:${o.name.toLowerCase()}`,
     name: o.name,
     kind: o.role,
@@ -26,4 +31,7 @@ export function talentFromCreator(
       url,
     })),
   };
+  // Locale is never guessed from AI-written role text: it must come from a
+  // verified profile, otherwise the manager picks the market once per talent.
+  return { ...base, ...profile };
 }

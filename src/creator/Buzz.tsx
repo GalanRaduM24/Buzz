@@ -16,7 +16,7 @@ import {
   fromSaved,
   savedStudioAnalyses,
 } from "./adapters";
-import StrategyVerdict, { AssetPreview } from "./StrategyVerdict";
+import StrategyVerdict, { AssetPreview, DemoMedia } from "./StrategyVerdict";
 import { audioOrigin } from "./strategy";
 import StudioCompare from "./StudioCompare";
 import { talentIdFromChannels } from "../pulse/talent";
@@ -531,8 +531,11 @@ function Result({ a }: { a: SandboxAnalysis }) {
           </span>
         )}
       </div>
-      {a.source.assetId && a.provenance !== "demo" && (
-        <AssetPreview assetId={a.source.assetId} />
+      {a.demoMedia ? (
+        <DemoMedia media={a.demoMedia} />
+      ) : (
+        a.source.assetId &&
+        a.provenance !== "demo" && <AssetPreview assetId={a.source.assetId} />
       )}
       {a.strategyError && (
         <p className="small muted" role="status">
@@ -857,6 +860,7 @@ export default function Buzz() {
     const saved = antoniaSaved.analyses.map((x) => ({
       ...fromSaved(x as unknown as Parameters<typeof fromSaved>[0], channels),
       talentId: tid,
+      demoMedia: (x as { media?: SandboxAnalysis["demoMedia"] }).media,
     }));
     setAnalyses((list) => [
       ...list,

@@ -414,7 +414,7 @@ function campaignForConnection(connection: CatalogueConnection) {
     connection.ids.includes("antonia") &&
     connection.ids.includes("florianrus")
   )
-    return "Reintroduce the existing collaboration through complementary artist-led clips, performance excerpts and coordinated release discovery.";
+    return "Reintroduce the existing Dududum collaboration through complementary artist-led clips, performance excerpts and coordinated release discovery.";
   return `Proposed catalogue activation for “${connection.title}”: publish complementary artist-led clips and performance excerpts, each pointing to the same official release.`;
 }
 

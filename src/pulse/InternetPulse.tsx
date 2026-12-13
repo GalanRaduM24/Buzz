@@ -80,8 +80,37 @@ const ago = (iso: string) => {
       : `${Math.round(h / 24)}d ago`;
 };
 
-export default function InternetPulse({ talent }: { talent: TalentContext }) {
+export default function InternetPulse({
+  talent,
+  saved,
+}: {
+  talent: TalentContext;
+  /** DEMO replay of a genuine earlier scan: shown as saved, never re-run. */
+  saved?: { savedAt: string; report: PulseScan } | null;
+}) {
   const mode = useMode((s) => s.mode);
+  if (mode !== "live" && saved)
+    return (
+      <div className="ip-root">
+        <div className="ip-toolbar">
+          <span className="ns-tag">Saved scan</span>
+          <span className="ip-updated">
+            Collected{" "}
+            {new Date(saved.report.generatedAt).toLocaleString(undefined, {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            })}{" "}
+            · {saved.report.market.language}-{saved.report.market.country} ·{" "}
+            {saved.report.mentions.length} records · reopened without a new
+            scan or AI request
+          </span>
+        </div>
+        <PulseView scan={saved.report} />
+      </div>
+    );
   // DEMO never calls live sources or the AI provider.
   if (mode !== "live")
     return (

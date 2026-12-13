@@ -44,6 +44,38 @@ export function AssetPreview({ assetId }: { assetId: string }) {
   );
 }
 
+/** Authorized demonstration media for a saved DEMO analysis. */
+export function DemoMedia({
+  media,
+  compact = false,
+}: {
+  media: { url: string; label: string; note: string };
+  compact?: boolean;
+}) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <figure className={`st-demo-media${compact ? " compact" : ""}`}>
+      {failed ? (
+        <p className="small muted">
+          Demonstration media is not installed on this machine.
+        </p>
+      ) : (
+        <video
+          className="st-preview"
+          src={media.url}
+          controls
+          playsInline
+          preload="metadata"
+          onError={() => setFailed(true)}
+        />
+      )}
+      <figcaption className="small muted">
+        <strong>{media.label}</strong> · {media.note}
+      </figcaption>
+    </figure>
+  );
+}
+
 export default function StrategyVerdict({ s }: { s: StudioStrategy }) {
   const reduced = useReducedMotion();
   const block = (i: number) => ({

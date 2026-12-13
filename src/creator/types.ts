@@ -317,6 +317,8 @@ export interface SandboxAnalysis {
       confidence: "low" | "medium" | "high";
     } | null;
   };
+  /** DEMO only: authorized demonstration media served locally. */
+  demoMedia?: { url: string; label: string; note: string };
   /** Talent the analysis belongs to (channel-derived id). */
   talentId?: string;
   /** Set when reopened from the server: generated earlier, no new AI call. */

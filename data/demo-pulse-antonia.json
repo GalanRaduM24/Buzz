@@ -1,0 +1,2374 @@
+{
+ "note": "Genuine Internet Pulse scan for Antonia (Global Records), run once with the existing PulseService (Google News ro-RO, Wikipedia pageviews, GDELT tone) and Claude interpretation. Saved for DEMO replay; never re-run in DEMO. Original timestamps preserved.",
+ "artistId": "antonia",
+ "savedAt": "2026-12-13T04:42:15.994Z",
+ "report": {
+  "talent": {
+   "id": "gr:antonia",
+   "name": "Antonia"
+  },
+  "market": {
+   "language": "ro",
+   "country": "RO"
+  },
+  "generatedAt": "2026-12-13T04:42:15.994Z",
+  "sources": [
+   {
+    "id": "google_news",
+    "label": "Google News · ro-RO",
+    "status": "ok",
+    "detail": "100 indexed headlines, last 60 days · context: Global Records, cântăreață, Dududum, florianrus, Alex Velea, UCmDmSSTt_4vMuPM1jk4zUtg",
+    "url": "https://news.google.com/search?q=(%22Antonia%22%20OR%20%22ANTONIA%22%20OR%20%22Antonia%20Iacobescu%22)%20-%22Antonia%20Thomas%22%20-%22Antonia%20Gentry%22%20-%22Antonia%20Desplat%22%20when%3A60d&hl=ro&gl=RO"
+   },
+   {
+    "id": "wikipedia_pageviews",
+    "label": "Wikipedia pageviews",
+    "status": "ok",
+    "detail": "ro.wikipedia · Antonia Iacobescu",
+    "url": "https://ro.wikipedia.org/wiki/Antonia_Iacobescu"
+   },
+   {
+    "id": "gdelt_tone",
+    "label": "GDELT news tone",
+    "status": "error",
+    "detail": "Unavailable: HTTP 429",
+    "url": null
+   }
+  ],
+  "mentions": [
+   {
+    "id": "m1",
+    "origin": "google_news",
+    "title": "Antonia si-a cucerit fanii cu zambetul sau! Vezi fotografia cu 20.000 de like-uri!",
+    "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNOWVPYUFkUlJVV3BIZEVWMER1aUNkS3prdFNmMkhTYjNiOXpmbzlpejNxNmppeDJBODdiRnRlYm5DVVBLay1KN1VzcjhheU9uZVlpMzZoakpFLVluNU5nN1p6RkhDMFZxMjY0c25kRFpvamJ0UzZOTDU3VG5WUFgtekhPbDFCV0tiRGpFOEgybHJ5TlQ4NHV1T2FfTTBGbkI0cy1wcGR2WVNzYTVqdllONQ?oc=5",
+    "publisher": "Kanal D Romania",
+    "publishedAt": "2026-12-09T19:11:26.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Popular photo, fans"
+    }
+   },
+   {
+    "id": "m2",
+    "origin": "google_news",
+    "title": "Alex Velea și Antonia au amânat nunta! Care este, de fapt, adevăratul motiv pentru care evenimentul nu...",
+    "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQWEJvdWNiZkl3VFVWaDlQZk5zUTh3Z3g1RDMwbFJYWm1aT2Q4dHR2cFo0Q0dLTGNZa290UzRBRkxXSXRTdG1qVlhybnE0MWhXcWUwWFFMU2c3YWtDOTRuMEhiZTFFbU1hNEVBN25SWDUtakRTNGE4VWdpMElMMzI5b3FuY1lrN0NtRWE0ckxNaEE3RHlHaGpYbzIzX2pDUUdPMzJ3Qkw0QTVjYW82Qkw1aW8ybEF1ckF0eXRsYzR4NU5IWkFXUzNwQ3pLTTZvWW5SODhQcE9wMkJMd9IB3wFBVV95cUxORFBJT1VfY21HLW5PTXFiSWFBdy11ekxkZVFfZElCUldZRVFuSDU4S0ZWUFlvbjdCME1wVzhyVlpzQmd0akNSYUk3Nl9PV3FnZEZRY2xnVE44M2RwcUF0YVdzX1FwMkhrUGlRX3g2ZVpmZkJtY0tuTlNnLUpZcEloa0ZfdGZVTnMxN0RUc29pbm5iaUVVWUo1by1yOVdQWElMVHl2WUtBYUJhVXNpM0pqeDFfUzJFZjRPWFBLMDB4VTh4UDduN2VwVFV1OFZTRmZGTktsakpLV2dJZlVzdVNn?oc=5",
+    "publisher": "Kanal D Romania",
+    "publishedAt": "2026-12-09T15:03:33.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "Wedding postponed"
+    }
+   },
+   {
+    "id": "m3",
+    "origin": "google_news",
+    "title": "Alex și Antonia – 08.12.2026",
+    "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPSkVPck90Y1A3bjNPY3dHbnFrUEhpakluaTBWcm9mRy0tUWtKNzFwU3Jaa1E2UEdiem9aUEVkcWlwbVlhSUt5Tm1kWjJSVXdYUXBmZncyRmpBS1lxbkJBdkF4cnVDbjF4TEw5eGEybGt6cUdpenl1TldLTVhHQXlxSURPREoxVjNTaHJlM3lKV0VUQ0NL?oc=5",
+    "publisher": "Digi FM",
+    "publishedAt": "2026-12-09T08:21:35.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "Radio show episode"
+    }
+   },
+   {
+    "id": "m4",
+    "origin": "google_news",
+    "title": "Iasmina Halas, detalii exclusive despre momentul când a fost bătută: \"Bărbatul care a făcut-o nu este...",
+    "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOaTJRa3J4RXBaXzhSWXVkUFcydzhXQ0xudW5JVlg2RmMtemV0Y1VKU3pEaVJ5WmJEMDd1WEVjUVNWMjZ6LXhJZWpEMUplWjduaFpqM3c1Sm5wR0xTYUREYWc1ZzVwUjg3TmhMenVYYVU4ZTJRdkxtdmc3RGdTcm5uN09DVHlWQk9UWVU2cFN6VUlaLUh2ellLaDVCOXdTMXRLbF9sdmxmZ1VuazJYNmE1S0pnOUxFVzFpSF9OSGdDR1lQSUpiRUt2WDNwNXJjajBvd1HSAdcBQVVfeXFMTTRaYTQyeXVRV3BxN3cyN044VTMyTk1tdElNTHRZQ2xMOHhVTzB6SkV3T2NnemY0RS1Pb0MzZkZTQk1yQnQxeFdaZEVXcHBlZHU0S1QtXzVjcU9pQ2VxYThMRVoycWhPNUUwSzFnRXZqSS1xZU1WaUtIcWRaakpSSE1Zb3RmV1U5cVVLYXl0RlpvbEV2QklONGxGVmV2amdIVnFocVk1UldhTDViVFBwcTIyUHNjTXZOSF9VbUpIYlpoSFZVWlpYX0VzTDROM0pPSnQwdVU5R00?oc=5",
+    "publisher": "Kanal D Romania",
+    "publishedAt": "2026-12-08T12:40:39.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated"
+    }
+   },
+   {
+    "id": "m5",
+    "origin": "google_news",
+    "title": "GALERIE FOTO: FRF a informat: Daniel Bîrligea",
+    "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxONTBFa3RTSzRkeTVzbkYwY29IdXdHZ1RzdVJ0b2txdG1rUHVDOVc4XzJaTjkxZjM2VG13aEY1Vk14bDhNVEQxNlByVmxSV093YWE4SFg4RXIwcjZfa21IV3BjNVljeUtiQmtidUctOWJUdUk5YjNzNUpEdTQ3cTNOY3RkbWh0R2xTQ1RkSFBhRVpPOHFMVXU2cjZkeHhFSGVtc2JTcQ?oc=5",
+    "publisher": "Digi Sport",
+    "publishedAt": "2026-12-08T10:56:08.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated football"
+    }
+   },
+   {
+    "id": "m6",
+    "origin": "google_news",
+    "title": "După ce a stârnit critici pe internet, piesa \"Mamacita\" a băieților lui Alex Velea și ai Antoniei, luată în vizor de o vedetă din România: \"Se vorbește despre o fetiță de 8 ani și spun, la un moment dat, ceva de genul „mă duc să o fac a mea”",
+    "url": "https://news.google.com/rss/articles/CBMigANBVV95cUxNRjVjTHRONG5tMk9PZ3htenFMOTExbTdzdlZoekFVb2F2Q3FmR2JQQklyczdpYVJpb2VaRWsyT25uZG1JRXVmdDgxV3RDdFFvVVlIUFYxeHM5d0E1SkdoT2UzeUdjWWp0d3MzeWxJNk16Q3BsdFFSM042ZnhmMER4VHZUM2tFUHF6MGhjTXB2MW1jTllvaEhYakFXdVJlVGpuMVFmX0tTbldEdXBlUEtGTkJtWkUwbTl0YkNBNkphUEJkcTBsS2FoMkhJc3NXX05qTlNfWjF4c2g4V2E3bHV0dl9vZDNNM0hSYkNncTBpZ0JQdjhIVVktMDVFRVl4eFZyZTAxbHVtM2IyLU5ya2RENndmWDBuR3FpWHJzeG1Ma1A3OWh0bnd2S0s0cmRwWWZ0YnJINV93S3d3bDBWbUxaRzR0VlJ3UFdpVU5fMEl3dXcwMmp6M3cxZ1ZZMHVwbEJvS1hDXzNYc296d0ZoQkI1OW4zUkEzMXV3QWNCZnlEb2Q?oc=5",
+    "publisher": "PRO TV.ro",
+    "publishedAt": "2026-12-08T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "negative",
+     "topic": "Mamacita song criticism"
+    }
+   },
+   {
+    "id": "m7",
+    "origin": "google_news",
+    "title": "Cine este, de fapt, tatăl biologic al Antoniei! Artista a aflat mai târziu că Mihail Iacobescu nu este...",
+    "url": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxNYkplWC1pUF9hZTZ6THdINjBaMDU0WlN2Q2JFZnZIM3IwUTBERlFtaVNMdmdVVm15NXRoYm5TMS1kb1BZQ2V0RU5Yb2JPOXVJRXdfa2hqdnQ0UVRqRHR1LXN2U2JBZ3dWSFJzeGppOWE4RXhHOUdLR3Uwb0xzbHFWNnRUa0R3Z01kbEtDZUg4RzNIYm5qeVQ5cU9hRFcyYVlwdVN1TnhOdVU3THlxTDkyOVBWV2gxYXNNN180U19wYU1Bc1M4MXdFRlkwMC1zd2poaDYza3BWZGtRY3JBZ0JiMHdwNzNNUElHbWFzbUF0UUhaMmtHV2VPOGFXUVhXZUdsX0tqWWV3QlnSAY4CQVVfeXFMT0Nla1ZQLXExa0NoUExRTjUtb2d2OUtkTVAtNDlyeVRHMkFyRkk5aXhabklrMUsyTll1STJGRXZQNXFxRFJlMlptRUJPTm1qYWcxY1U5RlNVaDZiLUZzTVhsTmdoQklxN2g5NnJqV3JGWkVldkZKbS1CS0tlQ1p0RXp4NmkyalpYRU1rU3FPWnd6dG4yWl9hWFh3NXh5ei1ISl93aTV0WWoxeS1tSTJ1TURRbFZSeHBDUzdQQ2F5eW5UNERnX2kxd3pmTkxGT0VSMEsyWTJybmVpZnhfV3V1dmc1YmhQMFZHZy1GQkMzalVSOGJ6VXl6bWpLNFdjcGpxNFRwNEhjd0FOU2RncTZR?oc=5",
+    "publisher": "Kanal D Romania",
+    "publishedAt": "2026-12-07T15:36:32.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "Biological father revelation"
+    }
+   },
+   {
+    "id": "m8",
+    "origin": "google_news",
+    "title": "Emoționant: Alex Velea, mărturii copleșitoare despre Zanni de la Survivor România: \"N-are mamă, n-are...",
+    "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNR1V0bktsRldtc1Q4Wm04YlpHajFFYm56S1NHYWRnYjFGS0p0QUZFcUJ0RnJPQnJJcFBFaGNiU3V2clVUM25YUVE1VFd4dklfeDNPcE9ubjExdUpyY0J6REh6TkVjM2N6Zy1KcmxJNE0yY21HWWlsWHZma3diM1pxTEhUUTB0UjAwWl9FQUxZZTQ5X2Z1ZWlRQXJzdkFDUEVua0lFZExDd3hRQ0JaTnhNYThJcklIRXdTYXlxTllZY1pXSGdLQlkzblNkRFRnNXV3YnZYb1o2aVdMQWVvT3fSAeMBQVVfeXFMTjdBYzliU0s1Nl8xU2UyNkFQUDhITWpaX3hOUDc5TUNFR3BxZ1pFOGtCaHJGbC1pbVR0SEJGVWZZVW5BbC1oSk5oTWtZYkthckc0VTdTOENKUGQwN2VmZEQ5cGF5TXdPNDFEbHJWWnQ5UWtWNVR4SFNDeEU2SVRuMVc5Smk1b3hISFBkWTBFMy1XMks2MjlPTDYxeWdHRjR4ai1IeTU4TUpCdThwZTY5UW4ySkJEMHJVckZIZEF1bVpaS0pPRm9rbXdoVVFqVzNYZmFzQWowZmxmSnd3VGJ0ejBTTTQ?oc=5",
+    "publisher": "Kanal D Romania",
+    "publishedAt": "2026-12-07T15:36:32.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Alex Velea, Survivor"
+    }
+   },
+   {
+    "id": "m9",
+    "origin": "google_news",
+    "title": "Cine este și cum arată Antonia, logodnica lui Alin Alexuc de la Asia Express. Sunt împreună de 12 ani",
+    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOdHpNZGVFSGQwSDVIcEdBaVhSRW51bnZYUG5jRzh6ZmtleXIwUk9aeDZLdENtTGhvZHZIaGE0dk9uZ3NneUNQMnNHLUo2ekRybVp6TDZhWHlzcGpickpOeGNiaDJpeDdMX29UX3RyUVRyLWhqaWQ5Z3JTeENTTWlKd1RhRmEyM3JySFdqMVBPNVMyWHUtLVJvdno1NzRyQQ?oc=5",
+    "publisher": "TVMania",
+    "publishedAt": "2026-12-06T13:13:08.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m10",
+    "origin": "google_news",
+    "title": "N-o scapă din ochi! Alex Velea a urmărit-o pas cu pas pe Antonia, în timpul unui concert în Constanţa",
+    "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPdE1HUXNnbVFxN0dMWi01XzkzdnVzWVRRSEtUazBLNklOUjhKV294eHFfQjl3WG9RcTBVeG5tU3BqU0E3VUd5RnRiNUpsUTZtMHcwM0xUWUd4R0s0d3RCal9PQWEwNEd6X1JXNWZWel9NRkJfSXZoSVBaU0g5dURPRmZTdHdrTVloa0JWMFEwa3FNZmtWZllVV1hDUmVkOVJSUUJtcmxFc3hjd0pfZE5LTlpidFduZXVMWW52RWxXSjR2R2ppcVVMcFFzWjVCZ2JzVmIwbjJzbEI?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-12-04T03:44:08.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Constanta concert"
+    }
+   },
+   {
+    "id": "m11",
+    "origin": "google_news",
+    "title": "Antonia, SUPER SEXY, la cununia lui Boier Bibescu! A avut rochie cu spatele gol | FOTO",
+    "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOcUNhb3JXNExtN2pMd19RZmtsRTFPQlVKbEduOHBKMjJNQ09rdWFKcFdkNUVyVnVqSHFOZmRBYkRoMHZqRW1wNXVrX1NGQ0NiU2JhZDN4bjRjZE10dmFRbzZRQXNVSUZnU2xNbF92RXM1WmtlSXcwQVIwTEVQYnY2bFJJVHZmVzZJTjhBUFhxeXJwTjc4MXlSalJ2Rkpxd18zcTYxendMVS1jNnZOckhuQThzaXVIWFJjMlh1RUsyUUFzeUNs?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-12-04T00:38:07.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Wedding guest look"
+    }
+   },
+   {
+    "id": "m12",
+    "origin": "google_news",
+    "title": "Cadoul prin care Daniel Bîrligea a luat-o prin surprindere pe Antonia: „Am făcut febră musculară când l-am ridicat” - Imaginea 2",
+    "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPWWhLWFg4RnJpLWl3M2lmSVhwTmdreUV3d1JNbzdlc0wyc3d3V3FyWWxxTkRaaFY3ODlaeGxBV1lFYWJycEVGSUNSRlh0RjI5OTUybkttR2MzNEpjX0RUdjZ1LVpOWUtiUlJIdU9maVUwLUx4N0s0M05wMjdjTDRzVW5BTkhKVmJZczR4QUhPeEJUcmJxdGxIbTZPYmZqRXF3djVRd3N1WWlUajg0OElEVENLN2xHNmVxUzNvV20zS1o1ekpqNmtr?oc=5",
+    "publisher": "GSP",
+    "publishedAt": "2026-12-03T21:49:59.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Antonia Salanță"
+    }
+   },
+   {
+    "id": "m13",
+    "origin": "google_news",
+    "title": "Antonia, fosta soție a lui Andrei Ștefănescu și Enzo de la „Chefi la cuțite” formează un cuplu. „Nu ne-am ascuns”",
+    "url": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxORWZSSjJYeWxfQmFRRC1sOWVkTG5UWnVGUnB6RUpqZnd3S2Rxaks1bm5NZXFPRTdabUVoUGRhMnZfYl9EeHJacUZMUTVKb016RTFnV0NoUGZVZ3A2VjhMMllleDA3cnNmZnFYN1Y0RF9NTTQ3c3lzLU5ZX3dZMFBVRFZkWTVSVGR1bHljbTJxMjJmUDd6b0dod1c1b3V2UHRyVm9uV3M0Z2JoOE9QVWJnb3A4UHZhMDMtdC1WUkVZMGg3WEFINmRqNlFWNXVHWGhUUzJIalA4blN2d01rZXU1ajJwUjdORFM2VTFXWDB5cU1qZDlv?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-12-03T15:21:01.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m14",
+    "origin": "google_news",
+    "title": "Antonia, declarație de dragoste pentru Alex Velea. „M-ai învățat cum să fiu mai bună”",
+    "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPTWE2Z0poOVRUdmdHWXVPajdpaDVseTJTTFRXdjA2YTJEdGF0Y3dnakNRd0FXOVpxdVZDbEYtdWJKUUpidTJmZmNTWENDZjRESjBaWkNqMmhSRlRPZTRyZVdlWlNzay15Q2l3U1RucFhjTnhndjIxSkkwazljRXhYYnppQnc0V2ZLQ3czcUx1M2RTX3V4SG1Razk0M1F1LTFfVWs4U01GR1ZFRExuX2RKTlRheVdIZXQ0RDBTMnVqNzM?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-12-03T15:01:17.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Love declaration"
+    }
+   },
+   {
+    "id": "m15",
+    "origin": "google_news",
+    "title": "Antonia, CONCERT LA MAMAIA! Cântăreaţa e gravidă, dar nu renunţă la scenă",
+    "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNZVpZa1Mtc0wwVXhxclhTdEdPOER3QURBeG9hMnpZbFRLZ2FIRndmX0xWRG1ld3dZWjh0LUxoUk1mdFkyUEhmbFB0VE03NkgwU2p5eEJTMXozYmFkVkFDekpLT3ZndHBNalZyaXN6YTZNSUVhV1h4d1JYU1dicDl6MERRZWZaMTRNV2xUa045R2liVWV1ZDhaNWJFZEdyZEtYdk8zX1phWUtDa2tPX3VIZ3p3?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-12-03T14:56:01.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "Mamaia concert, pregnancy"
+    }
+   },
+   {
+    "id": "m16",
+    "origin": "google_news",
+    "title": "Prima reacție a lui Gigi Becali, după imaginile controversate cu Daniel Bîrligea: „Pe cuvânt vă zic!” - Imaginea 2",
+    "url": "https://news.google.com/rss/articles/CBMikAJBVV95cUxQc1hOVnFKellVUTJwaWIzck9OZWpMOTdKVzV5WjZ5bXRSODY4RHEtcVo0ZnpvSlUwMzliTVNOM1g0WnlCVXFkaTFvQ093QkpLM1Y3QjZaVC0xMmlIa3NQM0dBTXR6ZXh5SHZZUGI5WWNtT05sNXJBODlReWttNTUtdTdpUlprTVpOQjBORkk0MmZsRTBocmptall4YWdkVjVTeldIZERway1KTG85ZWxRa2l4WVlFWlh3blNJMmFkTzVvQXVXUzJRMlE0aGRyX285emVkaHd1SU1ld3ZZZ2FNYjVwalVPRDhBSklKZGdXQ0E2Q25mbV9QV2FvVE1tbW5jRzB1UzRlN1otSXNGUzZVdw?oc=5",
+    "publisher": "GSP",
+    "publishedAt": "2026-12-03T14:18:38.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated"
+    }
+   },
+   {
+    "id": "m17",
+    "origin": "google_news",
+    "title": "Dezvăluirile făcute de Irinel Columbeanu despre Monica Gabor și Antonia. În urmă cu 12 ani era bune prietene",
+    "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxPSGRnVXkzSTlBLWFhWmQzZXlBZjJsVHlxTUNRbW5taGF0YXJkaW5KQ01fa2xEeVNYTzc0YW1aWUs0VU1qSWhWRi12Y2pyNUhPUUxKX3JIdmdVZFY4Q3RpVC1CTW1xUWVkN1d4Ti1uZFNYVWlBSEJYRGpreFM2WEJuajNxNEM3b2t3Z3BCbFI3ejVKSTNfZXJIeFZOeUZGal96c0c5SGV3a21hRzBOdksxZXd1djlPeDJmMnEtQlFrTjI1MXpsNk0xNS11RlJNUzhZUk1OOHJhTXFQaE1XSnVaVV9kWQ?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-12-03T14:01:35.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "unclear",
+     "topic": "Ambiguous Antonia mention"
+    }
+   },
+   {
+    "id": "m18",
+    "origin": "google_news",
+    "title": "Antonia a spus adevărul despre Alex Velea, după 9 ani de relație. „Eram oricum o fire sensibilă”",
+    "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOak9iTmtBTVg3TFpabnFrVC1aM0IzZWNxUUxVb1hIRTY0UVdybTJUdm9lNVE1bmhqdnJEaFBNczJXd1VIYlpmMnYwbUw1dmNWTV9nb09PMk5hUnF4MXpyamJGVlJSYXpSZzEtQXVNMkVWMVZzOVJZQ3V3djJTT1lNTU5sX2Y5Z0NnMXp6TElnWWtBVjk3djdrNDdNSk5Tbk1DcVhOdDRKYnlvVlhxZ29aek5Fc2VLekNjT3FzVFZiOWhFWW56TXB2bkwxNFB3b3M?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-12-03T10:58:47.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Relationship with Alex Velea"
+    }
+   },
+   {
+    "id": "m19",
+    "origin": "google_news",
+    "title": "Antonia a împuşcat 6.000 €, la Torino",
+    "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQZURMWGFCR0NHNS11UXVkYXloSDFVMGhfNjlMYXNEWVhqeUFiQzVoakl4em9KX05JMjVZaE9JbjlLU2lMSExZd1hvMmxHaVJ0aWtKa2hrQUpyNmZHX2FtZXg2UF9mUkpYekdiQ2RONVJ1VDFXd0pfY3c2MXpDWElmSG1WVUl6X0tTZ3pRc3ZQbw?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-12-03T10:09:21.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "Torino earnings"
+    }
+   },
+   {
+    "id": "m20",
+    "origin": "google_news",
+    "title": "Giulia a venit pentru prima dată la un concert împreună cu fetiţa ei, Antonia! Uite IMAGINI EMOŢIONANTE",
+    "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOZkg5WUg2azA0bVBWM1I5Yks4WC1QVngwTnhtUXo5M0RfaE12c054VXBzVXM4VWE4SXFYZlpoQk1OZjR6MDE3bkVlbDRYc1hSX3JMWEc2VVhEWkMtMFI3OXhDMGVpRlVtUWk4X1U4Z2N0RWJXMFlZUHgyQUZKemF5ZVVBUnBPUHU4NGZhaVAzTEJ1bkhkd3BMR2NUNUM5WGM5Y3RFYlZJZWVBUzVzaFpCQjJiaWJ4NkpOdEpxNHhlY1AzTURzZ0MwNUNRRm1yQko2VjB2SmRla3ItUQ?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-12-03T02:57:50.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different person"
+    }
+   },
+   {
+    "id": "m21",
+    "origin": "google_news",
+    "title": "Antonia a dat un tun financiar de proporții. Își vinde imaginea pentru mai bine de 2 milioane de euro. Cu cine a semnat artista",
+    "url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxQVXRBTU0zVEtoYlRQRkNKal9VUy1obEpLZW5HOWVrM3M4WWFCaTh6ZU9VRFIyYnRzVVJrTzN0MlZjejREaUdud2Rvek96XzZWOG9yYWFsZzdxUVpQNE9IZVBRQUxUSmhpZ3IzMTY4TmhkcFFURjBFOTFvaUgyZUdhQmFjQmlXYmhaZGZyWTY1S1JVbGs0bHdNUW9uV21TUm5ERm5aNEsxRU9VUU1wU3l0TDNlTlVFUGJDbVRJUjBjaUx2c2txZXEwZC0zNUFVY2NiSWxlQkZJMFJadU55a2kwdTVxVG8waWpUTDdBeGFQaFYyQ1E?oc=5",
+    "publisher": "PRO TV.ro",
+    "publishedAt": "2026-12-02T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Image deal 2M euro"
+    }
+   },
+   {
+    "id": "m22",
+    "origin": "google_news",
+    "title": "GRAN ERROR & ANTONIA - Levitate",
+    "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE4xaXVIbXJhOW13VGNhYWd1OUJObDVOVG9GU2E5c2FBeGYtVGRkcXVxc3dvel8xeHZ6MDR2eXB0WUxuU3dUNFRFdWxZVzQ1X2NiZ2lqX1Y0SGU3TDJlaUowQkduTlBtdl81OHVob3JZTEM?oc=5",
+    "publisher": "Radio Impuls",
+    "publishedAt": "2026-11-30T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Levitate collaboration"
+    }
+   },
+   {
+    "id": "m23",
+    "origin": "google_news",
+    "title": "Antonia Iacobescu a pozat in FHM",
+    "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1HZlZ6QmJ1bEVvSnJveXpvbDAzZl93bXd5WVZZeTJDVU54Tlp3VXIzNkNuekpPOEJ0SkRrTERQV3FiZGdyUHRIVW5ELVQtYm1zdWlSaTZMbDhBVm1PU3NuV1JlYzFtY3lLb2RucHN5QnBOb2VZWm9IM1RGQzVBMU0?oc=5",
+    "publisher": "A1.RO",
+    "publishedAt": "2026-11-28T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Antonia Iacobescu"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "FHM photoshoot"
+    }
+   },
+   {
+    "id": "m24",
+    "origin": "google_news",
+    "title": "Incredibil cum arăta Antonia de la „Casa iubirii” acum trei ani! Noua concurentă este de nerecunoscut",
+    "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOOHBCM3QyNEdpYXpIcW0wTGhDcnk5WFFiRHR2VGk5VklaYWFTU1E0YzFiM0Fhem5GZndZQ21zN3BwNlJYNlBQY0twNmRmb0d5M01JSkxPODZxMk5FdGtPZHQxLU5rWEZPc0RBUFRlMGJRazRzckVianFISWdGdTlQU0JPcFZZLUVXNDY0N2xUemhPbFRVaER4UE9BdEF2Y1dvcjFQRkZETDVrcTNubng4c0p4bkx2ZDlDakdSbHZydUp5ZG9yN1otM9IBzgFBVV95cUxOVzVsRlpsTFRFdG1RQkIzanNkOWtKTVlKR2FqbDVDRG4zN3V0a1IxUnhBUkhWQ2VwdHR1V25GUDFtMDlqLWcyMUNZYnJPVEtTNndXTWd1LXpJNml0LTlLREFNSWRmUmV4NXM3VG5QaGEtUmVJNDVQc18yRXljTXFzVnAxNFRNQnZxTWU1ZVRWT2dsM1lVXzFLaG9Nc3lGNlBBS181RE5FRzZIZ1FYOTY4UlZjZzEtY0FsRmVtbWI2QS01anVnV3pndTRTcWpadw?oc=5",
+    "publisher": "Kanal D Romania",
+    "publishedAt": "2026-11-27T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m25",
+    "origin": "google_news",
+    "title": "Alina Eremia și Eduard Barbu s-au căsătorit! Rochiile purtate de cântăreață au atras toate privirile",
+    "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOVHpSV2Z4NlJpRlVIWm1pRmdMWERiNlpSbVVZMFAwSTB2bW1tZlpWNmlnV0RMQ0taVEFPcFVtd2tsck5jVGdPanRWOVFNVnQ0b3JVRV9qa0JlTHRYcGY5dG1rQ3UzRUR1TmhXdy1RZkl6eEhxNmJtRHljVkNlYjh6aTVYbjJMNkhWMXUxdnJRUzNhVXBPX2NhUkZVcElqS0dGb3VLTnBKYVFEMkFZZjJNRjVDaEJRVkY4Yl84dl9nWTNfXzhobW43bWJB0gHPAUFVX3lxTE1DNkhKNTE4Sm9YWjlpV29wNGFJN2dSODBuTjhsMmZRd3RkbUxqNllLZWlNckNFTmU0cjNQWGJiNThTOFdza2ZZQnRpTG54aEw4bEVzYVZabVpsUlNXU2FKQUEzbDBzdGFMUl9DcDVCOGhKMzByU3ZveWdxTmVOZGVTaGM5VnFaUGl0U0dCNjNHV1pGNnlsZ2syT3lSTjdBRUlsS2VwX2NhaElxS1d6d3lzYmJpbUc0d0FWTmxVd2IyRThJZHBOZDZQZHBhSTZBYw?oc=5",
+    "publisher": "Kanal D Romania",
+    "publishedAt": "2026-11-26T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "cântăreață"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated"
+    }
+   },
+   {
+    "id": "m26",
+    "origin": "google_news",
+    "title": "Primii 10 posibili concurenți Survivor 2027. Adi Mutu, Delia Matache și Antonia ar putea face parte din echipa Faimoșilor. Video",
+    "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxQTFlra2R4cXlYa1BQYnB5dW5rc1F4M05oVDQxejdXNWxnZDhKc2JUbHBaZHV2TTZrVHI5MWlXYW9EOHR6S3FJR09UM2lKQzNBU3U5dHpGUTNxQUljNjAyTFNGNWZ3OXR5NDFid3hZRTVLa3NIWkp6Mi04Ty12d1pGeEtCbGpaVGl0N3JhNWlGU011SmhiZHVqVVMwdGk3R1ktN3hEdGFfb0xxUUc5Yy1ha3RRLVgtTUpxMDQ4b3VjQjQ4MUk5dVFxNjBYM2ExOEVJNTYxUDVzcGNiNjQ2U1RLTENLUzdsQQ?oc=5",
+    "publisher": "Oficiul de Știri",
+    "publishedAt": "2026-11-25T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "unclear",
+     "topic": "Survivor rumor, ambiguous"
+    }
+   },
+   {
+    "id": "m27",
+    "origin": "google_news",
+    "title": "Fiica artistei Antonia s-a afișat cu presupusul iubit! Cât de frumoasă s-a făcut Maya Castellano",
+    "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQYWxaamp3aDFVMkc4ZWJVN3MtT2F3RXVuLVh0NWYwdlp5Nk5jeWZpLUNzNkxHbkg2MnhNSTdIeTg0SXFSZVBCV0YzeHlOUTIxaG9IdHlPLUdpeVhKV29CY0RHRXFPRDdnRVRBSERCYldYUVJkNDRDUHY1cll6YzNhNERRVVY2Y0RtZFh2ZkM3ZlpIdEhZbUF6aFgwQWpmQmZyLXlOU0dMN1plR0ZrV2hMZnlhRV9YbDlnS1hMSmYyRWdfejhR0gHKAUFVX3lxTFBxV0l6S1RwQnNDam00SU1lSlZhM1dDZDEyLUY0ZW5FclZJRTJ3eGppS3ZfTW9RWkdEWFFvQW5aYjNjek12R1NiQm5FZzQ1TE9YanhfLURYb1FLZUF2MWQ4YkhwYUNLOFdlRHBFUWN5cHBFQ1Y5ZWlGUlBMN3dyWFRpOWVMN01ZQXVvVnBTNWgyRkpkcXRKblQxU1dHcjhfUEcxNFdEMjFXRnRmWTh6OUFQUllGUkVpaW1QLXJhU0xrdkJIVnJLQnFnakE?oc=5",
+    "publisher": "Kanal D Romania",
+    "publishedAt": "2026-11-25T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Daughter Maya"
+    }
+   },
+   {
+    "id": "m28",
+    "origin": "google_news",
+    "title": "„A fost o reacție pe care nu mi-o amintesc!” Ce le-a spus terapeuta părinților copilului cu autism după ce l-a lovit în timpul terapiei",
+    "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxONnRQTURuRnI2cURfcWN5SFhyb0tmbkNYOFBYZjdBTmMwQXBsMDN3VzBXdGFFN1pMQWhfdW1XUUtqZjBtdnRFVzBLc2U3a2dLTlNEZFRHQW4tNTkxUFFxZ1BpbTVFWTg2QllMQk9UQl9MNTBMeDNzS0tiUWJfb01PTTlYS0ZHZ084dmF6dHBqbVlManJQVmh1N0o3dkFWcENmeWxaVmx3RE1pbERpNk1kUHNObS1GTWhHQ1pfVTY3ZEJkdEVYUS1IcE5JY1czdS1LczZnQWJwUGZjS1ZhS2kxV05vWUt3eklMNkpN?oc=5",
+    "publisher": "Vremea noua",
+    "publishedAt": "2026-11-25T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated"
+    }
+   },
+   {
+    "id": "m29",
+    "origin": "google_news",
+    "title": "Chefi la cuțite | Sezonul 18. Antonia Dragu a descoperit pasiunea pentru gătit la cercetași",
+    "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNekNxZE5LemotWmtXTC1qVUJRdlhYOHdVQUpIZXJBVi1Dc1lXaEVLRGs2dFVQZVp2MkVHRDl4RkRVbHFPVjV5UEVhbVJRTF9rdGJUOTEyR2ZtSUNKWjRfTlVwLTZ4XzR1UXZncnVBdHFnR1piUGx1amFMV2hVT1J3UE9JMkNVdk5VczFyczlSZHRsdWRTWmMxeTFJUEFXb2dkNTFHQUc3VldnVmo1WkdqR05xOXpOTURVRVIyV1hMNHItcHhPUU9SRi1GZjNfVmlMQkR6dGVR?oc=5",
+    "publisher": "A1.RO",
+    "publishedAt": "2026-11-24T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m30",
+    "origin": "google_news",
+    "title": "Alex Velea a vorbit pentru prima dată despre infidelitate! Artistul a dezvăluit de ce nu o înșală pe...",
+    "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxOY0JvYTYwQmtFOGtKSHNZRk9hY0k4TC10d0poMUIzc2tlSlBScEE4Z1lHcUhEZGF6VXdjdzN6aDZQaldZb0JvMnJrdXVWcTNLWW8zNTBlR1JTVm53M2g1eFV4algyc2JYdW1uTk5MemJ2UnBSRVJFTDZIbE1TUThyaHQzR0FfLXJVOUNjeEZZeF8wVkhGUDlOVnU2eTI0QmVTdERxVlBiVWZjb3g2UXRhMWNIY2RrMVVNY28xdUU5UkdFZV9NajVDVE9OWHBzQlV5STZURTh4V1pvM09jak800gHkAUFVX3lxTE5KSDNlWEdIR3ZRaHJnU29PNF9abmxrZm5BZzFna0NBRVZrM1Q4R0tLZlJrZy04QWtxUmp3T1FaYmN2UHE3MlZ1Znk0R0hKczhOQUlTNHhLdUtHVE13ZWhqUVc3ZUczRmhMMFFpa21OTXpwZVlHTzBmQWVXdGo1dHNzbEdNZTE1eFpoQ1gzXzNMZFhyTUgxbWFpVmJHTzRJNUNxZWtPNUJXcDNaM1JOWks3LTNyNDBCWE1wYjNscE9IMl93VTBkbzFnVDhRRWR3bmtxcElFOU5IYlFuR0FMdlp2c1lXQg?oc=5",
+    "publisher": "Kanal D Romania",
+    "publishedAt": "2026-11-23T21:23:17.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "unclear",
+     "topic": "Alex Velea infidelity"
+    }
+   },
+   {
+    "id": "m31",
+    "origin": "google_news",
+    "title": "Premiul I pentru o mică flautistă din Bârlad! Ștefănița Antonia a impresionat la concursul internațional AD LIBITUM",
+    "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPV2lVNmR1X29KQk1vYmYyLVFaWk5pWndQc3FfeEc1UnBUVjgzNVcza2dITlVUblJJMmZGUTNsdVdMR05nRENJYlJkemhQeTVsbXFGRm9ycVE3YUhqNW5RbVBkdVJMSGQwY2Zac2lHb2s1ZjhCc3B3dGhnSlNqOE1tbmp0SkZWdDY5SDJQQUJ1NVFhSGFqeUtYUXRoOEdSN3JlSlgtbUV6RXJjcGdsX3FqeFJlSXAxWlBhS2lJZkxzNDdzdkh1MEFHWmFBSGN6QQ?oc=5",
+    "publisher": "Spinos",
+    "publishedAt": "2026-11-22T22:44:27.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m32",
+    "origin": "google_news",
+    "title": "Care este numele real al Antoniei? Aşa o cheamă în buletin pe iubita lui Alex Velea",
+    "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQaVBTeUFiWGhxU1dmX0NESS1NS2lZYmdIbklkcW9RbGFBVTU0RWdJMDNFdEpjZkR3c3lTRnVsdkR1WlhvVmNRX2N4cGxlVVpTckZNamZWcTVUUjJ5VHFSM2QyTUlzMkhlekRvN25FdzRCZFJmbW5nTVE4SExlWkEwR1VzelBEekt6WXJxelVrSnZLS0lGdWJuRVBNY3B1UmFpQllSSkpxR3pZN1Z6RVdNT2lHTQ?oc=5",
+    "publisher": "Kanal D Romania",
+    "publishedAt": "2026-11-22T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "Real name"
+    }
+   },
+   {
+    "id": "m33",
+    "origin": "google_news",
+    "title": "Daniel Bîrligea, cadou special pentru Antonia Salanță. Cum au sărbătorit 3 ani de relație. Galerie foto",
+    "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPYV90SEJWQjNwQzRObWtzUENFSlZKdzNLWko3RDJodm1UYW8zOWd3S1FXVTRuWER3UC1tazFNZG5abUo0Q3BTeDRadThoRnRLa2ZDenBxaFY0XzJiTWNNVjZUSjV1bTZnMTZveU1qY0U3cWtZSUJfQjZ0amZPUnVJRkVRaVFYcjQ3T3EwR2YzeXp1NEhaZzdVemJnc1lOYWVZbnBiUHhDc0Y1WXExeHozQWZGblAtd1lVeUtKUUJNQUFrd1ZUM0JaTk01dVQ?oc=5",
+    "publisher": "Fanatik.ro",
+    "publishedAt": "2026-11-21T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Antonia Salanță"
+    }
+   },
+   {
+    "id": "m34",
+    "origin": "google_news",
+    "title": "Antonia Ružic - Alexandra Eala Rezumat: Tenis Scoruri & Rezumate",
+    "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNeENReDA3YWMtTkNYdFhWNFlLMHNlb1NIX1dEa0p3ZE1UMG9NNUF0eHA3ejBVY0xLR3puUnBQbjlsUHk3cjhDSDRjd0dBRDVpME5iZFJXYW00MXZmTlhVMDNaLXE2LTFXUUlxWFB2MjZwV3dEZGFRRDZSNjE5YlJjWFNkdnFoRXU2TGNiejcyTWFXdGl0UkkwUHF0RTA1UDB2MGY4eGZwbDl0eXpGYThNZUkxOFhWREhxYy10Nw?oc=5",
+    "publisher": "Eurosport",
+    "publishedAt": "2026-11-17T10:02:18.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Tennis player"
+    }
+   },
+   {
+    "id": "m35",
+    "origin": "google_news",
+    "title": "Ce colecționează, de fapt, logodnica lui Daniel Bîrligea: ”Cel mai important sticker”. Galerie foto",
+    "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNNjlrLUNrOGVYOHEydm1PWXpuem1LRHNvbFBxei1iOFJ2U2xicGlxWURRc0tIZnZIdVJhZnJUeXJvNTNiOVprYzlsY3g3VHh4cWUtT2hjaUpvX3lXZk1jenVCNnpiUjlvdHozSEZuZjk4T3lyb21EQzNTY3UteTJndVpZdWlQYXhTT0QyV3BvSHN5dmluNkgwYmNfenE5ZzVKeWlNb0c2UUdkYjNqNmc3aHV1RDVaX0RZc0tqNEtReHphZzQ?oc=5",
+    "publisher": "Fanatik.ro",
+    "publishedAt": "2026-11-17T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated"
+    }
+   },
+   {
+    "id": "m36",
+    "origin": "google_news",
+    "title": "„Studentele” își consolidează primul loc în liga secundă după o remontada de senzație la Vâlcea",
+    "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOekM2SURidGZzbENTUzRiN1Z6SFY0TVpxY0pwLXJzMHc2SUtsQ1JPR2l1SVlrQ3U3X0t0dUpuV0hMeXAwM0JhanhjZEh2SjlUNW0zNzhIWnBLbE9OdXI0Z0FiRGtoSDU1bUk5bXdrUXhhcmNaQkNleXdvOFA5NUg1andEVDdyNDJFQ1FmQXNYOGdDbzlKNnk1RUlvOXNlMUFfTjJwN3NuejM3U2R6cXZyMWd2Z2JHOWVwSjBwd3FvSQ?oc=5",
+    "publisher": "Universitatea Cluj",
+    "publishedAt": "2026-11-15T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated"
+    }
+   },
+   {
+    "id": "m37",
+    "origin": "google_news",
+    "title": "VIDEO „Mereu îți găsești tot timpul ceva de făcut”. Antonia Creangă, fată din deal",
+    "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPZEJ1M19qS1pUUHNjVmY1TEVvd0gzRVVFNFd6SGVBNUlhcGdVV3JpWWd6Qng2aWRzcFVvMXNOcDF1MVI0ZWVSZXNWcURfY3VtYW4yZ1I4cjJOb2RvaDNVUk5ycHpJX193Nkc0WHNhTFc0VVRBY19uV2loMXhPWlVHa24wUTM4VGVaNmkwVEdONU5uMGRGdXM2bkdlMHdrT095ZmFjVG1CWXptYnBhbTQzMDhVYXl0VnM?oc=5",
+    "publisher": "Stirile KANAL D",
+    "publishedAt": "2026-11-12T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m38",
+    "origin": "google_news",
+    "title": "Noua conducere a IȘJ Buzău, instalată în funcție: Dan Popescu, Antonia Doană, Daniela Lăptoiu și Felicia Boșcodeală",
+    "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPb1RuWmRRa3pybGI4ZHNwcFZEMWFZNVhGLWVCbm1Qemc0enlaY3Z6dVRTSThLMTBqbUs5WDhRRlRUOUZOY0NSUzdoY1dZV2lGbktoSkVmNVMydmFwdWVDSG1wSHZvb2pwdjh0LW9mdUI1YkNPSk9MZ1QtODVHZlJKSThldjdMejdnLWdTWk0xOUlLS2lkb3pscTUxeE45T0lEb1FZNTFpQk1ERkNsRjVrUWRLZjFKMkhpazR3UVgyRXFBckExbFRRUVZYR3F4VUFZTko4YUp3?oc=5",
+    "publisher": "Reporter Buzoian",
+    "publishedAt": "2026-11-11T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m39",
+    "origin": "google_news",
+    "title": "Cine este Antonia, logodnica lui Alin Alexuc de la Asia Express",
+    "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOX0VKTVFwc0NLTGN5SnVaeXdWQ0VubEVIc2dBSmhWMkx0U2NNWUVEemNQSThjZERYekFzNnNNdC1MT2ZqM2w0UWYybnlVX0xLa3FMYWFCTnY0Y2FNMDRweVhrSWJRekxLYjRieGZhTlBpNTZuOXd6S3ZlbTQ5aUthTUUteUtaZw?oc=5",
+    "publisher": "ADPM",
+    "publishedAt": "2026-11-11T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m40",
+    "origin": "google_news",
+    "title": "Apel umanitar pentru o FETIȚĂ din Pitești! Antonia are 10 ani și vrea să TRĂIASCĂ",
+    "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPVlo0NkE0SUFoQkVQc1VOQVFKU2E3azZ0dW1OQkZhekdfS1BZWGFpZ1c1TEhSbWRhSU9IbXlTOXIxMmJhNlkzM2l0eGpLQWZsZm9JbUhVTG1GN2R6dHRMRHFSNUo2UmY4OTZWUDdhbTcyVGNtT2owUXlROWJMSGZWNU5qRVh0U1dKTTFxNmgtd2tzYjBnV2tOQ2NfbkdXTk9rVEIwRmMwaVEyc1F4NUlEUFZEdkNoRXMxZUU4?oc=5",
+    "publisher": "Ziarul Top",
+    "publishedAt": "2026-11-11T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m41",
+    "origin": "google_news",
+    "title": "Alex Velea, despre copil: \"Aş vrea să semene cu Antonia şi SĂ NU AIBĂ ÎNĂLŢIMEA MEA\"",
+    "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPdERTM2QwOHUwX2ZmWjZYZTFRX0U1WVIxa2hBa1lzNkJNYnZSX1RyQmY4WGpWY3AzQVNLOTNjalVtc2RidGNPZ1ZPcDZHd0RDMXViZ2tPaklkYzBiZVc2Nk1jejlqdHJrd3FvODZUaE1mdm5CZzJjaW5fY0lmZHkwQVlCQUJLZFYtcURKbTJIcThncXBSdlA2WnBIeXFoVnRxUXBwSUlDMDlUZG1YNFV2QmlwOGtqRXdlVVUyUmZDMzBUN2pXcTN6U01zRGdMMnVK?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-11-10T18:53:35.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Alex Velea on child"
+    }
+   },
+   {
+    "id": "m42",
+    "origin": "google_news",
+    "title": "Cine este logodnica lui Alin Alexuc de la Asia Express. Campionul și Antonia formează un cuplu de mai bine de 12 ani",
+    "url": "https://news.google.com/rss/articles/CBMikwJBVV95cUxPMlJiLW1oaWtlQnBKWjJBdDVZUlRhVkFiSFZKQkpjVEwxck9yVGlHY0JDMnp5dmwybGxucWF4bmlBZ2FpR0d5aVNGOFdIWmVBUV9Hd0g2eHhZXy1DVE4yQjV4cDQyckc4YUgtV1VwckYzY2pzbTh5eU5xMVZTbkpGQmdFVjRKZE9YZk96dEItc21heHZoVWdYU05ESEFSOEhGekhXeExaaVJiNnBjdVlGTm1tZXNacHhsOHhsbjVqSGNwaVJiR3NMUF9iWlB3bjZRSHpjaU8xdTQyUHh0TE9ZTzV6TDVPLTBoejRRTDRYMmRiWTJYS294NFAzTVRxSG1nMUp0UDMwX2U2ZnlDMkExOGFsQQ?oc=5",
+    "publisher": "Libertatea pentru femei",
+    "publishedAt": "2026-11-10T15:35:23.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m43",
+    "origin": "google_news",
+    "title": "GALERIE FOTO: Imagini necenzurate cu Antonia goală pușcă în pat, făcute publice!",
+    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNajN5OHNxTWJCLXhxSXFWaVNITmR1RmpWUi05Y1ZELV93TmxuN0xLUURDb0RTSnhjS3JiZFNPcDRvUkJ0N1FMZzVmREdHSkxxT1FQdDFHMFFBdVlfSVB2SzZJU2x0VmQwRE5WbV9PRHVOdkJSV0lzdW9nNEtjME5rT1o5YWs2NE1IRWxFMXBzVGlTN3hPV3E5ZjM0TkpWbFROUkQxSGM0bmVHSUU?oc=5",
+    "publisher": "Cancan",
+    "publishedAt": "2026-11-10T10:33:26.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "negative",
+     "topic": "Leaked nude images claim"
+    }
+   },
+   {
+    "id": "m44",
+    "origin": "google_news",
+    "title": "Cum arată Antonia, femeia pe care Alin Alexuc de la Asia Express a cerut-o de soție",
+    "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQWHpJaDdfT2dMT1JINHdDazJ5UVNpS2N5TzB2VjNleGRsLV9iMWhXOVk2LVZMcHMzRXlER3VFYXR4X3VwaHloNnN0Z0tlMnNUSXVBVjFackZPUGJoelppTkR6MGFDMFlIMGhWaXFBNmFJM003Y0VLa2huMEJUYllkWUpoQnZzVWlybnNYUldkel9lYmRKWU5POEt4UERMR21BYm9JQlFuMXFRc3RWZXc?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-11-10T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m45",
+    "origin": "google_news",
+    "title": "Cine este logodnica lui Alin Alexuc de la Asia Express. Campionul la lupte și Antonia sunt împreună de peste 12 ani",
+    "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxOWE51RkN4MHNWMmtvQU41TER0OE80V18xZ0MtQlpFbU04Yktnb1VsU3hOdHBWc1dQSGxqSGRtQU9zaXAzWHlJTGJENUdTUFFsS2hyR2tLLWZLYUVzZ01RR2lkOWVhR2xwbVJkREFpRmtqSjdBanJvMndBUzQ5aHF3VXJneXVWNWMxcHBXYVU3cllUX0QwcWFaeVloSTR2aUNUbWVSdVRFbkJSek92RlRZWlNzLVRBSmVQWW1WLVBLcW5kaU52SlZXTTA0T0o3N1RDbDlfcVdrUEtaUWt6a3N3?oc=5",
+    "publisher": "Avantaje.ro",
+    "publishedAt": "2026-11-10T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m46",
+    "origin": "google_news",
+    "title": "Trei medalii pentru tenisul zălăuan la Memorialul „Doboly Aladar”. Antonia Labo, aur la U11 și argint la U13",
+    "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQMGFoYU8xaUZFeXJ2LVFzRkxXTEcySWxjQkliUi1XRXZOam9XOG1QdTBkYWNtaHR4LWZzYVBzYnhYTGp0bU9ieGJTdWw2RXMwM0p4ZGtNMXhWTzZkT3RzSlhTN2MzWUpmN05sNWtuMURCbWhKWmFDaEtPd1lfTUVmN0dtUEdfQl9FOUh3R1U2Q3NRWUg1TGxXLWtsRnh2Q1FpR1RudjdXQTNOVFd6Vk1HZzhXTnJaSVpPanBZUTJ6SGZHUHlZdklOSEF5amtQNmh2dmYtLXVyZw?oc=5",
+    "publisher": "Graiul Sălajului",
+    "publishedAt": "2026-11-10T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m47",
+    "origin": "google_news",
+    "title": "GALERIE FOTO: Fotbalistul care l-a convins pe Ilie Dumitrescu: ”La orice echipă din SuperLigă”",
+    "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNS3o0OXdWeE44QWUtWWNfOVZoMTh6NUkwZjl4NXVlNld1TGlEYml4N2dZUzdXS0ZXVWtqaGMxWHpLVVpVMnBSSmc4andJLWIxRW94NjE4T09CT1FhU0d4UXlfTDg4ZWRkbmlJNEl5U0ZDS1pqOG1TSGExQzNuQzJybFQxa1BPZXFVYnhYdFU4Zk5NX0g5dDdQRFVxUVJKRERRUDRaUUxmS1RfcW9QZHBScml6cDZVcXlQMXhMc1dwV2FBakFwc2VTeGhmcGdHVF9iY2xTZXV3?oc=5",
+    "publisher": "Digi Sport",
+    "publishedAt": "2026-11-10T01:18:54.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated"
+    }
+   },
+   {
+    "id": "m48",
+    "origin": "google_news",
+    "title": "Antonia este Pisica de la „Masked Singer România”, sezonul 2: „Am plâns sub mască”",
+    "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNUTNnVWtiRG1wOW5ia2VsTlhxS0tkSkhGZ2dwVlNHSURaYjdpV2h1TUd5d1h0VmdDelM4Yk9zOEhTbURuVTZVS0MwWDgxb0xJLXRQTTl4dnRESXMwX0tNb0FkeEhWX3o2dkRfSGd0d0R1cGpRaVRaVmZWcHE5eFVIakRVb05FbmN1NkNNRm02Rll3U0dzb29zWGxUNmViTlVxTVZXR19tbzB2Yjd4V1ZnTUdhQnVyWVpSMi1YdkJDVHZoeHRYVXZtb1ZJdw?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-11-09T09:49:29.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Masked Singer reveal"
+    }
+   },
+   {
+    "id": "m49",
+    "origin": "google_news",
+    "title": "Top 30 dive dependente de telefon! Antonia, Andreea Popescu și Ramona Olaru nu pot renunța la cel mai prețios accesoriu nici în ruptul capului",
+    "url": "https://news.google.com/rss/articles/CBMigAJBVV95cUxNc2d6NUljSlluRzE3WWZMSHU0dXRZbzFDRmtqWGFoTG1SdlhtWmFwbjgzbUFfaWdhVWNzaVdBcXN5ak9lNm1KZzZxMGE1cDA2UGIxM1FXWU9WaEt2Sm1RRTdUaUNGa2dmaExXWXBSR2J2RnRIOFhmdFBaQ3NtalNBeUdUMTgzNFdCOUtNc3lQd1IwWS1NRHhzcVhnREZLU09tc2lZaE9zUmRuTE5JV0NyaU1wZmNINVFObGNoZDV2Ym9yRHpza2xnTEhfeExJSG5sREltbUVEYjB3RDUtNGwzMzhHb25Jd1RaVWpxNDNtWDBGODltZU05Vi1uelVTaHVQ?oc=5",
+    "publisher": "Cancan",
+    "publishedAt": "2026-11-08T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "Phone dependence list"
+    }
+   },
+   {
+    "id": "m50",
+    "origin": "google_news",
+    "title": "Duminică, de la ora 14:30, la ”Asta-i România!”, Antonia, „fata din deal” care a renunțat la...",
+    "url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxOMFNrdzN6UXNDWmNXeUxvYUg0STJYbDhpSGFLQnI0N2JCSFNISWVjREVpNlBxTDY0SVBraG0yMFZXSWFzcnlNTUpoZFpjSng2d3dPUnZHeWJsZ0NHNjY1Y0NMZHRYeTBQdUNOYzlVdXBGeHoxNVZuWDQ3X1c3aHRxc2x1U29naWRCMFdqMnUtVkl4bHlBaTgzVG0xV1p4SGtoSEZwVy1YQlJVMHN0NHRJN01oY294cEllX0p0V29LVUQxRmVhQm5yS2k3cmNJV01QaUZXekQ4Q2dnQnpoN254a0NhTktpdUx0NVQydmxrMklmR0XSAfgBQVVfeXFMTkRfUVBWdHFJVGZ4aC1xMV9OTkt2YjQtc0EtQ0IxblhuaC12UWxtbzEtUTI2cTY2Y3lBYW1kYXRYUUVDOW9kb0dlVWthVDBvaldyRHZYRlIwTy00RkhzRk9Sa3EySzEzanRzUmstM1JpeVJkZjBWcUt6NW9QRHQyTUNCbWtVZXNCRzJtRmRzMllKcTN3Y0ctX0pTZWlBSHdSQld2ZERJa0tiUUtNR1l5NF92YnQwdTlyV1FZVlhuN1l3YkNVcDdyaWo2Nlp2VklKMnRUVDhIdkhYR1k4N29xZkVoR3h2S3VhZ0xhaThCT2ljNnhjcklRZmo?oc=5",
+    "publisher": "Kanal D Romania",
+    "publishedAt": "2026-11-07T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m51",
+    "origin": "google_news",
+    "title": "Duminică, de la ora 14:30, la ”Asta-i România!”. Antonia, „fata din deal” care a renunțat la oraș pentru traiul liniștit din casa bunicilor",
+    "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxQUEJwd0UzUW13SkJ3MVlXQVJyWi1VTjZ2eTRrVGZNYU82NmFSRDBYaEo0QjR6WGJtVGZIczMzMXZudlJORXM1WmxiQXJHeVVUS3hnYzVtTm1wWi03Y1poMDQwRVp5UXA5TlYwWWpkUlVRWWZ0WXBLMi1QQlVFRWNuZWk1bHd3MXhmTnB2RDNlSms0MjIzaktLVjYtVC1XMWdpbWVnd0pjTzlXMlNFdHl2aUc5NzFBU3dITWlLYnBIdXBhUlJ4RHlHN0pLOUNGQzZOVEYza2ZaMHhYSURiNHhfZzkxa3hxbDBwaW5xczVzLWtpUdIB9wFBVV95cUxOLVJoaUdCYjFla2RPX1BrVkpOUVlMVzVyVC0zUVBXWE9LaE1LVE5jM2tqNjdyWlgxYWdOb1VtdUdPSVYyZ1hiZ1NyRXBkWGg5c2o3X2hkM2RfVWlocUJlWHhrclZIaUpxYjVHSHEzbjM0elNpOW84azJHN2JXSURDLWwtNnNueTVhekpobmtEblV2UW5DaTJ5eVM1VjdTRDYyeTRzWUR4S21fN2l5WlpCU3dVSWZVVlVIbm4xV25mUjVvYmNGZ0VPMDVyUl9DY3BlajJJRm45WWREWUg2NF90T1QxME10RWNCaVBvbVVidnl4ZjloNFlz?oc=5",
+    "publisher": "WOWbiz",
+    "publishedAt": "2026-11-06T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m52",
+    "origin": "google_news",
+    "title": "Alex și Antonia – 04.11.2026",
+    "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPZ2JHaGk0c25HcEFQOGtwajBGeFNRRUlkWl9lM0Q2S1RCRVpGLXNGVEhzbzJNdkZRblBMVVNrVTlNMm5obllrYk9pZndZMjgwTnhkNmFlckhydnNLTGdxOXhDWlFQeC1TdFdtUlZBUzV1U2VLSmNlRkhhS1JIYmF0TWp4dlgxNTRFVWhEaU9jLW1oYmkx?oc=5",
+    "publisher": "Digi FM",
+    "publishedAt": "2026-11-05T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "Radio show episode"
+    }
+   },
+   {
+    "id": "m53",
+    "origin": "google_news",
+    "title": "Cum își dă seama Alex Velea că Antonia este supărată. Detaliul care o dă de gol: „Nările se umflă puțin”",
+    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNS3gwMTlBN1p1VVlIYzVMTVFrbXB4amF4bjFmSHhvUk9QalhjVzlXU1V5NkF4OVNRQVdvRW1rdnMyd0twbWtST1JqN0owU09ZcGp5U01KWmltM0lIWXhuUE1LcUFocnZSdmVQME1ianFtczhfV3dhQjU5c1otVm16UE54Q291NEQzbEEwbGtrNHBxSG1jdC1HVDVsbFNnZw?oc=5",
+    "publisher": "Click.ro",
+    "publishedAt": "2026-11-04T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Couple dynamics"
+    }
+   },
+   {
+    "id": "m54",
+    "origin": "google_news",
+    "title": "Alertă în București! Antonia-Alina, o fetiță de 13 ani, a dispărut de acasă și este căutată de...",
+    "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPZUlrM1c2NF9nbWZBR2tweHVXbFlCSTRXOXZNOWdPZFFfbVBqaUd2WkxMdDZoaHNNdi1qT045bWk3eW5BOEkyRS1yaEFfSjV3OFdJMHRxdl9sQW9GTXFXdFZjX1cycllNeXVaeDkwdmxtMEstYW5mVkIxUWlMNXVUUkgtVzJsVTBFa1FSbjZaR0ZHVWVuMVNfNUNqTmRSNzJLQl9QMEhoV3pTbURhc3hWV0ZBOFpYdXI0d1pRZTRHaVBTMHJiZm9NTGdsbF_SAdIBQVVfeXFMTjg2X2FyaFlQUmxhaDVfeGR6dE1VTC1kV0t1cXhpRUJya0NiUld4UGllcHZfVTZUNy1oaElZSzByOVZ2M1p2V3lZZmE4SXY0RW9waFpYVmVTTDJhbld6VFk5ZG9vamVieHplSjZpUFh2anNsZGlfdU16RFJIcWEybGNnbnNKcDZPYnNYZVYtTElVTjdFbG1Va2lIcl9TYjJCMzFENG5ZSFhodkU5YVdQQ3dBQ3BYRmFESEZwUjlpY0hxVDJHRm9DODBNX1pLS3c4dmdB?oc=5",
+    "publisher": "Kanal D Romania",
+    "publishedAt": "2026-11-04T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Missing girl"
+    }
+   },
+   {
+    "id": "m55",
+    "origin": "google_news",
+    "title": "Fată de 13 ani, dispărută din Sectorul 2 al Capitalei. Poliția a emis RO-ALERT pentru…",
+    "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPc29ZcXpUaVFUblY5RmY4VmNPbEZLcEtkenVwcmtLZlBoZDcyM1BfdTBrNlpYVnB6ajVER0pkWkRCLWdXcGhfUVptZ1JoYi1NMGNRUDZnUXNqWTF0c01sU2s1RHBfd2J1aDRBTEE4SUVXUDRxR1V6Y0tGRVpNVWM4c2FRWkdQelMzcS1rV0JrcEhZeUF3dVZEWXY5UmZsclloMWtmM2F4a0V2cVlEckJGNWRQQjlBM3PSAbwBQVVfeXFMT2plNEJRVHhrZlh3ZklCOXFBSEkycWQwMHlkQ3c2OXRucTF3d2FZbFZmY2x6d2Fnc0swaVIxU0hRbmIwT3ZnY2xjcXZkRHI1SFEtMFBBM1ZCcW1INWJnLUFSUkw2X1pDZ0ttaWhfVk15SXkyS1NWNC00U1BUaEsxWDNLekxyYzRLNEdPNDNqeHd4c2VSYzJ1SkFBWjlKWVMxTDN3LXNEbEdIdkt5a3ZiV1hOcldUZVNwcWltMW4?oc=5",
+    "publisher": "Gândul",
+    "publishedAt": "2026-11-04T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated"
+    }
+   },
+   {
+    "id": "m56",
+    "origin": "google_news",
+    "title": "Cum își păstrează Alex Velea și Antonia relația departe de probleme. Ce spun despre certuri și loialitate",
+    "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOWkwycm53WHJqbWcwclcxZnRsYllUcnZQemRjZUFsNG00UjVWY1duM3EwSTNXTUlkSUpTNXZOR2syZHo2OXVpaXRBN1Y1UnNVSm9GYnhMRmFLR2ZqX19JcDN6TlVzbGpKOHFjLWQyNlJ3NHZVMGR3bDdJVGVJckVUSnNpWG9GRjEzdjc3OU9kN2pUdy10dzE4d293cUlzbUt5TjRJ?oc=5",
+    "publisher": "Click.ro",
+    "publishedAt": "2026-11-03T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Couple loyalty"
+    }
+   },
+   {
+    "id": "m57",
+    "origin": "google_news",
+    "title": "Antonia și Alex Velea dau cărțile pe față: Avem acces necondiționat la telefonul partenerului!",
+    "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxONzE4TXY1MU1KU3pMcUZPQjl0bUxYbHBCQVZrd2RRbUUybndYY1BWRlY3UzZCczE3YmtzNDg3ZV9pbEF0dk5hM2lYU002WEJnVndWc1ZncmNsb3dvSG5YUDRIb1BzYkd6bzBmbHZrY21WTDdiT1ZHZTJFMW9ldE5PWGZxZTExbFdFQjZCUnpIdmtzbm5MVk1FVUQwOEk1RWtaNXAwUHdMTDVoVjlaWHhobFIzb0RqSHZvamlXSUpkZVo3dXdCWlprTVBDal8teWFrOTBrbEJyTWE?oc=5",
+    "publisher": "Digi FM",
+    "publishedAt": "2026-11-02T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "Couple phone access"
+    }
+   },
+   {
+    "id": "m58",
+    "origin": "google_news",
+    "title": "Alex Velea, dezvăluiri despre cei doi băieți pe care îi are cu Antonia. Ce sfaturi le oferă pentru viitor",
+    "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNRE12dkdPdTB0YmJUUUVzaVBrem9GTU0tVXVKYnNUYVpHMmdaY1dRUmlqUGs1cFpUMnFEMFdGWWt1a2JSNjRxWDI3QzBtQ1ZJZGpyOXdqTER5RlFJN2I2MGxRX09Zd0dVSTlycnRwQXR1SWRRclNuWVhUOS1rRzViLXhtYVdFbEtxd0lMYzlSOTl2VS1VQV9kZVM1dklBajVKeEE?oc=5",
+    "publisher": "Click.ro",
+    "publishedAt": "2026-11-02T08:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Raising sons"
+    }
+   },
+   {
+    "id": "m59",
+    "origin": "google_news",
+    "title": "Cum își cresc Antonia și Alex Velea băieții: „Am mustrări de conștiință”",
+    "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQR2tVN0YydGRYdFc1alZqTnMyVkNQTFFyYnpYckl4VzBCNjA5UUdsRGRJbHdrbHZPTVdpQ1lmc1dMbk9XTHZaUHVhQ0c1MGhKa09XR3EyV2xlNV9Yc2RBZmZ4eGluQ0pRMWhUX2g0U19FbWNGTEszSmcxcFU3aFVnT0d1N0Q3Z1I5MVg0TldLMnNaQdIBlwFBVV95cUxQNEF0VHJsNEhYOXJrVGsySXpmSS1tQXBHQzRfeC1mQWk0NmZETmhfQ0djdTFqTG9odFZPajd5cS1ZRGNwZjRjRkN6UzRJMThkQUs3UnQ0alJqUU02SHcyam42d2pSaE1NcmF2ZXhIZVBJZnNqSjFyZkVaeGdfSHlWMmd0a21INGdmTDZ6VVZ4Tk5ieEZpdTVJ?oc=5",
+    "publisher": "Unica.ro",
+    "publishedAt": "2026-11-01T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "Parenting sons"
+    }
+   },
+   {
+    "id": "m60",
+    "origin": "google_news",
+    "title": "Conducere PSD-PNL la Inspectoratul Școlar Județean Buzău?",
+    "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOaE1sVlRzZTVFT0dCOHVMcTQybTEwR0V2ZGY4X2gyX0JlUzZTWXZjVU9vV0xOQmQ5NFA1WlhqLWgteHNmeXFjZWRyeUlsS19WMWZKQ0FIMXpJSVc3Y29zNFhJaWNrX1lIOXlKbWlxLURCdU8xenU1M245MktKZ0VWNEx0THQzZlBkTS0yaA?oc=5",
+    "publisher": "Reporter Buzoian",
+    "publishedAt": "2026-11-01T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated"
+    }
+   },
+   {
+    "id": "m61",
+    "origin": "google_news",
+    "title": "Cum se menține Alex Velea în formă la 42 de ani. Secretul relației cu Antonia, după 13 ani de când sunt împreună: „Cu bune și cu rele”",
+    "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOcU9lNGZ1REZNYmlUcWlrUXNSN3hUaVRpUkZHemotT21kNU53Tk9iQWRwUFpYNHhZOUZIeE1nRnlEM0YtZFprVE5FZTBzQ29teDFMN1BaSWVlekFlYXRKMUFQbDBrcVg4VnUyQVZjQkZ4aVZfSDFBcFlyNXVZdF9VTTBoeHVraXdxZ1F1LVRudjRyWlVRd3JEMXlBSHNFUGxvejhZ?oc=5",
+    "publisher": "Click.ro",
+    "publishedAt": "2026-10-31T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Relationship secrets"
+    }
+   },
+   {
+    "id": "m62",
+    "origin": "google_news",
+    "title": "Cum arată Antonia în costum de baie la 32 de ani. Fanii au reacționat: „Începi să-ți pierzi feminitatea. Arăți ca un bărbat”",
+    "url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxPN0hUTmpwSUI0TWlFbE5qZUZIQlJURU9rWU1ySUJSMGs3NThHNzllQlJMTVBHSGIyTFhaazhzRkZWbXZOMmx3SmJBeTVXYmJCWlFzWUIwRDZMTDBqUkM0NjJNRUxxdXotaUF6ajhDcXpfbnpSRGFYb1FabEZoMEYwVmdsTERFQUN4UkxMVlV1YzZEOElLaFpUdlhxck85VWg0N0dTVjZtWUp3RndQNTlROUVCa1VDWHBzYmQ3YmtOWEdjX1N4UEtHTThnOHE5ZlVaSEZPcVJHN191bXU0aE9CUVl6UkdHSG8yQmUxS3hqY0NfQWs?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-10-31T02:10:19.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "negative",
+     "topic": "Swimsuit body comments"
+    }
+   },
+   {
+    "id": "m63",
+    "origin": "google_news",
+    "title": "Antonia a reacționat imediat, după „dubla” lui Bîrligea în Serie A - Imaginea 9",
+    "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOaUJBbFV5NVhZVGhJc1l0QkVfLVVyRnJRSEwtSFByeWtuUGJVZDdmVF9TbEd1bndzMGJCXzJSYW5BLUdEeWdUelR0Q1dobTNjU2l4elJzc094dEdfQ1MycFdXWXBIR29JeFY1STFDS0VHR1JVY0FJVl9BVXVJQ2RDWmVjQ0VDdjBtRXFOeHI3RU0tWl9jeGlCc1FVQ0p3X1VVMHRrY2N3ZVlHdktIUVB5WG5Pb1VGRmVHYU5PQ0g5RTFJcktrZ2I4a0FRUzRKMUMzTktDaE5sYlk5QWRDZzVjeDRCRmMtY2EwQ0ow?oc=5",
+    "publisher": "GSP",
+    "publishedAt": "2026-10-30T15:39:15.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Antonia Salanță"
+    }
+   },
+   {
+    "id": "m64",
+    "origin": "google_news",
+    "title": "Antonia și Alex Velea, dezvăluiri despre certurile din relația lor. Ce a provocat ultima discuție în contradictoriu",
+    "url": "https://news.google.com/rss/articles/CBMiREFVX3lxTFAxTl9zQ2pfdHVPbk1WdkhQMVB6V05PMDAydllhOTVlSTJ2aDZCemZ0LW1pUjVfTmZWYldhYncycmVIa0o5?oc=5",
+    "publisher": "Elle",
+    "publishedAt": "2026-10-30T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "Couple arguments"
+    }
+   },
+   {
+    "id": "m65",
+    "origin": "google_news",
+    "title": "Alex Velea, dezvăluiri neașteptate despre viața de familie. De ce nu vrea să își ia…",
+    "url": "https://news.google.com/rss/articles/CBMihgJBVV95cUxQR0JjeGN1R3g1ZEtWVWdabzRnUkFibHpjcUg2MjBKRlM0Ni1HLUlLVm1YaTJsczBoYlhReDNIeW9KMzllR0REOWYyb2FCS252R1BpX3RjbGZDNlZPbXZ5VHlRTWtHSnpsejE2c1JDd0N1TTRwY0YxaUJ6STBmMXlFUllNNnpTUTlrNGJuaWI4TEd3SDE0dzlYU2Fla0JkanlHZlZKbXFMVzFOYVFrTmlaQzZUZzE0X2NyNmQ2LWtabWE5dUdZUVM0anFBR2swdzVHQ09ZNFB0ZEwyZ2hiTnRWUGJ5eThaT1AwdGdFaVp2YnAxNHFZTi1MdG5BOHNkSDl0cHlfNUFB0gGLAkFVX3lxTE40azZoS3lLYTRXVHRUUnRna2F4R0FTb0FlLXFxNl9vaGhnd2hDRnUwTUVYSWZFZFZKWmpDRmJiZTN5TkxFN1JYTFdPdWVyX2w4LVVFZUhZTGt1YXlLREtVdnZDVXJUbWVjcUVJOEhIOFg0WWJISGJCemVXQnVqTTZzal90UHFZR0Q2emZBbWxRbXVpc3hCXzBELUFCTlZtMWtMaDFUTFltalNSUVF0dzh5Y0Y5YW5QUUdHQTFvTHpLcWVjUExjd3BOTjhBa0dQODFVcHN5Uk0zRkpsSjNMaHBvLWVIbUs5VFVoSGFRZmxuNzRXOUVLZFg3SFlBUlpTQ3BUbXlkbm9CNzJZQQ?oc=5",
+    "publisher": "B1TV",
+    "publishedAt": "2026-10-30T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Alex Velea family"
+    }
+   },
+   {
+    "id": "m66",
+    "origin": "google_news",
+    "title": "De ce nu are Alex Velea permis de conducere? „Probabil nu îmi voi lua niciodată”",
+    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQaklQMWFoUnRtN0szd2NQekZPa0Fpd2NQdmF6N2tmU2lYVXcyQ3NHWGZBUVllMjRtSi1sQy02QnBvc3BYSXVSTmI3LTJZRFdHVlNiRWJySjI1N1lRUWZpWk9FbXFnaldLSE9xcjhpbE1kVmpYc1g3VEE5V243ZGZSTTVZUGdYT0ZTLVBMM1BhenNsbjBEOTRPamFHV2VpZw?oc=5",
+    "publisher": "Click.ro",
+    "publishedAt": "2026-10-30T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Alex Velea license"
+    }
+   },
+   {
+    "id": "m67",
+    "origin": "google_news",
+    "title": "Gălăţeanca Ranya Antonia Roman străluceşte în „Constelaţia Talentelor”. Performanţe de excepţie la un concurs internaţional (FOTO)",
+    "url": "https://news.google.com/rss/articles/CBMilwJBVV95cUxNRlB1WDA3VkhLQThENmZyWEhpTXMzMld1dmF3TmpFdGJadzh1YlFIdldyVXNhOFVadm80dXBKSnF6Q1M1WmJoS2dxdGhyNG9JYVRJV2RTcFVkR0gtajFPcWFIWVJzLUlUeC1xU2dJQlEwdzdVZVBVTnludWxnX1VLZGc4b0VhOVZ3MTB2NWVqb2ZHSUNhYjl2XzdncUViWnM4eFU4cE5MTE5jc3BKUlJsREtoX0w3YjlDRGV1T3FXTkxVNzRTX0kxdS1PSEc5OHlTQnpSWVhUWE9RRVVJZG05M0wybnNzQUptN211N21aT2FiTTFJeGNZNktFaG5BTGxYaDVTenlTdE5nVGI3Q0pUUTJYclJ3ZGM?oc=5",
+    "publisher": "Viata Libera",
+    "publishedAt": "2026-10-30T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m68",
+    "origin": "google_news",
+    "title": "Logodnica lui Daniel Bîrligea, reacție instant după dubla de senzație din Serie A! Ce a postat pe Instagram",
+    "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPUXRHYUhhaEI5OWczdkkzZHpEMldRSHF4NFp3c0ZyZ2tRX29kWnNrZmRQVm1MZFFLZENhODR2R2FlSHJiYTlaODVqUTFEdEdyaWRJSkxMYjdhMXcxSGxONUE1Rl9yekprR0ItX1Q4N2lLQkNWT3V5T01IWTJlcXp5NFA1a21OZHJUMGpkcUdQaWdnamtTNlNTdkJsNTE4UzVQckx6THFrcXdQN1VNS3FoZVJ2MldrRnJSNmowbzdlbGV1QjNQdERXTmhJMlc5Y1BIbjhF?oc=5",
+    "publisher": "Fanatik.ro",
+    "publishedAt": "2026-10-30T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated"
+    }
+   },
+   {
+    "id": "m69",
+    "origin": "google_news",
+    "title": "Antonia a reacționat imediat, după „dubla” lui Bîrligea în Serie A",
+    "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOa0h0ZjhYbS1CS1M1OEVKc2tGay1xbVptX25WVGJ0TUt3UDVNb1RyZ2I1bmctbTNEMGxZMlFDc1JtcFNOalpsUk5HUzBFMV9nZ2FxeGE2QU1MWnVjZWVGQlpnWkxGYkRrdWRNbDJGVmZBcnh2Z0Q3RmlYeDd2TlkwbzNzT2o5UUIweF83SnlRVk1EX2JzZ2dqNUNZTTRIc1dmTEZpU3AySWdHWmUtcnfSAUhBVV95cUxOd3AxQkFvSWt5MG1wZk5teUpOTGVtYjRDZTlWejY4U25BLWlPU0x6WDhjOFN3VDgxcmlLRWVHY3pQS051RkNMMTc?oc=5",
+    "publisher": "GSP",
+    "publishedAt": "2026-10-30T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Antonia Salanță"
+    }
+   },
+   {
+    "id": "m70",
+    "origin": "google_news",
+    "title": "Alex Velea și Antonia, dezvăluiri despre viața de familie și motivul pentru care artistul nu are permis de conducere: “Probabil nu îmi voi lua niciodată.”",
+    "url": "https://news.google.com/rss/articles/CBMijgJBVV95cUxPWTF4S3NKNUJKYXlKckQ4SGJ3NVM4clRHdU5fbWdPaGlNQnUxNGdHZ3NNRkM4cXUwelM2RGtyb0NjQ3p4S3AwOHhlR2tidjVLX0p2YnpwQVRRZW5RNXpaelllcHNKN281a2g1QVJlTzNDeDdpLW5JaVlpUTZkOW9HcDhJelpjUkszZm5PUXJUVGVaVC1Eb1p1b3NGSW1GSy1JcENubU1GYWd6YkdTd0ZDOHNXNEU5LUN1MWtpRTR5bjRNM0xPLUxwelpVMTBOYng3bzBzRXVjVmFLbGdJZkpGZTF3dGRleFBOQVhvb3JTV1k5YVg3TmF4aXFIZ00tTUJ4US1fX09CUk52YW5KUEHSAZMCQVVfeXFMT242dWdLZHNVdVl0TXotQUY5T2FxaEYxWWZxLVNmVngwZzNoVkYyT3l1dzJOZTBCa0pmMHAwZ19zTzJvdlh1VFBockVtQ284cVVpeXZvN3NPUlYyVVBmcDRDSEVDZFlZeXRENDEtSVlrN3piTU9JUHlkM1FFUWM1bGV1cnZyNVZqZDdmQlJLWERROWRDTzBGT0Q2cEoxY2I2MzdaRG1zeDQxV0FvcVJIV1hIZkZ6M1ZCM2l4T1gyZ0xGYUo3c3pMUHdJQ2Njc1N1aERvUmVLSFlBSlktX2c3Q0RzbWFVTUVMaGxJWmZDUEEydi1qTjdzdU5UUlJrcHY0alpXOFlMYWZRSGg4aHhmeF9RbU0?oc=5",
+    "publisher": "KFetele.ro",
+    "publishedAt": "2026-10-30T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "Family life interview"
+    }
+   },
+   {
+    "id": "m71",
+    "origin": "google_news",
+    "title": "Motivul pentru care Antonia și Alex Velea nu mai fac copii: „Dacă ar rămâne însărcinată, ar exista posibilitatea să fie niște probleme”",
+    "url": "https://news.google.com/rss/articles/CBMilAJBVV95cUxONk5zRklIeFN0RzVlSGU0LVFOejllZ0hwOEtCaWZ0aFVuUGVYcmR2NmFGS0VHTUdTMUhYaGtTRnp2b05GaDFsUEx1cEFxWTJMQzNVVUk2Um9kY1ozbkxHa0tKbmw5WERkTU5Wd2JBYlN0WW1IVTNMczctWUhiQ3VfUUdkUmpGY25XTi1IcEN2T2UxaEI4R3Z5YUltcE1GQkZiODF6QW9PQ1BHZjZYQnRMMUNDeUFsN3lic1VDbUpaYXhoYVlEQW9tMWFfckNjY2ZvRXgtSFc1MHdfWHVaT0paTWg1SDhqNVdDSWNMZ1picTczV0hDX0RXYnkyWHZRT3hLN0VJb1JmMVN6VXFBVzhZcFlmaGE?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-10-30T00:55:36.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "No more children"
+    }
+   },
+   {
+    "id": "m72",
+    "origin": "google_news",
+    "title": "Enzo de la „Chefi la cuțite”, despre împăcarea lui Andrei Ștefănescu cu Antonia, fosta lui iubită: „Este alegerea lor”",
+    "url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxOZXE0UkdyOTRXUE1DYUlyT1RBS1BlWnFVanAyaTZZMlE3UEJFbUdTSDM4VzFXZXpUem1rOEpXTHhnZGo1Q0JhdzZ5THJpQjVKa0ZjQ01uMUZvNkF6NE9odUFBcmRFd2RGempuVDAySTdLbzd5cFhlU0ZRQURVWHdiNlMwUXdMVUZKT0RVTG9DQXpnVzFpZkttUXo0M2xZWUpRcFBYaFdZYW5XaW41N0xyVkhGR3FEeFF1RGUzVjF2RmwtTmYwNl9rd2JWbU1vVjFnMkpyR3I3QnJJTmlJb2hOcE1IejQ5ZmVINDVVLUlFckRmT0JDcmd4b013?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-10-29T17:59:53.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m73",
+    "origin": "google_news",
+    "title": "Cine este femeia alături de care Alin Alexuc de la Asia Express trăiește o poveste de dragoste de 12 ani. Cum arată Antonia | Galerie Foto",
+    "url": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxQUk5nblZqWDhlR0xpay1mYzlxSmVOS2ZIY0QtQS16QXBzaGUzRUR6UW5ZcDVMRkVxRzU0SzB0Q05SQnNOUjR1UVNhaEZCYnhCaG50SlpPZHJQWUtyc2VsSWl3LXBINVQxaUhOVXhiU0Foa3VqSFhxYXNIUzZlWWt1ak9sRzd2REFxZHYyR1dXWUZzZzZJdmJuRGxsLXhUUkZidU00VnpZZmV2Y2E5NHJlX0ZFNlJaUDRjQmZUdEZ4akk1QlhjVTBBRlpNb0gxREVSUGE3andnb21uaDNxdDdGdmNjOUx1VmV1b19ZbnliMHkzZmZyaFlDeQ?oc=5",
+    "publisher": "A1.RO",
+    "publishedAt": "2026-10-29T07:21:19.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m74",
+    "origin": "google_news",
+    "title": "Antonia Salanță a scris doar 6 cuvinte, după ”dubla” lui Daniel Bîrligea din Italia",
+    "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOZ2tIamdaV2VTT2tnWHNsd0xuaEx3S0tyTUpOOFozQ2FLVkZBYXR1aXZQSmVIb3lGUTQ4MUpDMUljLU1iYkVwTUpmSFFPX3RuOHhpZzgzRWZ4aDBoWncwTWZNLU9rU0xNZlVxU09rckxJbjJJSi1VX0poT082MlJZR2RyV3NkdTUxX1lHaUZlNFptNHltYVp6WElRRG01Mnh0dlN0VUxqQ0dBaDcwdU9IeHVralRRS3dWNUtRX055Vk13QWdnNm130gHSAUFVX3lxTE5FVDh2N1dSYktCOVJDTE0xcm12QUJzeUNtXzNnem1kUFBWMW1fMVNlTWxhTURma1RjamZranh2Xy1NRVNzdFlfRm9kSFUydFM0dGpPVm01Qnp5dV9EZ3pqV0FoWFJHQ1dzZ1FveENwT3JZWjZ6Tl8zUG45dFVjdzVDYWJvMWpaUnNSbW0zRnNOSFhJSzlWLWZRT0VubnNlZmhTSmVLS20tM2pYTndxSzhkaDlDRXlSOC1LTjRwdjBUT0hDRU5WZ2FzUGI4b1FnaXlSUQ?oc=5",
+    "publisher": "Digi Sport",
+    "publishedAt": "2026-10-29T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Antonia Salanță"
+    }
+   },
+   {
+    "id": "m75",
+    "origin": "google_news",
+    "title": "Cum arată Antonia, logodnica lui Alin Alexuc. Concurentul de la Asia Express i-a făcut o declarație de dragoste: „Prin zâmbetul tău faci viața cu mult mai frumoasă”",
+    "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQd2I4aUxsMFpweEN0UUxaSXBZdkw3S0RYc3JSa0VUMERCSC05SWF1azVkV0xQVXVNcVFhd21YN1pQd2VEM1pVTzNhVUJ0RFRpa0pRUHY4NjZUQkFXOUtIdUxhOW5KNlpOOWVWTGE5aFBacXJzcHpnemhjcXEyOFMtYXhPQ2ZISWdHeS1yUWg3SWh0dw?oc=5",
+    "publisher": "Viva.ro",
+    "publishedAt": "2026-10-29T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m76",
+    "origin": "google_news",
+    "title": "alin alexuc in hanorac",
+    "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxNNG11angzTG5CRkxJcWE5N0VlVGdGd1JGeVJMZE9FdS1rdHVxMndmU2ZtbWZFUlRjdGplM1hwU1Q1Qlpya19xSzFWem1QTGs3eEQ2THc3VE40akhJM0tSZjhIOUVHZnZxSEp5OGg3dERTZXMtTWVTSTRrUzVQYmVwM1hYZGRxcHFBQ2JzT1pPbll2NW1rZWVZZHRTbE91cV9PSHh6dzRFT3R3TlBCc1RuUDcxaVFRWXJrQlZ0M1hQN01NSVJYTzF1SjRYS1lIOFNIbmxnRWVHSHdhYjlpMlZCQW1Qcml5UzJyYUoyUk1SMnUyZw?oc=5",
+    "publisher": "Unica.ro",
+    "publishedAt": "2026-10-28T12:55:34.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated"
+    }
+   },
+   {
+    "id": "m77",
+    "origin": "google_news",
+    "title": "Alex și Antonia – 27.10.2026",
+    "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNcnBUU0E1Q3V3RHpEaHI5RXN0M2FKeWZHcTFXd2lSdHNlSkROcERkZEVXNTliTnRpLThBZDN0ZGIzVzFQZmVFVGZzZE9rZzNDTU5XUVZqcjVOOEd6V0MzSnZVY2RnWGU5UGdYTjNtU2RQWUFBREhDNTVDOTFQeUliUzBWakhWV1dOeURBcHBsYTZyMmRE?oc=5",
+    "publisher": "Digi FM",
+    "publishedAt": "2026-10-28T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "Radio show episode"
+    }
+   },
+   {
+    "id": "m78",
+    "origin": "google_news",
+    "title": "De cât timp sunt împreună Alin Alexuc de la Asia Express și logodnica lui, Antonia. Lumea abia acum a aflat de existența ei: „Ea mi-a fost mereu alături”. Foto",
+    "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxNLWVGTFkyTWI5czJ6QW1BQ0pTZ2UxNFNhQlJtcFkzbkEwODY2MHlsTGtSMlQxMjdLbFhMcEZ1RGNGalY2dDBmY3VFWmhFYkxNdndtUFh1X00wOXZiekhsYjNIR2FkQ2pmcVAtWXVPbjdEUWE4eTZWWkUwMHlqc2xVQzFWLW05OXdYdE5DclRMT3MtSnJ1bFpjT000cjRySy13Um5BQXBaZDZQVGgzNVktZWJ2YUItbFVBYjB3WUgxUkZhLUtTV2Y0Ynk4RkZtUXg3RjZSVUxwQUNmY2xadXpvZ1d2MjJUc1lfZGw2NC1VaUNsQTAyX0djdmhVV2xMcnNldklqdlV0TFpmaTQ?oc=5",
+    "publisher": "Oficiul de Știri",
+    "publishedAt": "2026-10-28T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m79",
+    "origin": "google_news",
+    "title": "Alin Alexuc, detalii rare despre iubita lui. Sportivul și Antonia formează un cuplu de 12 ani",
+    "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQeVpTWkljX2dhcW80blNkQmVYM29Idi1jcmJ2ekVwZUh4MDh4d29ZM2RtcHVjUWtaaVdtTkVBNGVwRC1DeUpWRHYxVFdNUUlXUUVBcEdkQ1ZqSTdNZlhkZUF2eldSTXlHYzF5UFA1cFZNZlFtWFR0TFlHZTRqYlAxaU9NQUp4NkRqT1RwcmxzbURERmpNb3k1Z2haVXVGdkswYWZCZFJaZFZCX01OMUdLZ0wwd1R0MU5UdVFWRWk3NjAwc0d6?oc=5",
+    "publisher": "Unica.ro",
+    "publishedAt": "2026-10-28T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m80",
+    "origin": "google_news",
+    "title": "Cum arată logodnica lui Alin Alexuc de la Asia Express. Sportivul are o relație de 12 ani cu Antonia",
+    "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNY1BHTElLNVd2OFdpM0hCMTlZOW1zeTV0YnkyRzFla0JWdWp1cmRlRjF4bFlNcjZEdTRPYlZ0WHFPTEQ1U1dYNFlhdXFqSTFxZnlNZHYxcDdDdmFSd0FneGN4SDRaalU2R21CSzVLTUJ4d0F2SWRFcDBNU1Y4STVqZWZZZGVWNTB6dUcwc1VIQW10WmRybTJtSkZmWU9LaWFWTmpuc2ZzLVNoSTFFTlRLSmVrczBOTll4UVVWZml3TTRzMzhzMk1zYW1iVVE3OVM1bFVhOE9XYVp6YWpEV2MxeWdheW4yc2s?oc=5",
+    "publisher": "Spynews",
+    "publishedAt": "2026-10-28T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m81",
+    "origin": "google_news",
+    "title": "Cum arată femeia care îi va deveni soție lui Alin Alexuc! Sportivul de la Asia Express are o relație de 12 an",
+    "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQdFZoT25NQW9NUFhwRi05YWFqRUt1WXRfTjlEMzNqZ3Njclc4ampUdWRkOXdlNXFNclNHWlhWQjRaRUgtT2QtUVpBeGY4Q2c5MDUwWGNJZHVSZEFDVWRPQlV5WGROME5YcUZqc3RRYmk5YjhaeTh0OWk2RWJUUnZxUEhQQWllOWk0Yk9HQkcwaXhyNlFTaE8tMFZ6eWFJTU93aFEtZnBSam5EbjBpRGl3OThpVkNXR0JtLWxoUFFraGVXNk0zVFN3Mmg3ZmhReHRkZlduVmtB?oc=5",
+    "publisher": "Cancan",
+    "publishedAt": "2026-10-28T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m82",
+    "origin": "google_news",
+    "title": "Alin Alexuc de la Asia Express, dezvăluiri despre relația de 12 ani cu logodnica sa: „Mă văd și tătic”",
+    "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQRXRMejhhVVRoMlh5WXM0TmV6NTJ0dTRjMDlOZXNrVExvTVdCTDB3NnNuQ3lpZ1FqVXpsZ1JuRGphUkRZcWFITy1jVnRoWGpMeXZ1STJfSVNxZjdzeXB2cUVwWXV5Ym96OTlVNHR0MENLMll6VklsLWt3VGszNHB0QzJPRldMU0tsd2ZUblZSV3AyejR6RFFRS2dQZVNHcV84cG9VZ2pldmVsU19NV1VURDhPVzFtLW9uWWpoN2J6MDBlYkRHRTl2WVpn?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-10-26T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated"
+    }
+   },
+   {
+    "id": "m83",
+    "origin": "google_news",
+    "title": "Dosarul disciplinar al şefei DIICOT Piteşti se întoarce la Inspecţia Judiciară",
+    "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNVjhNeExFVWI4MXhDZ181cGE2ZTY2ZzZXX210SXNBRlVLTUNRTThLMEQ0aEcySzNEREwxNGQtbFg3aTM3THVjQkd6U1JDOFl4Y2ZrSUdFS3VxUWZRNTVxLWVfaENqc1A3eERsd1p4cGdydk1WNzIwZVB2VVpDX28tZEpSWlpNXzlXdFJBOE1XanBScVFRaXg4cXdnYTlvSXdwcUJxNzBsMFZ1NUlsdnJfQVQ5cw?oc=5",
+    "publisher": "Jurnalul de Arges",
+    "publishedAt": "2026-10-23T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated"
+    }
+   },
+   {
+    "id": "m84",
+    "origin": "google_news",
+    "title": "16 vedete din România, în costum de baie. Cele mai spectaculoase imagini de pe plajă și din vacanțe",
+    "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE84RDJOak44RXZCYVV0cGItdmM3U2lLWlhjbzh5dGlIbkY3VHlHZlB0OUhsN0gwMjIxNkNCZllXX09PS0EyNXZLeEZ6cTZWTDZrNUlXQ3FLMVdsZHg4OHNQN0VaYkNnN0RoZEoyZVdKNmQydG5z0gF6QVVfeXFMTndFMEowdEp5bFlTLS1IajhRaGtWZjQtQXVHOEVLb2psVkZDY1FpTmJuRTg0M010b01zbWR4U2xKT3pYaG1pbVZ4VFE2Z1k1bEJFbUUwMHI5Z1lQeTJFTmtvZHBTQ1dFQ1lQYWJxNkJYaXlaSEx6bHpwekE?oc=5",
+    "publisher": "TVMania",
+    "publishedAt": "2026-10-22T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated"
+    }
+   },
+   {
+    "id": "m85",
+    "origin": "google_news",
+    "title": "Antonia, apariție răvășitoare pe podium la Fashion Week! Alex Velea a filmat-o din public, iar fanii au fost cuceriți: „Nu e o femeie, e o zeiță!”",
+    "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxPc0w0Rk1xSTgyVG5lQXpzLTI4c0dsbGk0QU1GZTNncWZtZUZFejNXUm1rcjhoZmZwRkZ4RDN0RlB1VWtJWjg4UTY1eXc4U09TeGZOUjU0RnViMlNQLWpkOTVIeUJJUG9EYUlWQ2M0cWlfSUY5MmdseHYwdWpjelBSTzdvNEZtRWlKQW9zeFo3R3c0QnVka3A5alJIbkRxdnhXTFZ0TWRIQlBiTjB0dzMxV2dUSXhIU2FKN3RscFZiUHMtWGR1WjY2dGJaWlBmSEZSSXpobEtyeDdmOUs4RzFpOVB3bUc?oc=5",
+    "publisher": "PRO TV.ro",
+    "publishedAt": "2026-10-16T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Fashion Week runway"
+    }
+   },
+   {
+    "id": "m86",
+    "origin": "google_news",
+    "title": "Antonia Stănescu, de la CS Petrolul, în Top 8",
+    "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxObkw2VHRGSDEwb2xmSlAxMUl6N2hjVFRxcnAyRklzbTMxZVdGREktako2eWpPYXpmQzI3WkZLY0RnejZVdUdBcEh3U1dvdWFIVHBXeFNqMkVIdElRSWhZX0g0STY1TF9ocHROOW5Lb0NXVFprZVYycDU1UGZoUVJpcll0X0lXblE?oc=5",
+    "publisher": "Ziarul Prahova",
+    "publishedAt": "2026-10-16T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Different Antonia"
+    }
+   },
+   {
+    "id": "m87",
+    "origin": "google_news",
+    "title": "Adelina Pestrițu, apariție spectaculoasă după șapte ore de pregătiri. 14 oameni au aranjat-o pentru Mercedes-Benz Bucharest Fashion Week",
+    "url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxPS0gxYkV5WHBNMWF3d2VESFMzNElfQXk1RWxIM2VzYjJkU2QtMmVyZnEtUUQyVDZsX3JzUFFVV29fX3VlSVRpYTFMYUpNQVNLQ2RsSGhpa0xJZ3NBajlKWFllWFRWM2x4bEJFbmxoRlRzSlZ5c0xSN1JYZzVRZjZETy1abHBSLXBQRlBNVlU5UFBJb19uNXdJUjRTcWxpUU55a0FBTHk2b0s5Z1loUjJIczlDM2pIWWdiX01YcE9qMGNtZ0hzbW5RMnh6Q3ZHN29DcFNuYWdpdzNHS2I3bTNIczRpc1h0emlvcklvbTR1aDNPdnpHTXNtajU2aw?oc=5",
+    "publisher": "Avantaje.ro",
+    "publishedAt": "2026-10-16T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": []
+    },
+    "ai": {
+     "relevant": false,
+     "stance": "neutral",
+     "topic": "Unrelated"
+    }
+   },
+   {
+    "id": "m88",
+    "origin": "google_news",
+    "title": "Antonia, apariție de senzație pe podium la Fashion Week. A purtat o rochie scurtă, cu decolteu generos, iar Alex Velea a filmat-o din public: „O zeiță!”",
+    "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPbnJHcG9BQ3lmRW1veUdoMGM3NVkyaGJqWjBkdnFRMDRxZF9GajQxcml2dmFydEJYRDB4Y2hqN2ppNEhZYy1BNjJnZlVVU1dBUE1fRm1pbzlQYU1XMFZSZEdLQkRpV0VyLUs1Sjh6NkpUREYzdWFoUXNOUWpOQWhMQjJhYW1EbTcxcUk3dDZsalRhamdOSkFRaDRWYjdnTnJLZ2c?oc=5",
+    "publisher": "Viva.ro",
+    "publishedAt": "2026-10-16T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Fashion Week runway"
+    }
+   },
+   {
+    "id": "m89",
+    "origin": "google_news",
+    "title": "Antonia, din nou pe podium! Artista a deschis colecția Rafaelei Pestrițu, designerul român care a colaborat cu Shakira și Rihanna",
+    "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPSlFqVHNRckwxNjd3SjZkMHhLRDRiaUk3M0FrRG5jVmFqeGFDZWRaTV9MeFBKTTdsb21QUzBIcl9GMk9jV3MyZFYyWW1fb25sUEt5T0VQa3pIdUE1N19qT2x5QXFuOE1iOEtsblBudUFtdHhTckVFNkplYk4wU0VGRkFGWWV6amNfd182R1V4S1p5ZGZBeTFjUW9MRjBsZ3hGSXYtcEI5R3FqNkZrdGUxNGdkdGY2SFp0LS12aVlpSzQzODVPQjN6WG9mVHRZNlhQVHZRZVJxNFltYzNIZVNCVFRrNGJSLXp0MTI0U1F3?oc=5",
+    "publisher": "Cancan",
+    "publishedAt": "2026-10-15T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Opened designer collection"
+    }
+   },
+   {
+    "id": "m90",
+    "origin": "google_news",
+    "title": "Antonia, glume pe seama înălțimii lui Alex Velea! Cum și-a tachinat soțul",
+    "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOS2Y2c2ljQllLazB0ZUtIeklxUFRabmRpMnVMRURKeWRyVFR2QmF2RUhSM2dOVUVrLTB3eW5GMGg1RVl2T2FLSGtuMWhzaDNSM3ljMUJ5RkZNVnhJSTNpTU9hdXI4SlpsWDEtUGhXck5BNlBoM0QxYlhrVTFwU3JFanB4S1VFYUtZYzF1MUxJRS0yZFN5cjVQX1k5aVUxQzR2T284RS1GX09ORmNodVJSQ0tmc1F3S3FHTzE0MEpYRFI?oc=5",
+    "publisher": "Spynews",
+    "publishedAt": "2026-10-01T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Joking about Alex's height"
+    }
+   },
+   {
+    "id": "m91",
+    "origin": "google_news",
+    "title": "Galerie Foto: Antonia, dezvăluiri emoționante la 16 ani de când a devenit mamă: „Nu sunt perfectă. Am greșit, mai greșesc și astăzi”",
+    "url": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxNNGJ1cjF4SS1mbk9qRi02X1FBeWQ4NXFzMFdEaDU5ZXZhTVBUM3psci1hMjVpaDJKazU1RGdkVzlHVGFxUW4tSmJmNks0WW01Q1Z5LWdGUV83MWNZRmttZnJLRlNpS3pQOFhkZjJaU1VWRmpodms2Q21YbEo3a0lwdGpNc3Bod0FNRWx5OG85a0N2dTlVWV9FUjUwMXpHZVYxU3R6TzM2SjZUYnU0b093SjBObHFldVltMXFpWE1TZ1lIR3BzaERNWExSZEtDN1dSZTM5OHpJVVppZmE1elFDbkJLN1FWR1V2ZzZUWFFuWQ?oc=5",
+    "publisher": "ProFM.ro",
+    "publishedAt": "2026-09-14T09:45:09.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Motherhood reflections"
+    }
+   },
+   {
+    "id": "m92",
+    "origin": "google_news",
+    "title": "Alex Velea și Antonia au amânat nunta: „Am avut o dată programată”. Motivul pentru care evenimentul nu mai are loc",
+    "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxPU0FYbHBTT0Q3RHRBaXI4b0tkbWJ1WEpaN2lOQ0FzVi1VQ1F4aFRLTVlGZmFQUHNNcGE4WlQzUGpPS1E4dTBHS1l6MHcxX05vdXBnbmpFTWZ5ZENmLVZ5T3Z6QzZJd1FPMDc1aktwbktLa05NeERibVVmR2RHR0Z4RVBZd1h5VE85UzB6LV9zTjlteVFNdHdPRjdjTDBERHNUYmZYVUNwQThNMmZJbFhiUjNEenlPN2x5YXJDZ2lSem1RN1dtQl9qUFdnOFpLNTJuTzl1ZHhNdXZwamM1TlN6d0tDQ3pZaUU?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-09-09T13:08:12.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "Wedding postponed"
+    }
+   },
+   {
+    "id": "m93",
+    "origin": "google_news",
+    "title": "Alex Velea, confesiuni despre prima noapte de iubire cu Antonia: „A fost cumva dubios”",
+    "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPVi1xQjE4M3FyZ3lET2tjMnFlU2RYZDVtMTVOUmNrQ0p5RXR1bFNmSmM3Mzh4UWJ5UFBiRE9lYS1jVDFZMGFqdjdBbkZPT0VoOC1fNWNsVVk4ZUlJU0V0ekNkVmVQb09Jc2s2TWp3UjY0ZHZKYXlxRlNLMW1naFlydVh4d1ZqUmI2TDhTLU5NQUpLTGZYa2lEZFB1QllRdnJUWG1IMjl6Q21JbFhsOFpsZ2Q0RGhOemdqcWJINDUwTTNvdw?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-09-09T10:59:29.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "First night confession"
+    }
+   },
+   {
+    "id": "m94",
+    "origin": "google_news",
+    "title": "Antonia și Alex Velea i-au botezat copilul unui actor cunoscut: „Prietenie care ne leagă de foarte mulți ani”",
+    "url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxPN3czM3EyVno5WVZ4S3NFMU9ITlllYmc3Q2NjemIyQlE5ejlCenlXUVRKcmRqNWtRRWdVYTZVWVF2RXFZVXlYOGg1RWlwTG15d000am1oMzlCMTFSMDlRWFVkcWpqd0VrdElQenVKazdnTy1sVnZ4M1h4ci01ZGZqUHRGN1dRdERqOGpWbExqN0FWeWhybjQtNnNQaE1kcFRVeUotanJKQk5TR3ZSejlvYzRhLWppQTlmck52Zl93b2d5Q1FvOUxxV01HbjdKa1V2V1dlWW9wVTB2bHdRZkxIVERVbnJfbTQ4WkVMdGJESnVnZDA?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-09-09T10:01:53.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Godparents of actor's child"
+    }
+   },
+   {
+    "id": "m95",
+    "origin": "google_news",
+    "title": "Filmarea cu Alex Velea și Antonia care a stârnit controverse. Are peste două milioane de vizualizări: „O să îmbătrâniți împreună”",
+    "url": "https://news.google.com/rss/articles/CBMijAJBVV95cUxQZk11SWNKSnBjNDQxQkZnNlJzTnBnbTJvQzRYSjNieEh5VnVLbzg5MnZzemhaRHpTU0ZROXRmOTM2R3RUUVV5XzRkZkstdFlseFJkV2lFZlFZdnFaanNpdkhHLWttYnZpRi1KeTJ3akRBMnZOeWMxNlNybFJCY1UwS01nenZxS3Zlc2l6c2xUd2VvRTVZdWdaakt0a2wzRzVXSlVMZklpV29NbkJ4czM4RjR2aC15X2I5ODFhRWZiakxoZ1BINEdjdkFldldzZERSVEpwQmtjekM1UThFaFRHRXYtYXhEYVkzcGZhZDhuTk9SVGFELXBCcjhDY1Ywdi1MUVp0VFY2UEJFRlB2?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-09-09T05:27:40.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "neutral",
+     "topic": "Controversial viral video"
+    }
+   },
+   {
+    "id": "m96",
+    "origin": "google_news",
+    "title": "Antonia și Alex Velea au fost criticați pentru felul în care și-au îmbrăcat băieții în prima zi de școală: „Cel mare a luat hainele lui taică-su?”",
+    "url": "https://news.google.com/rss/articles/CBMiowJBVV95cUxOT3UyRVhYSnB5S2RPbTJ2ZE9WRWYzYmtuQmliSjI3WmpZd3BVc2RtME5wRlFBV3RVNzNzZUY0Qk9vX2YzaUF6TkEtUnR2aGlUZTZKaXd4WFA3NWxzYjFOb20tNGRKUTlRYVQzZ3JzVU9mZ1U5Z2dxaFNRZXhoSG9yMWhBSktQSEhFYU1qSnhCV3VKdlUyWkJjYTRfTnVoVmVnY3Z3TXRtTWFPYkJkdW1vWFFNZlZmNFFQNnhDcWlGQ0xRSDRPcmhpQ3JEYVREUXNVdkNyS2docWRJVXVXZmt5d2EtTUQ4ajJQZjBJYXh5TmZ1RDZ3czdlOHBjTUpQOUpvUGw0NTY3bWNyRTEya1RNaGMwb0xuU3J0TmJpZlR4N0pOSDg?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-09-09T05:20:41.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "negative",
+     "topic": "Criticism of sons' outfits"
+    }
+   },
+   {
+    "id": "m97",
+    "origin": "google_news",
+    "title": "Imagini cu casa în care Antonia locuiește alături de Alex Velea. Vila cuplului arată ca-n filme",
+    "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQRmtsNFVUcjdtQVFKcllhU280SXdkZXh3MFhlWXo3TFlBTjlmaWYySmkzdzA3WVl5MThNLUIwUkpYRWppazNaXzcwVHU4azVPUkhoN0Z3a0MxMWs1R29Ha3l3WEgwQWh3RXNVaXM1dlY5N0hicE1iZG9yRWtxRi13WGdPcTNfVEgyWXF6Rm9wMnozaXAzcTZfNUJxVHV0eTVSaXRmRGgwYm5uai1oLTdkM0RHaFRzVlBlYUx1N1dkemtZV3lwZUpTOGV4NnI4TE5uWHpxTUVNeG1DNDlCd0FvclAxUQ?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-09-08T18:08:10.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Couple's villa"
+    }
+   },
+   {
+    "id": "m98",
+    "origin": "google_news",
+    "title": "Ce declarație de dragoste i-a făcut Antonia lui Alex Velea. Au împreună doi copii și una dintre cele mai admirate relații. „Cel mai bând”",
+    "url": "https://news.google.com/rss/articles/CBMihgJBVV95cUxQQURwbFpVU2ZkbzdCcU0yQUhpSFJ2aGJKSmd4M0RkQlJLWkVMaUFVQWl5XzJuYXNqYm5iRm9ZNGJyaUxla19ldHJOYzZBNEhzR0VQQUZZaFllRm8xSXhBLVl0RFQwMTVNUWR6MmhxUFlWWHF6VVpiUEQzUFlUWUlZeHZxOTBZYURuS1F0ejFac0dmWk1mSFEzUElhQ0NKMV9fNllRVTZFQzh3NE5uTHpMRVZuM2pRWjR4Q2dLUXVRVjJCZzUyOVp3UXIzd2lrQW1ScE5nb3lpVmFkRTkxVXI2RGRtZWdtVDJnQ08wbGFlVEpheFdMajZDRzFuWW5xZ2ZqQTUtOFpR?oc=5",
+    "publisher": "Libertatea",
+    "publishedAt": "2026-09-08T05:22:25.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Love declaration"
+    }
+   },
+   {
+    "id": "m99",
+    "origin": "google_news",
+    "title": "Antonia, Alex Velea, CTC și ONYX, printre artiștii care urcă duminică pe scenele NIBIRU",
+    "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOeHJOQ3djZXd4eGR1TDQ5NVpGSTlOajJZMXFoam5OZzFzYmRQakxDNjVJRDRVTFhHYy0yYmVfTnItY1NCd1VfMU0zNC1yWWxZV0F6bVoyX2pucFdocXlIU1ptZHlTQjlQa0VTc1VwaXZSdUFrX3VXcU5YS2hXcDZ3cGk5R01JQW05OFlzdjBEMXlPUEZSWmEzdXEtaElCSVFlQU9yMllCQjlqT1JyYWp5cFlnQWNMd095?oc=5",
+    "publisher": "FocusPress",
+    "publishedAt": "2026-08-23T07:00:00.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "ANTONIA",
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "NIBIRU festival lineup"
+    }
+   },
+   {
+    "id": "m100",
+    "origin": "google_news",
+    "title": "Galerie Foto: Alex Velea, despre relația pe care o are cu Maya, fiica Antoniei: „Încerc să fiu cât mai prezent în viața ei”",
+    "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxOYmR2UGtOS0xrcUd1RWFHMUJoQUF3eEZaeDVCc1dKV3Nmd2s5b3ZFZDc5YnRQcTdoSm1kUGNwdlZSUEVSYm1tZExRV3JGbGlORF9vZFV3YTZKam5vMXhPLTBwc1J6MmpKalZLb2I5UGxFQXZRUVZ5bTlObHZ5QmZzNDE5Q2ZFeFJhZldUdkMweWlNbTR3b3NqaWs3aF9zMjhFaUNyR3dDQ0NJR3V4dDNZdS1GRmRjZ3pQOWFhd2JPTlR5LUZuRGNOZDhlOG95OVd5Mm1jZ2dQeWpVazg4bllUa19wZDFqY0E4?oc=5",
+    "publisher": "ProFM.ro",
+    "publishedAt": "2026-08-17T15:38:19.000Z",
+    "locale": "ro-RO",
+    "match": {
+     "context": [
+      "Alex Velea"
+     ]
+    },
+    "ai": {
+     "relevant": true,
+     "stance": "positive",
+     "topic": "Alex and daughter Maya"
+    }
+   }
+  ],
+  "series": {
+   "attention": {
+    "source": "wikipedia_pageviews",
+    "article": "Antonia Iacobescu",
+    "lang": "ro",
+    "url": "https://ro.wikipedia.org/wiki/Antonia_Iacobescu",
+    "confirmed": true,
+    "points": [
+     {
+      "date": "2026-10-13",
+      "views": 36
+     },
+     {
+      "date": "2026-10-14",
+      "views": 34
+     },
+     {
+      "date": "2026-10-15",
+      "views": 36
+     },
+     {
+      "date": "2026-10-16",
+      "views": 37
+     },
+     {
+      "date": "2026-10-17",
+      "views": 51
+     },
+     {
+      "date": "2026-10-18",
+      "views": 45
+     },
+     {
+      "date": "2026-10-19",
+      "views": 55
+     },
+     {
+      "date": "2026-10-20",
+      "views": 47
+     },
+     {
+      "date": "2026-10-21",
+      "views": 42
+     },
+     {
+      "date": "2026-10-22",
+      "views": 50
+     },
+     {
+      "date": "2026-10-23",
+      "views": 57
+     },
+     {
+      "date": "2026-10-24",
+      "views": 55
+     },
+     {
+      "date": "2026-10-25",
+      "views": 69
+     },
+     {
+      "date": "2026-10-26",
+      "views": 33
+     },
+     {
+      "date": "2026-10-27",
+      "views": 46
+     },
+     {
+      "date": "2026-10-28",
+      "views": 36
+     },
+     {
+      "date": "2026-10-29",
+      "views": 51
+     },
+     {
+      "date": "2026-10-30",
+      "views": 55
+     },
+     {
+      "date": "2026-10-31",
+      "views": 58
+     },
+     {
+      "date": "2026-11-01",
+      "views": 42
+     },
+     {
+      "date": "2026-11-02",
+      "views": 66
+     },
+     {
+      "date": "2026-11-03",
+      "views": 66
+     },
+     {
+      "date": "2026-11-04",
+      "views": 59
+     },
+     {
+      "date": "2026-11-05",
+      "views": 36
+     },
+     {
+      "date": "2026-11-06",
+      "views": 51
+     },
+     {
+      "date": "2026-11-07",
+      "views": 39
+     },
+     {
+      "date": "2026-11-08",
+      "views": 48
+     },
+     {
+      "date": "2026-11-09",
+      "views": 35
+     },
+     {
+      "date": "2026-11-10",
+      "views": 38
+     },
+     {
+      "date": "2026-11-11",
+      "views": 40
+     },
+     {
+      "date": "2026-11-12",
+      "views": 42
+     },
+     {
+      "date": "2026-11-13",
+      "views": 79
+     },
+     {
+      "date": "2026-11-14",
+      "views": 52
+     },
+     {
+      "date": "2026-11-15",
+      "views": 47
+     },
+     {
+      "date": "2026-11-16",
+      "views": 44
+     },
+     {
+      "date": "2026-11-17",
+      "views": 42
+     },
+     {
+      "date": "2026-11-18",
+      "views": 29
+     },
+     {
+      "date": "2026-11-19",
+      "views": 45
+     },
+     {
+      "date": "2026-11-20",
+      "views": 175
+     },
+     {
+      "date": "2026-11-21",
+      "views": 166
+     },
+     {
+      "date": "2026-11-22",
+      "views": 51
+     },
+     {
+      "date": "2026-11-23",
+      "views": 44
+     },
+     {
+      "date": "2026-11-24",
+      "views": 48
+     },
+     {
+      "date": "2026-11-25",
+      "views": 46
+     },
+     {
+      "date": "2026-11-26",
+      "views": 38
+     },
+     {
+      "date": "2026-11-27",
+      "views": 55
+     },
+     {
+      "date": "2026-11-28",
+      "views": 37
+     },
+     {
+      "date": "2026-11-29",
+      "views": 41
+     },
+     {
+      "date": "2026-11-30",
+      "views": 34
+     },
+     {
+      "date": "2026-12-01",
+      "views": 41
+     },
+     {
+      "date": "2026-12-02",
+      "views": 36
+     },
+     {
+      "date": "2026-12-03",
+      "views": 26
+     },
+     {
+      "date": "2026-12-04",
+      "views": 43
+     },
+     {
+      "date": "2026-12-05",
+      "views": 74
+     },
+     {
+      "date": "2026-12-06",
+      "views": 50
+     },
+     {
+      "date": "2026-12-07",
+      "views": 49
+     },
+     {
+      "date": "2026-12-08",
+      "views": 47
+     },
+     {
+      "date": "2026-12-09",
+      "views": 41
+     },
+     {
+      "date": "2026-12-10",
+      "views": 49
+     },
+     {
+      "date": "2026-12-11",
+      "views": 45
+     },
+     {
+      "date": "2026-12-12",
+      "views": 97
+     }
+    ]
+   },
+   "coverage": {
+    "source": "google_news",
+    "filtered": true,
+    "capped": false,
+    "points": [
+     {
+      "week": "2026-10-12",
+      "count": 3
+     },
+     {
+      "week": "2026-10-19",
+      "count": 0
+     },
+     {
+      "week": "2026-10-26",
+      "count": 7
+     },
+     {
+      "week": "2026-11-02",
+      "count": 6
+     },
+     {
+      "week": "2026-11-09",
+      "count": 3
+     },
+     {
+      "week": "2026-11-16",
+      "count": 1
+     },
+     {
+      "week": "2026-11-23",
+      "count": 2
+     },
+     {
+      "week": "2026-11-30",
+      "count": 8
+     },
+     {
+      "week": "2026-12-07",
+      "count": 5
+     }
+    ]
+   },
+   "tone": null
+  },
+  "metrics": {
+   "attention7d": 378,
+   "attentionPrev7d": 295,
+   "coverage7d": 5,
+   "coveragePrev7d": 8,
+   "tone14d": null,
+   "tonePrev14d": null
+  },
+  "interpretation": {
+   "provider": "claude",
+   "model": "claude-sonnet-5-5",
+   "generatedAt": "2026-12-13T04:42:15.993Z",
+   "summary": "Coverage of Antonia is dominated by her relationship and family life with Alex Velea: the postponed wedding, their sons, and interviews about their couple dynamic. Other threads are a reported image deal, Fashion Week, and criticism of the \"Mamacita\" song by their sons. Many \"Antonia\" headlines are about other people.",
+   "signals": [
+    {
+     "id": "s1",
+     "title": "Attention rising while article coverage falls",
+     "category": "momentum",
+     "polarity": "neutral",
+     "interpretation": "Measured attention rose to 378 from 295 over the previous 7 days, while coverage fell to 9 from 13. Interest is growing on fewer articles, mostly relationship and personal-life stories.",
+     "relevance": "high",
+     "relevanceReason": "Measurements show attention up 28% week on week.",
+     "evidenceIds": [
+      "m1",
+      "m2",
+      "m21",
+      "m6"
+     ],
+     "action": "Use the attention window to place professional news (music, deals) before the personal-life stories fade.",
+     "priority": "now"
+    },
+    {
+     "id": "s2",
+     "title": "Reported 2M euro image deal",
+     "category": "strategic_opportunity",
+     "polarity": "opportunity",
+     "interpretation": "A PRO TV headline says she sold her image for over 2 million euro. This positions her as a commercial brand and is likely to draw other brand interest.",
+     "relevance": "high",
+     "relevanceReason": "Directly commercial, from a major outlet.",
+     "evidenceIds": [
+      "m21",
+      "m19"
+     ],
+     "action": "Confirm the facts with the team and prepare an approved statement and brand-partnership pitch deck.",
+     "priority": "now"
+    },
+    {
+     "id": "s3",
+     "title": "Criticism of the sons' 'Mamacita' song",
+     "category": "reputation_risk",
+     "polarity": "risk",
+     "interpretation": "A headline says the song by her and Alex Velea's sons drew online criticism and was picked up by another celebrity. Related headlines show earlier criticism of how the sons dress.",
+     "relevance": "high",
+     "relevanceReason": "Involves her children and could spill into her brand.",
+     "evidenceIds": [
+      "m6",
+      "m96"
+     ],
+     "action": "Agree a family stance on the children's public exposure and prepare a short reply if asked.",
+     "priority": "now"
+    },
+    {
+     "id": "s4",
+     "title": "Wedding postponed story",
+     "category": "public_discussion",
+     "polarity": "neutral",
+     "interpretation": "The postponed wedding is recurring in Kanal D and Libertatea (Dec and Sep). Together with the couple-life interviews it is the main storyline.",
+     "relevance": "high",
+     "relevanceReason": "Most repeated topic in relevant coverage.",
+     "evidenceIds": [
+      "m2",
+      "m92",
+      "m14",
+      "m18",
+      "m56",
+      "m61"
+     ],
+     "action": "Decide in advance what to share about the wedding and keep a consistent line across interviews.",
+     "priority": "soon"
+    },
+    {
+     "id": "s5",
+     "title": "Fashion and image content performs",
+     "category": "content_opportunity",
+     "polarity": "opportunity",
+     "interpretation": "Fashion Week runway, a high-like photo and the FHM shoot show strong appeal. Some body-shaming comments also appear.",
+     "relevance": "medium",
+     "relevanceReason": "Visual content draws attention, with some negative comments.",
+     "evidenceIds": [
+      "m85",
+      "m88",
+      "m89",
+      "m1",
+      "m23",
+      "m62"
+     ],
+     "action": "Plan a visual content series with fashion partners and moderate comments.",
+     "priority": "soon"
+    },
+    {
+     "id": "s6",
+     "title": "Music and TV projects are under-covered",
+     "category": "content_opportunity",
+     "polarity": "opportunity",
+     "interpretation": "Few headlines concern music; the Levitate collaboration, Masked Singer reveal and NIBIRU festival are the exceptions. Personal life overshadows her work.",
+     "relevance": "medium",
+     "relevanceReason": "As a Global Records artist, music visibility matters.",
+     "evidenceIds": [
+      "m22",
+      "m48",
+      "m99",
+      "m10"
+     ],
+     "action": "Coordinate with Global Records on a release or concert push to redirect the narrative.",
+     "priority": "soon"
+    },
+    {
+     "id": "s7",
+     "title": "Leaked-image headline and family-privacy topics",
+     "category": "reputation_risk",
+     "polarity": "risk",
+     "interpretation": "A tabloid headline claims uncensored nude images were made public. Another reveals her biological father. Both are sensitive and may recur.",
+     "relevance": "medium",
+     "relevanceReason": "Privacy-related tabloid items can escalate.",
+     "evidenceIds": [
+      "m43",
+      "m7"
+     ],
+     "action": "Have legal and PR check the origin of these items and prepare a takedown or response plan.",
+     "priority": "watch"
+    }
+   ],
+   "limitations": [
+    "Headline-only reading; article bodies were not read.",
+    "Tone measurements (14-day) are null, so no sentiment trend can be measured.",
+    "Many 'Antonia' headlines are about other people (Salanță, Alin Alexuc's fiancée, etc.), and a few ambiguous ones (m17, m26, m30) were excluded, so coverage may be undercounted.",
+    "Some Libertatea items share the same dates and may be archive items, so the dates may not reflect actual publication."
+   ]
+  },
+  "warnings": [
+   "Social platforms (TikTok, Instagram, X, Reddit) are not covered: no authorized API access is configured."
+  ]
+ }
+}

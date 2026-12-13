@@ -36,6 +36,7 @@ import { talentFromCreator } from "../pulse/talent";
 import type { CreatorOverview } from "./types";
 import { BriefPanel, BriefRow, Watchlist, useBrief } from "./BriefPanel";
 import GrowthStrategy from "./GrowthStrategy";
+import { artistOf, savedPulseFor } from "./globalRecords";
 
 export default function OverviewBody({
   o,
@@ -586,7 +587,12 @@ export default function OverviewBody({
         </>
       )}
       {section === "internet-pulse" &&
-        (brief ? (
+        (brief && savedPulseFor(artistOf(channels)) ? (
+          <InternetPulse
+            talent={talentFromCreator(o, channels, data)}
+            saved={savedPulseFor(artistOf(channels))}
+          />
+        ) : brief ? (
           <Watchlist b={brief} />
         ) : (
           <InternetPulse talent={talentFromCreator(o, channels, data)} />

@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { mmss } from "../components/states";
 import { audioOrigin } from "./strategy";
 import type { SandboxAnalysis } from "./types";
+import { DemoMedia } from "./StrategyVerdict";
 
 type Row = { label: string; a: string; b: string };
 const top = (xs: { point: string }[] | undefined, n = 2) =>
@@ -121,6 +122,7 @@ export default function StudioCompare({
           >
             <span className="bz-label">Variant {i ? "B" : "A"}</span>
             <strong>{x.source.name}</strong>
+            {x.demoMedia && <DemoMedia media={x.demoMedia} compact />}
             <span className="st-compare-score">
               {x.strategy!.verdict.aiScore}
               <small>/100 AI assessment</small>

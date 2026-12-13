@@ -1,0 +1,23 @@
+{
+  "note": "Golden-demo strategy for Antonia, written by the Buzz team. Strategic recommendations and hypotheses, not guaranteed outcomes. Overlays the prewritten briefing for artist ID antonia only.",
+  "artistId": "antonia",
+  "sections": {
+    "summary": {
+      "executiveSummary": "Antonia's established YouTube presence provides a strong foundation for catalogue activation. The next creative opportunity is to connect short-form visual content with recognizable music releases, using clearer song identification and measurable publishing experiments.",
+      "nextMove": "Test two release-teaser variants with different song-identification and call-to-action treatments before publishing."
+    },
+    "content-series": {
+      "seriesRecommendation": "Build a repeatable release-content sequence: visual hook, recognizable song excerpt, artist-led storytelling and a clear destination for discovering the full release."
+    },
+    "growth-strategy": {
+      "objective": "Turn attention into release discovery.",
+      "actions": [
+        { "title": "Build a repeatable release-content sequence", "detail": "Visual hook, recognizable song excerpt, artist-led storytelling and a clear destination for discovering the full release.", "priority": "high" },
+        { "title": "Test two release-teaser variants", "detail": "Compare different song-identification and call-to-action treatments before publishing. The saved Studio comparison is an AI assessment; validate it with a real audience experiment.", "priority": "high" },
+        { "title": "Reintroduce the Dududum collaboration", "detail": "Proposed campaign with florianrus: complementary artist-led clips, performance excerpts and coordinated release discovery. Not a scheduled collaboration.", "priority": "medium" }
+      ],
+      "successMetrics": "Seven-day views compared with comparable historical posts · likes per 1,000 views · comments per 1,000 views, where available · subscriber gains, when measurable · traffic to the full release, when measurable.",
+      "status": "hypothesis"
+    }
+  }
+}

@@ -4,6 +4,9 @@
 // collection date; null stays unavailable, never zero.
 import artistsFile from "../../data/global-records-artists.json";
 import briefsFile from "../../data/buzz-global-records-ai-briefs.json";
+import goldenFile from "../../data/demo-golden-antonia.json";
+import savedPulseFile from "../../data/demo-pulse-antonia.json";
+import type { PulseScan } from "../pulse/types";
 import type { Channel, CreatorOverview, Platform, Post } from "./types";
 import type { PublicSnapshot } from "./publicData";
 import { collectedOverview, collectedPosts } from "./publicData";
@@ -134,6 +137,33 @@ const artists = (artistsFile as unknown as { artists: RosterArtist[] }).artists;
 const briefs = (briefsFile as unknown as { artists: Record<string, Brief> })
   .artists;
 const byId = new Map(artists.map((a) => [a.id, a]));
+
+// Golden demo: Antonia's team-written strategy overlays her prewritten
+// briefing section by section (same artist ID only).
+{
+  const g = goldenFile as unknown as {
+    artistId: string;
+    sections: Record<string, Record<string, unknown>>;
+  };
+  const target = briefs[g.artistId];
+  if (target)
+    for (const [k, v] of Object.entries(g.sections)) {
+      const s = target.sections as unknown as Record<string, object>;
+      s[k] = { ...s[k], ...v };
+    }
+}
+
+/** A genuine saved Internet Pulse scan, replayed in DEMO (never re-run). */
+export function savedPulseFor(
+  artistId: string | null,
+): { savedAt: string; report: PulseScan } | null {
+  const f = savedPulseFile as unknown as {
+    artistId: string;
+    savedAt: string;
+    report: PulseScan;
+  };
+  return artistId === f.artistId ? f : null;
+}
 
 const num = (v: unknown) =>
   typeof v === "number" && Number.isFinite(v) ? v : null;

@@ -28,6 +28,7 @@ export interface CollectedPost {
   views: number | null;
   likes: number | null;
   comments: number | null;
+  commentsApprox?: number | null;
   durationSec: number | null;
   platform: "youtube";
   format: string;
@@ -193,6 +194,7 @@ export function collectedPosts(data: PublicSnapshot): Post[] {
     views: p.views ?? Number.NaN,
     likes: p.likes ?? Number.NaN,
     comments: p.comments ?? Number.NaN,
+    commentsApprox: p.commentsApprox ?? undefined,
     sentiment: { positive: 0, neutral: 0, negative: 0 },
     sentimentUnavailable: true,
     viewsTimeline: [],

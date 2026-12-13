@@ -35,6 +35,7 @@ import InternetPulse from "../pulse/InternetPulse";
 import { talentFromCreator } from "../pulse/talent";
 import type { CreatorOverview } from "./types";
 import { BriefPanel, BriefRow, Watchlist, useBrief } from "./BriefPanel";
+import GrowthStrategy from "./GrowthStrategy";
 
 export default function OverviewBody({
   o,
@@ -632,18 +633,16 @@ export default function OverviewBody({
       )}
       {section === "growth-strategy" && (
         <>
-          {brief && (
-            <BriefPanel title="Objective">
-              <p className="ns-editorial">
-                {brief["growth-strategy"].objective}
-              </p>
-              <BriefRow
-                label="Success metrics"
-                text={brief["growth-strategy"].successMetrics}
-              />
-              <BriefRow label="Status" text={brief["growth-strategy"].status} />
-            </BriefPanel>
-          )}
+          <GrowthStrategy
+            overview={o}
+            posts={posts}
+            channels={channels}
+            data={data}
+            brief={brief}
+            mode={mode}
+            range={range}
+            latest={latest}
+          />
           <div className="ns-two-columns">
             <Recommendations o={o} />
             <section>

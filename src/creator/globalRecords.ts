@@ -25,6 +25,18 @@ export interface Brief {
   id: string;
   name: string;
   dataStatus: string;
+  baseline?: {
+    subscribers?: number | null;
+    longVideoSampleCount?: number | null;
+    longVideoMedianViews?: number | null;
+    shortsSampleCount?: number | null;
+    shortsMedianViews?: number | null;
+    engagementSampleCount?: number | null;
+    medianLikeRatePct?: number | null;
+    medianCommentRatePct?: number | null;
+    anchorTitleExcerpt?: string | null;
+    anchorViewsRounded?: number | null;
+  };
   sections: {
     summary: {
       executiveSummary: string;
@@ -65,7 +77,18 @@ export interface Brief {
 }
 export type DemoSnapshot = PublicSnapshot & { brief: Brief | null };
 
-type Social = {
+export interface RosterFormatSummary {
+  posts_sampled?: number | null;
+  median_views?: number | null;
+  median_views_as_pct_of_subscribers?: number | null;
+  best_post?: {
+    title?: string;
+    url?: string;
+    views?: number | null;
+    times_median?: number | null;
+  };
+}
+interface Social {
   status?: string;
   url?: string | null;
   handle?: string | null;
@@ -73,6 +96,20 @@ type Social = {
   subscribers?: number | null;
   total_views?: number | null;
   public_uploads?: number | null;
+  long_videos?: RosterFormatSummary & {
+    oldest_sampled_age_days_approx?: number | null;
+  };
+  shorts?: RosterFormatSummary;
+  consistency?: {
+    days_since_last_post?: number | null;
+    long_videos_last_90_days?: number | null;
+    long_videos_last_90_days_is_minimum?: boolean;
+  };
+  engagement_latest_posts?: {
+    posts_sampled?: number | null;
+    median_like_rate_pct?: number | null;
+    median_comment_rate_pct?: number | null;
+  };
   latest_posts?: {
     format?: string;
     title: string;
@@ -81,9 +118,10 @@ type Social = {
     views?: number | null;
     likes?: number | null;
     comments?: number | null;
+    comments_approx?: number | null;
   }[];
-};
-type Artist = {
+}
+export interface RosterArtist {
   id: string;
   name: string;
   label_page?: string | null;
@@ -91,8 +129,8 @@ type Artist = {
   youtube?: Social;
   instagram?: Social;
   tiktok?: Social;
-};
-const artists = (artistsFile as unknown as { artists: Artist[] }).artists;
+}
+const artists = (artistsFile as unknown as { artists: RosterArtist[] }).artists;
 const briefs = (briefsFile as unknown as { artists: Record<string, Brief> })
   .artists;
 const byId = new Map(artists.map((a) => [a.id, a]));
@@ -106,6 +144,49 @@ const iso = (v?: string | null) =>
 export function artistOf(channels: Channel[]): string | null {
   const id = channels[0]?.id;
   return id?.startsWith(PREFIX) ? id.split(":")[1] : null;
+}
+
+function canonicalAccount(value: string) {
+  try {
+    return new URL(value).href.toLowerCase().replace(/\/$/, "");
+  } catch {
+    return value.replace(/^@/, "").toLowerCase();
+  }
+}
+
+/** Resolves the selected channels to a unique roster identity when possible. */
+export function artistIdForChannels(channels: Channel[]): string | null {
+  const demoId = artistOf(channels);
+  if (demoId && byId.has(demoId)) return demoId;
+  const selected = channels.filter((channel) => channel.platform === "youtube");
+  if (!selected.length) return null;
+  const matches = artists.filter((artist) => {
+    const rosterChannels = channelsFor(artist.id).filter(
+      (channel) => channel.platform === "youtube",
+    );
+    return selected.every((channel) =>
+      rosterChannels.some(
+        (rosterChannel) =>
+          canonicalAccount(channel.url) ===
+            canonicalAccount(rosterChannel.url) ||
+          canonicalAccount(channel.handle) ===
+            canonicalAccount(rosterChannel.handle),
+      ),
+    );
+  });
+  return matches.length === 1 ? matches[0].id : null;
+}
+
+export function rosterArtist(id: string | null): RosterArtist | null {
+  return id ? (byId.get(id) ?? null) : null;
+}
+
+export function briefingForArtist(id: string | null): Brief | null {
+  return id ? (briefs[id] ?? null) : null;
+}
+
+export function rosterArtists(): RosterArtist[] {
+  return artists;
 }
 
 export function channelsFor(artistId: string): Channel[] {
@@ -191,6 +272,7 @@ export function snapshot(artistId: string): DemoSnapshot {
           views: num(p.views),
           likes: num(p.likes),
           comments: num(p.comments),
+          commentsApprox: num(p.comments_approx),
           durationSec: null,
           platform: "youtube" as const,
           format: p.format === "short" ? "shorts" : "video",

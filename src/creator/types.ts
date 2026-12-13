@@ -152,6 +152,8 @@ export interface Post {
   views: number;
   likes: number;
   comments: number;
+  /** Approximate public comment count when an exact count was unavailable. */
+  commentsApprox?: number;
   /** Shares of comments, sum to 100. */
   sentiment: { positive: number; neutral: number; negative: number };
   /** No comment sample supported numerical sentiment. */

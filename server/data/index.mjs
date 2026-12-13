@@ -7,6 +7,67 @@ import { YouTube, count, duration } from "./youtube.mjs";
 const stable = (value) =>
   createHash("sha256").update(value).digest("hex").slice(0, 32);
 const stamp = () => new Date().toISOString();
+const profileText = (value, maxLength) =>
+  typeof value === "string" && value.trim()
+    ? value.trim().slice(0, maxLength)
+    : undefined;
+const profileList = (value, maxItems, maxLength) =>
+  (Array.isArray(value) ? value : typeof value === "string" ? [value] : [])
+    .map((item) => profileText(item, maxLength))
+    .filter(Boolean)
+    .filter((item, index, items) => items.indexOf(item) === index)
+    .slice(0, maxItems);
+function persistedProfile(raw = {}) {
+  const nested =
+    raw.profile && typeof raw.profile === "object" && !Array.isArray(raw.profile)
+      ? raw.profile
+      : {};
+  const pick = (...keys) => {
+    for (const key of keys) {
+      if (nested[key] != null) return nested[key];
+      if (raw[key] != null) return raw[key];
+    }
+    return undefined;
+  };
+  const rawLocale =
+    pick("locale") ??
+    (pick("language") && pick("country")
+      ? { language: pick("language"), country: pick("country") }
+      : undefined);
+  const language =
+    typeof rawLocale?.language === "string"
+      ? rawLocale.language.toLowerCase()
+      : "";
+  const country =
+    typeof rawLocale?.country === "string"
+      ? rawLocale.country.toUpperCase()
+      : "";
+  const rawWikipedia = pick("wikipedia");
+  const wikipedia = {
+    lang:
+      typeof rawWikipedia?.lang === "string"
+        ? rawWikipedia.lang.toLowerCase()
+        : "",
+    title: profileText(rawWikipedia?.title, 200),
+  };
+  return {
+    labelPage: profileText(pick("label_page", "labelPage"), 1000) ?? null,
+    spotifyUrl: profileText(pick("spotify_url", "spotifyUrl"), 1000) ?? null,
+    aliases: profileList(pick("aliases", "alternate_names"), 4, 120),
+    kind: profileText(pick("kind", "artist_type"), 60),
+    description: profileText(pick("description", "notes"), 600),
+    keywords: profileList(pick("keywords", "genres", "genre"), 8, 60),
+    excludeTerms: profileList(pick("excludeTerms", "exclude_terms"), 6, 60),
+    locale:
+      /^[a-z]{2,3}$/.test(language) && /^[A-Z]{2}$/.test(country)
+        ? { language, country }
+        : undefined,
+    wikipedia:
+      /^[a-z]{2,3}$/.test(wikipedia.lang) && wikipedia.title
+        ? wikipedia
+        : undefined,
+  };
+}
 const schema = `
 CREATE TABLE IF NOT EXISTS public_talents(id TEXT PRIMARY KEY, owner_id TEXT REFERENCES users, name TEXT NOT NULL, origin TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS public_accounts(id TEXT PRIMARY KEY, talent_id TEXT NOT NULL REFERENCES public_talents, platform TEXT NOT NULL, handle TEXT NOT NULL, url TEXT NOT NULL, external_id TEXT, uploads_id TEXT, payload TEXT, collected_at TEXT);
@@ -630,10 +691,7 @@ export class PublicData {
             id,
           );
           const p = r ? JSON.parse(r.payload) : {};
-          return {
-            labelPage: p.label_page ?? null,
-            spotifyUrl: p.spotify_url ?? null,
-          };
+          return persistedProfile(p);
         })(),
       },
       period: days,

@@ -144,12 +144,12 @@ export function OverviewSidebar({ section }: { section: string }) {
           <svg viewBox="0 0 42 100" aria-hidden="true">
             <motion.path
               d="M0 0 C0 25 8 25 8 50 C8 75 0 75 0 100 L42 100 L42 0 Z"
-              animate={{
-                d:
-                  hover && !reduced
-                    ? "M0 0 C0 20 18 27 18 50 C18 73 0 80 0 100 L42 100 L42 0 Z"
-                    : "M0 0 C0 25 8 25 8 50 C8 75 0 75 0 100 L42 100 L42 0 Z",
-              }}
+              animate={{ opacity: hover && !reduced ? 0 : 1 }}
+              transition={spring}
+            />
+            <motion.path
+              d="M0 0 C0 20 18 27 18 50 C18 73 0 80 0 100 L42 100 L42 0 Z"
+              animate={{ opacity: hover && !reduced ? 1 : 0 }}
               transition={spring}
             />
           </svg>

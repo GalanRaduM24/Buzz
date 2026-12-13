@@ -42,7 +42,17 @@ export interface PublicSnapshot {
     id: string;
     name: string;
     origin: string;
-    profile?: { labelPage: string | null; spotifyUrl: string | null };
+    profile?: {
+      labelPage: string | null;
+      spotifyUrl: string | null;
+      aliases?: string[];
+      kind?: string;
+      description?: string;
+      keywords?: string[];
+      excludeTerms?: string[];
+      locale?: { language: string; country: string };
+      wikipedia?: { lang: string; title: string };
+    };
   };
   accounts: CollectedAccount[];
   posts: CollectedPost[];

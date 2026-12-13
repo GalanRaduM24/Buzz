@@ -23,7 +23,8 @@ import {
 } from "./Analytics";
 import { Unavailable } from "./NightShell";
 import DataStatus from "./DataStatus";
-import Pulse from "./Pulse";
+import InternetPulse from "../pulse/InternetPulse";
+import { talentFromCreator } from "../pulse/talent";
 import type { CreatorOverview } from "./types";
 
 export default function OverviewBody({
@@ -362,7 +363,9 @@ export default function OverviewBody({
           </div>
         </>
       )}
-      {section === "internet-pulse" && <Pulse o={o} />}
+      {section === "internet-pulse" && (
+        <InternetPulse talent={talentFromCreator(o, channels, data)} />
+      )}
       {section === "benchmarking" && (
         <>
           <div className="ns-two-columns">

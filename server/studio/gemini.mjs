@@ -125,7 +125,7 @@ export class GeminiStudio {
       );
     }
     const parsed = validate(schema, json);
-    if (!parsed.success) logIssues("gemini", parsed.error.issues);
+    if (!parsed.success) logIssues("gemini", parsed.error.issues, json);
     if (!parsed.success)
       throw new LiveError(
         502,

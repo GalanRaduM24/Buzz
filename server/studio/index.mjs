@@ -22,6 +22,12 @@ const commentReport = z.object({
     )
     .max(12),
 });
+const creatorTool = z.object({
+  status: creatorReport.shape.status,
+  ...creatorReport.shape.overview.shape,
+  posts: creatorReport.shape.posts,
+});
+
 export class Studio {
   constructor(env = process.env) {
     const config = settings(env);
@@ -168,7 +174,17 @@ export class Studio {
         .join("|");
     return this.cached(
       key,
-      () => this.generate(creatorTask(channels, collected), creatorReport),
+      async () => {
+        // Providers fill a flat report (the nested overview object made Claude
+        // close it early and spill its fields to the root); rebuild and
+        // return the unchanged application contract.
+        const { status, posts, meta, ...overview } = await this.generate(
+          creatorTask(channels, collected),
+          creatorTool,
+        );
+        // Every field was validated by creatorTool, which mirrors creatorReport.
+        return { status, overview, posts, meta };
+      },
       refresh,
     );
   }
@@ -192,6 +208,7 @@ export class Studio {
       // Claude never receives the image here, so it must not stand in for it.
       fallback: !image,
       image,
+      strict: true,
       research: !image && input.channels.length > 0,
     });
   }
@@ -205,6 +222,7 @@ export class Studio {
     return this.generate(strategyTask(input), strategyReport, {
       provider,
       research: false,
+      strict: true,
     });
   }
   async content(input) {

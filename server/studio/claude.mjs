@@ -34,7 +34,11 @@ export class ClaudeStudio {
       : null;
   }
 
-  async run(task, schema, { research = true, correct = true } = {}) {
+  async run(
+    task,
+    schema,
+    { research = true, correct = true, strict = false } = {},
+  ) {
     const signal = AbortSignal.timeout(this.timeoutMs);
     if (!this.client)
       throw new LiveError(
@@ -53,6 +57,9 @@ export class ClaudeStudio {
         name: "submit_report",
         description:
           "Submit the final report. Call it exactly once, after the research, with every field filled.",
+        // Strict where the API can compile the schema (the Overview report
+        // is too large for strict grammar); zod validates either way.
+        ...(strict ? { strict: true } : {}),
         input_schema: jsonSchema(schema),
       },
     ];
@@ -119,7 +126,7 @@ export class ClaudeStudio {
       if (call) {
         const parsed = validate(schema, call.input);
         if (parsed.success) return { data: parsed.data, model: message.model };
-        logIssues("claude", parsed.error.issues);
+        logIssues("claude", parsed.error.issues, call.input);
         // The schema is too large for strict tools, so validate here and let
         // Claude fix the specific fields once, unless a fallback provider
         // will take the second attempt instead.

@@ -93,7 +93,16 @@ export function validate(schema, input) {
   return parsed;
 }
 /** Logs which fields failed validation (paths and types only, never content). */
-export function logIssues(provider, issues) {
+export function logIssues(provider, issues, raw) {
+  // Opt-in local capture of the rejected output for diagnosis (never on by default).
+  if (process.env.STUDIO_CAPTURE_DIR && raw !== undefined)
+    import("node:fs").then(({ mkdirSync, writeFileSync }) => {
+      mkdirSync(process.env.STUDIO_CAPTURE_DIR, { recursive: true });
+      writeFileSync(
+        `${process.env.STUDIO_CAPTURE_DIR}/${provider}-${Date.now()}.json`,
+        JSON.stringify(raw, null, 1),
+      );
+    });
   console.error(
     `[studio] ${provider} output failed validation: ${issues
       .slice(0, 12)

@@ -14,7 +14,7 @@ import type {
   ViewsPoint,
 } from "./types";
 import type { CreatorAdapter, OnProgress, SandboxInput } from "./adapters";
-import { ApiError, request } from "../live/http";
+import { ApiError, request, accountScope } from "../live/http";
 import { youTubeId } from "../components/media";
 
 // ---- server contract (server/studio/schema.mjs) -----------------------------
@@ -386,10 +386,12 @@ function creatorReport(
   signal?: AbortSignal,
   refresh = false,
 ) {
-  const key = channels
-    .map((c) => `${c.platform}:${c.handle.toLowerCase()}`)
-    .sort()
-    .join("|");
+  const key =
+    `${accountScope()}:` +
+    channels
+      .map((c) => `${c.platform}:${c.handle.toLowerCase()}`)
+      .sort()
+      .join("|");
   let entry = reports.get(key);
   if (entry?.done && (refresh || Date.now() - entry.at > 30 * 60_000)) {
     reports.delete(key);

@@ -27,7 +27,6 @@ import type {
   ChannelSizeTier,
   CatalogueConnection,
   FormatEvidence,
-  NewPartnershipKind,
 } from "./growthIntelligence";
 import "./growthIntelligence.css";
 
@@ -53,18 +52,6 @@ function tierDescription(tier: ChannelSizeTier) {
   return tier === "Unknown"
     ? "Subscriber count unavailable"
     : "Illustrative YouTube channel-size tier · not a popularity ranking";
-}
-
-function evidenceForFormat(formats: FormatEvidence[]) {
-  const rows = formats
-    .filter((format) => format.medianViews !== null)
-    .map(
-      (format) =>
-        `${formatLabel(format.format)} median ${compact(format.medianViews!)} views (n=${format.sampleSize})`,
-    );
-  return rows.length
-    ? rows.join(" · ")
-    : "No format-labelled YouTube posts with known views in this selection.";
 }
 
 function engagementEvidence(formats: FormatEvidence[]) {
@@ -439,10 +426,6 @@ function GrowthOpportunities({
   profile: RosterArtist | null;
   historical: boolean;
 }) {
-  const objective =
-    profile?.id === "antonia"
-      ? "Turn attention into release discovery."
-      : (brief?.["growth-strategy"].objective ?? scaleGuidance(tier));
   const firstActionTitle = brief?.["growth-strategy"].actions[0]?.title;
   const action = firstActionTitle
     ? `${firstActionTitle} against ${overview.name}’s own baseline, comparing matched formats at a consistent post age.`

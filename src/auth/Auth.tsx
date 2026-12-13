@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -60,6 +60,7 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
   }
   const notify = useToast();
   const isDev = import.meta.env.DEV;
+  const reducedMotion = useReducedMotion();
   const title =
     (
       {
@@ -169,7 +170,9 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
           <motion.div
             className="auth-form-content"
             key={mode}
-            initial={{ opacity: 0, x: 24, filter: "blur(3px)" }}
+            initial={
+              reducedMotion ? false : { opacity: 0, x: 24, filter: "blur(3px)" }
+            }
             animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
             exit={{ opacity: 0, x: -18 }}
             transition={spring}
@@ -398,12 +401,12 @@ export default function Auth({ mode = "welcome" }: { mode?: string }) {
                 </p>
               </form>
             )}
-            {isDev && (
+            {(isDev || dataMode === "demo") && (
               <div className="demo-entries">
                 <div className="eyebrow">
                   {dataMode === "live"
                     ? "LIVE / AUTHENTICATED CREATOR ACCESS"
-                    : "DEVELOPMENT ONLY / NO REAL AUTHENTICATION"}
+                    : "DEMO / HISTORICAL & SAVED DATA"}
                 </div>
                 <div className="row">
                   <Button onClick={() => demo()}>

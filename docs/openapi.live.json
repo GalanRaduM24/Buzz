@@ -78,6 +78,1391 @@
         }
       }
     },
+    "/studio/creator": {
+      "post": {
+        "summary": "Run authenticated creator intelligence",
+        "x-role": "creator",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "channels": {
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "platform": {
+                          "type": "string",
+                          "enum": [
+                            "youtube",
+                            "instagram",
+                            "tiktok",
+                            "x",
+                            "twitch",
+                            "facebook"
+                          ]
+                        },
+                        "handle": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 300
+                        }
+                      },
+                      "required": [
+                        "platform",
+                        "handle",
+                        "url"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "channels"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "mode",
+                    "data"
+                  ],
+                  "properties": {
+                    "mode": {
+                      "const": "live"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ok",
+                            "insufficient_data"
+                          ]
+                        },
+                        "overview": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "role": {
+                              "type": "string",
+                              "description": "Short noun phrase, e.g. 'Romanian influencer and entrepreneur'."
+                            },
+                            "asOf": {
+                              "type": "string",
+                              "description": "Date of the research, e.g. '12 Dec 2026'."
+                            },
+                            "channels": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "platform": {
+                                    "type": "string",
+                                    "enum": [
+                                      "youtube",
+                                      "instagram",
+                                      "tiktok",
+                                      "x",
+                                      "twitch",
+                                      "facebook"
+                                    ]
+                                  },
+                                  "handle": {
+                                    "type": "string"
+                                  },
+                                  "followers": {
+                                    "description": "Latest public follower/subscriber count. null when not found.",
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "source": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "platform",
+                                  "handle",
+                                  "followers",
+                                  "source"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "mainAudience": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "observed",
+                                      "estimate",
+                                      "hypothesis"
+                                    ]
+                                  },
+                                  "share": {
+                                    "description": "Audience percentage only when a source or a concrete sample supports it. Otherwise null; do not guess.",
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "growth": {
+                                    "description": "Growth over 90 days only when comparable dated evidence supports it; otherwise null.",
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "detail": {
+                                    "type": "string",
+                                    "description": "One sentence with the concrete evidence."
+                                  },
+                                  "platforms": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "enum": [
+                                        "youtube",
+                                        "instagram",
+                                        "tiktok",
+                                        "x",
+                                        "twitch",
+                                        "facebook"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "kind",
+                                  "share",
+                                  "growth",
+                                  "detail",
+                                  "platforms"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "Exactly the top 3 audience segments."
+                            },
+                            "emergingAudience": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "observed",
+                                      "estimate",
+                                      "hypothesis"
+                                    ]
+                                  },
+                                  "share": {
+                                    "description": "Audience percentage only when a source or a concrete sample supports it. Otherwise null; do not guess.",
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "growth": {
+                                    "description": "Growth over 90 days only when comparable dated evidence supports it; otherwise null.",
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "detail": {
+                                    "type": "string",
+                                    "description": "One sentence with the concrete evidence."
+                                  },
+                                  "platforms": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "enum": [
+                                        "youtube",
+                                        "instagram",
+                                        "tiktok",
+                                        "x",
+                                        "twitch",
+                                        "facebook"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "kind",
+                                  "share",
+                                  "growth",
+                                  "detail",
+                                  "platforms"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "Exactly 2 segments with the highest growth potential."
+                            },
+                            "discussions": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "summary": {
+                                    "type": "string"
+                                  },
+                                  "sentiment": {
+                                    "type": "string",
+                                    "enum": [
+                                      "positive",
+                                      "mixed",
+                                      "negative"
+                                    ]
+                                  },
+                                  "sources": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "description": "Publisher names."
+                                  },
+                                  "link": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "label": {
+                                            "type": "string"
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri"
+                                          }
+                                        },
+                                        "required": [
+                                          "label",
+                                          "url"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "The best URL to read this discussion."
+                                  }
+                                },
+                                "required": [
+                                  "title",
+                                  "summary",
+                                  "sentiment",
+                                  "sources",
+                                  "link"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "At most 5, the most important recent conversations about the creator."
+                            },
+                            "views": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "month": {
+                                    "type": "string",
+                                    "description": "Three-letter month, e.g. 'Jun'."
+                                  },
+                                  "platform": {
+                                    "type": "string",
+                                    "enum": [
+                                      "youtube",
+                                      "instagram",
+                                      "tiktok",
+                                      "x",
+                                      "twitch",
+                                      "facebook"
+                                    ]
+                                  },
+                                  "views": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "month",
+                                  "platform",
+                                  "views"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "Monthly views for the last 6 months, only from a cited source (e.g. vidIQ, Social Blade). Empty when not found."
+                            },
+                            "viewsNote": {
+                              "type": "string",
+                              "description": "Where the view numbers come from, or why they are missing."
+                            },
+                            "reactions": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "month": {
+                                    "type": "string"
+                                  },
+                                  "positive": {
+                                    "type": "number"
+                                  },
+                                  "mixed": {
+                                    "type": "number"
+                                  },
+                                  "negative": {
+                                    "type": "number"
+                                  },
+                                  "event": {
+                                    "description": "The public event that drove the tone that month.",
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "month",
+                                  "positive",
+                                  "mixed",
+                                  "negative",
+                                  "event"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "Tone of comments and coverage for the same 6 months; each row sums to 100."
+                            },
+                            "reactionsNote": {
+                              "type": "string"
+                            },
+                            "conclusion": {
+                              "type": "string",
+                              "description": "At most two sentences."
+                            },
+                            "tips": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "detail": {
+                                    "type": "string"
+                                  },
+                                  "priority": {
+                                    "type": "string",
+                                    "enum": [
+                                      "high",
+                                      "medium",
+                                      "low"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "title",
+                                  "detail",
+                                  "priority"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "3 to 5 concrete improvements."
+                            },
+                            "sources": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                  }
+                                },
+                                "required": [
+                                  "label",
+                                  "url"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "Every source used, max 12."
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "role",
+                            "asOf",
+                            "channels",
+                            "mainAudience",
+                            "emergingAudience",
+                            "discussions",
+                            "views",
+                            "viewsNote",
+                            "reactions",
+                            "reactionsNote",
+                            "conclusion",
+                            "tips",
+                            "sources"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "posts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "platform": {
+                                "type": "string",
+                                "enum": [
+                                  "youtube",
+                                  "instagram",
+                                  "tiktok",
+                                  "x",
+                                  "twitch",
+                                  "facebook"
+                                ]
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "publishedAt": {
+                                "type": "string",
+                                "description": "ISO date (YYYY-MM-DD)."
+                              },
+                              "durationSec": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "views": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "likes": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "comments": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "sentiment": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "positive": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 100
+                                      },
+                                      "neutral": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 100
+                                      },
+                                      "negative": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 100
+                                      }
+                                    },
+                                    "required": [
+                                      "positive",
+                                      "neutral",
+                                      "negative"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Comment sentiment percentages only when a concrete comment sample supports them; otherwise null."
+                              },
+                              "summary": {
+                                "type": "string",
+                                "description": "How the post is going and how it is perceived."
+                              },
+                              "keyMoments": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "time": {
+                                      "type": "string"
+                                    },
+                                    "note": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "time",
+                                    "note"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "themes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "label": {
+                                      "type": "string"
+                                    },
+                                    "share": {
+                                      "anyOf": [
+                                        {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 100
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "Share only when counted in a concrete sample; otherwise null."
+                                    },
+                                    "sentiment": {
+                                      "type": "string",
+                                      "enum": [
+                                        "positive",
+                                        "mixed",
+                                        "negative"
+                                      ]
+                                    },
+                                    "example": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "label",
+                                    "share",
+                                    "sentiment",
+                                    "example"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "Common ideas in the comments or coverage. example is a short paraphrase, not an invented quote."
+                              },
+                              "flag": {
+                                "description": "A worrying pattern, e.g. a group feeling offended. null if none.",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "rising",
+                                  "ok",
+                                  "watch",
+                                  "alert"
+                                ]
+                              },
+                              "headline": {
+                                "type": "string",
+                                "description": "The advice in one line."
+                              },
+                              "advice": {
+                                "type": "string",
+                                "description": "What to do now: continue, follow up fast, respond, or delete and apologise, with why."
+                              }
+                            },
+                            "required": [
+                              "platform",
+                              "title",
+                              "url",
+                              "publishedAt",
+                              "durationSec",
+                              "views",
+                              "likes",
+                              "comments",
+                              "sentiment",
+                              "summary",
+                              "keyMoments",
+                              "themes",
+                              "flag",
+                              "status",
+                              "headline",
+                              "advice"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "The most recent real posts found across the channels, newest first, max 8."
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "overview",
+                        "posts"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Live API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/studio/hitlab": {
+      "post": {
+        "summary": "Run authenticated hitlab intelligence",
+        "x-role": "creator",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "maxLength": 14680064,
+                    "pattern": "^data:image\\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$"
+                  },
+                  "link": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "format": "uri"
+                  },
+                  "title": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "objective": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 3000
+                  },
+                  "context": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 3000
+                  },
+                  "channels": {
+                    "default": [],
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "platform": {
+                          "type": "string",
+                          "enum": [
+                            "youtube",
+                            "instagram",
+                            "tiktok",
+                            "x",
+                            "twitch",
+                            "facebook"
+                          ]
+                        },
+                        "handle": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 300
+                        }
+                      },
+                      "required": [
+                        "platform",
+                        "handle",
+                        "url"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "mode",
+                    "data"
+                  ],
+                  "properties": {
+                    "mode": {
+                      "const": "live"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "score": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Estimated creative readiness, 0-100: 75+ publish (or film) it, 60-74 fix first, below 60 hold."
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "hook": {
+                          "type": "object",
+                          "properties": {
+                            "verdict": {
+                              "type": "string"
+                            },
+                            "detail": {
+                              "type": "string"
+                            },
+                            "confidence": {
+                              "type": "string",
+                              "enum": [
+                                "low",
+                                "medium",
+                                "high"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "verdict",
+                            "detail",
+                            "confidence"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "observations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "hook",
+                                  "retention-risk",
+                                  "strong-moment",
+                                  "hotspot",
+                                  "mismatch"
+                                ]
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "detail": {
+                                "type": "string"
+                              },
+                              "confidence": {
+                                "type": "string",
+                                "enum": [
+                                  "low",
+                                  "medium",
+                                  "high"
+                                ]
+                              },
+                              "startSec": {
+                                "description": "Only when the timestamp is known from the page (chapters, description).",
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "uncertainty": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "title",
+                              "detail",
+                              "confidence",
+                              "startSec",
+                              "uncertainty"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "audience": {
+                          "type": "object",
+                          "properties": {
+                            "existing": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "segment": {
+                                    "type": "string"
+                                  },
+                                  "fit": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 100
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "Estimated fit only when defensible from supplied audience evidence; otherwise null."
+                                  },
+                                  "note": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "segment",
+                                  "fit",
+                                  "note"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "expansion": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "segment": {
+                                    "type": "string"
+                                  },
+                                  "rationale": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "segment",
+                                  "rationale"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "mismatch": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "segment": {
+                                    "type": "string"
+                                  },
+                                  "rationale": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "segment",
+                                  "rationale"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "existing",
+                            "expansion",
+                            "mismatch"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "competitive": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "note": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "note",
+                              "url"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "recommendations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "priority": {
+                                "type": "string",
+                                "enum": [
+                                  "high",
+                                  "medium",
+                                  "low"
+                                ]
+                              },
+                              "action": {
+                                "type": "string"
+                              },
+                              "rationale": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "priority",
+                              "action",
+                              "rationale"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "humanTestingQuestions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "limitations": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "score",
+                        "summary",
+                        "hook",
+                        "observations",
+                        "audience",
+                        "competitive",
+                        "recommendations",
+                        "humanTestingQuestions",
+                        "limitations"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Live API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/studio/pulse": {
+      "post": {
+        "summary": "Run authenticated pulse intelligence",
+        "x-role": "creator",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 300
+                  },
+                  "channels": {
+                    "default": [],
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "platform": {
+                          "type": "string",
+                          "enum": [
+                            "youtube",
+                            "instagram",
+                            "tiktok",
+                            "x",
+                            "twitch",
+                            "facebook"
+                          ]
+                        },
+                        "handle": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 300
+                        }
+                      },
+                      "required": [
+                        "platform",
+                        "handle",
+                        "url"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "query"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "mode",
+                    "data"
+                  ],
+                  "properties": {
+                    "mode": {
+                      "const": "live"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "story": {
+                          "type": "object",
+                          "properties": {
+                            "headline": {
+                              "type": "string"
+                            },
+                            "dek": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "headline",
+                            "dek"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "conclusion": {
+                          "type": "string"
+                        },
+                        "reaction": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "summary": {
+                                  "type": "string"
+                                },
+                                "positive": {
+                                  "type": "number"
+                                },
+                                "neutral": {
+                                  "type": "number"
+                                },
+                                "negative": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "summary",
+                                "positive",
+                                "neutral",
+                                "negative"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "observations": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "narratives": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "summary": {
+                                "type": "string"
+                              },
+                              "share": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "evidence": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "source": {
+                                      "type": "string"
+                                    },
+                                    "url": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "format": "uri"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "excerpt": {
+                                      "type": "string"
+                                    },
+                                    "at": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "source",
+                                    "url",
+                                    "excerpt",
+                                    "at"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "summary",
+                              "share",
+                              "evidence"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "momentum": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "number"
+                              },
+                              "previous": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "value",
+                              "previous"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "signals": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string"
+                              },
+                              "direction": {
+                                "type": "string",
+                                "enum": [
+                                  "up",
+                                  "down",
+                                  "flat"
+                                ]
+                              },
+                              "strength": {
+                                "type": "string",
+                                "enum": [
+                                  "low",
+                                  "medium",
+                                  "high"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "direction",
+                              "strength"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "opportunities": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "risks": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "recommendations": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "story",
+                        "conclusion",
+                        "reaction",
+                        "observations",
+                        "narratives",
+                        "momentum",
+                        "signals",
+                        "opportunities",
+                        "risks",
+                        "recommendations"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Live API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/session": {
       "get": {
         "summary": "Read the current live session",

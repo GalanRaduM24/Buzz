@@ -1,4 +1,4 @@
-import { request } from "../live/http";
+import { request, accountScope } from "../live/http";
 import type { Channel, CreatorOverview, Post } from "./types";
 import { readFilters, rangeDays } from "./workspace";
 import { overviewFrom } from "./studio";
@@ -90,7 +90,7 @@ export function collect(
     days: rangeDays(readFilters().range),
     ...options,
   };
-  const key = JSON.stringify(body);
+  const key = `${accountScope()}:` + JSON.stringify(body);
   let work = pending.get(key);
   if (!work) {
     work = request<PublicSnapshot>("/data/creator", { body }).finally(() =>

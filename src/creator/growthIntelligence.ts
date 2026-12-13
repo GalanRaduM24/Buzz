@@ -124,7 +124,6 @@ function postEvidence(
 }
 
 function snapshotEvidence(
-  format: GrowthFormat,
   source: RosterFormatSummary | undefined,
   subscribers: number | null,
 ): Partial<FormatEvidence> {
@@ -159,7 +158,6 @@ export function formatEvidence(
     const current = postEvidence(posts, format, subscribers);
     if (!useHistoricalRoster) return current;
     const historical = snapshotEvidence(
-      format,
       format === "shorts" ? youtube?.shorts : youtube?.long_videos,
       subscribers,
     );

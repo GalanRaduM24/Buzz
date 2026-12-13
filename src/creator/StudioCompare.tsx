@@ -100,9 +100,9 @@ export default function StudioCompare({
   return (
     <motion.section
       className="bz-todo st-compare"
-      initial={{ opacity: 0, y: reduced ? 0 : 14 }}
+      initial={reduced ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45 }}
+      transition={{ duration: reduced ? 0 : 0.45 }}
       aria-label="Variant comparison"
     >
       <div className="st-compare-head">

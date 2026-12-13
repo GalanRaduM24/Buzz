@@ -40,7 +40,6 @@ function readSession(): Session | null {
         ? JSON.parse(live)
         : null;
     }
-    if (!import.meta.env.DEV) return null;
     const raw = sessionStorage.getItem("hitlab-demo-session");
     return raw ? JSON.parse(raw) : null;
   } catch {
@@ -103,8 +102,8 @@ export const useResearch = create<State>((set, get) => ({
   rewards: rewardSnapshots.initial,
   voucher: false,
   startDemo: (role, onboarded = true, email = "demo@hitlab.local") => {
-    if (!import.meta.env.DEV)
-      throw new Error("Demo sessions are disabled in production.");
+    if (useMode.getState().mode !== "demo")
+      throw new Error("Switch to DEMO before creating a demonstration session.");
     const session: Session = {
       id: crypto.randomUUID(),
       email,

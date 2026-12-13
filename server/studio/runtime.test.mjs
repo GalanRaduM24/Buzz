@@ -235,3 +235,50 @@ test("creator reports allow unknown sample metrics and reject impossible percent
   data.posts[0].sentiment = { positive: 200, neutral: 0, negative: 0 };
   assert.equal(creatorReport.safeParse(data).success, false);
 });
+
+
+test("primary and secondary success carry accurate provenance; permanent errors do not fall back", async () => {
+  const s = new Studio(env); let primary = 0, secondary = 0;
+  s.claude.run = async () => { primary++; return { data: { summary: "primary" }, model: "primary-model" }; };
+  s.gemini.run = async () => { secondary++; return { data: { summary: "secondary" }, model: "secondary-model" }; };
+  const first = await s.generate("task", z.object({ summary: z.string() }));
+  assert.equal(first.meta.provider, "claude"); assert.equal(secondary, 0);
+  s.claude.run = async () => { primary++; throw new LiveError(503, "LLM_NETWORK", "Unavailable"); };
+  const fallback = await s.generate("task", z.object({ summary: z.string() }));
+  assert.equal(fallback.summary, "secondary"); assert.equal(fallback.meta.provider, "gemini");
+  assert.equal(fallback.meta.model, "secondary-model"); assert.equal(fallback.meta.fallback.from, "claude");
+  assert.equal(primary, 2); assert.equal(secondary, 1);
+  s.claude.run = async () => { throw new LiveError(422, "LLM_INVALID_REQUEST", "Bad input"); };
+  await assert.rejects(() => s.generate("task", z.object({})), e => e.code === "LLM_INVALID_REQUEST");
+  assert.equal(secondary, 1);
+});
+test("both failed providers produce an explicit failure, never invented success", async () => {
+  const s = new Studio(env); let calls = 0;
+  s.claude.run = s.gemini.run = async () => { calls++; throw new LiveError(502, "LLM_INVALID_OUTPUT", "Invalid structured output"); };
+  await assert.rejects(() => s.generate("task", z.object({})), e => e.code === "LLM_ALL_PROVIDERS_FAILED" && e.details.attempts.length === 2);
+  assert.equal(calls, 2);
+});
+test("image failure cannot fall back to a text provider that did not see the media", async () => {
+  const s = new Studio(env); let text = 0;
+  s.gemini.run = async () => { throw new LiveError(503, "LLM_NETWORK", "Unavailable"); };
+  s.claude.run = async () => { text++; return { data: {}, model: "text" }; };
+  await assert.rejects(() => s.hitlab({ image: "data:image/png;base64,YWJj", title: "Image", context: "Test", channels }), e => e.code === "LLM_NETWORK");
+  assert.equal(text, 0);
+});
+test("overload retries once, within the deadline, then fails", async () => {
+  let calls = 0;
+  await assert.rejects(() => boundedCall(async () => { calls++; throw { status: 503 }; }, AbortSignal.timeout(2000)));
+  assert.equal(calls, 2);
+});
+
+
+test("shared public talent creator caches remain isolated by authenticated account context", async () => {
+  const s = new Studio(env); let calls = 0;
+  s.claude.run = async () => { calls++; return { data: { status: "ok", posts: [], marker: calls }, model: "test" }; };
+  const collected = accountId => ({ accountId, talent: { id: "shared-public-talent", name: "Artist" }, accounts: [], posts: [], history: [] });
+  const a = await s.creator({ channels, collected: collected("a") });
+  const cachedA = await s.creator({ channels, collected: collected("a") });
+  const b = await s.creator({ channels, collected: collected("b") });
+  assert.equal(calls, 2); assert.deepEqual(a, cachedA);
+  assert.notEqual(a.overview.marker, b.overview.marker);
+});

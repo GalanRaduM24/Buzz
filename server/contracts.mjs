@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { input as studioInput, creatorReport, hitlabReport, pulseReport } from "./studio/schema.mjs";
 
 export const id = z.string().min(1).max(100);
 const text = (max = 2000) => z.string().trim().min(1).max(max);
@@ -149,6 +150,8 @@ function route(method, path, summary, role, response, request, status = 200, ext
 route("get", "/health", "Read service and Gemini configuration health", "public", z.object({
   status: z.literal("ok"), gemini: z.enum(["configured", "unconfigured"]), models: z.array(id),
 }));
+for (const [name, response] of [["creator", creatorReport], ["hitlab", hitlabReport], ["pulse", pulseReport]])
+  route("post", `/studio/${name}`, `Run authenticated ${name} intelligence`, "creator", response, studioInput[name]);
 route("get", "/session", "Read the current live session", "any", z.object({ id, displayName: text(200), role: z.enum(["creator", "tester"]), seeded: z.boolean() }));
 for (const [prefix, kind] of [["creators", "creator"], ["content", "content"], ["hitlab", "hitlab"]]) {
   route("post", `/${prefix}/analyze`, `Queue ${kind} intelligence`, "creator", job, intelligence[kind], 202);

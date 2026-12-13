@@ -1123,7 +1123,7 @@ export default function Buzz() {
             className="ns-running"
             role="status"
             aria-live="polite"
-            initial={{ opacity: 0, y: 10 }}
+            initial={reducedMotion() ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
           >
             <div className="ns-running-heading">
@@ -1262,7 +1262,11 @@ export default function Buzz() {
             open && (
               <motion.div
                 key={open.id}
-                initial={{ opacity: 0, y: 16, filter: "blur(5px)" }}
+                initial={
+                  reducedMotion()
+                    ? false
+                    : { opacity: 0, y: 16, filter: "blur(5px)" }
+                }
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}

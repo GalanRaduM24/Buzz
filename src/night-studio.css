@@ -2687,3 +2687,8 @@ body:has(.hl-header) .genre-chips {
   max-height: min(60vh, 560px);
   overflow-y: auto;
 }
+
+/* Keep the LIVE recommendation label legible on its pale warning surface. */
+.ns-content-advice .cr-priority.medium {
+  color: var(--buzz-ink);
+}

@@ -12,6 +12,7 @@ import { Studio } from "./studio/index.mjs";
 import { compactTalent } from "./studio/strategy.mjs";
 import { input as studioInput } from "./studio/schema.mjs";
 import { PulseService, scanInput as pulseScanInput } from "./pulse/index.mjs";
+import { AiRateLimit } from "./rate-limit.mjs";
 
 const maxJsonBytes = 1024 * 1024;
 
@@ -61,6 +62,7 @@ export function createLiveServer(options = {}) {
   const jobs = new Jobs(db, workflow, gemini, studio);
   const pulse = options.pulse ?? new PulseService(studio);
   const routes = [];
+  const aiLimit = new AiRateLimit(options.aiRateLimit);
   function route(method, path, role, action, schema, status = 200) {
     routes.push({ method, regex: new RegExp(`^/api/live${path.replace(":id", "([^/]+)")}/?$`), role, action, schema, status });
   }
@@ -82,22 +84,22 @@ export function createLiveServer(options = {}) {
   route("POST", "/data/creator", "creator", ({ user, data }) =>
     publicData.retrieve(user, publicData.connect(user, data.channels), data), dataInput);
 
-  const collectedFor = (request, channels) => {
-    const user = identify(db, /^Bearer ([\w-]+)$/i.exec(request.headers.authorization ?? "")?.[1]);
-    return user?.role === "creator" ? publicData.context(user, channels) : null;
+  const collectedFor = (user, channels) => {
+    const context = publicData.context(user, channels);
+    return context ? { ...context, accountId: user.id } : null;
   };
-  // Existing Studio access is preserved; only authenticated creators receive persisted talent context.
-  route("POST", "/studio/creator", "public", async ({ request, data, url }) => {
-    const collected = collectedFor(request, data.channels);
+  // Paid operations require creator authorization before parsing input or calling a provider.
+  route("POST", "/studio/creator", "creator", async ({ user, data, url }) => {
+    const collected = collectedFor(user, data.channels);
     const result = await studio.creator({ ...data, collected }, url.searchParams.get("refresh") === "1");
-    if (collected) db.run("INSERT INTO public_insights VALUES (?,?,?) ON CONFLICT(talent_id) DO UPDATE SET generated_at=excluded.generated_at,payload=excluded.payload",
-      collected.talent.id, result.meta.generatedAt, JSON.stringify(result));
+    if (collected) db.run("INSERT INTO account_insights VALUES (?,?,?,?) ON CONFLICT(owner_id,talent_id) DO UPDATE SET generated_at=excluded.generated_at,payload=excluded.payload",
+      user.id, collected.talent.id, result.meta.generatedAt, JSON.stringify(result));
     return result;
   }, studioInput.creator);
-  route("POST", "/studio/hitlab", "public", ({ request, data }) =>
-    studio.hitlab({ ...data, collected: collectedFor(request, data.channels) }), studioInput.hitlab);
-  route("POST", "/studio/pulse", "public", ({ request, data }) =>
-    studio.pulse({ ...data, collected: collectedFor(request, data.channels) }), studioInput.pulse);
+  route("POST", "/studio/hitlab", "creator", ({ user, data }) =>
+    studio.hitlab({ ...data, collected: collectedFor(user, data.channels) }), studioInput.hitlab);
+  route("POST", "/studio/pulse", "creator", ({ user, data }) =>
+    studio.pulse({ ...data, collected: collectedFor(user, data.channels) }), studioInput.pulse);
   // Internet Pulse intelligence (server/pulse): observed sources + AI reading.
   // Authenticated LIVE creator accounts only: scans spend AI quota.
   route("GET", "/pulse/status", "any", () => pulse.status());
@@ -197,6 +199,7 @@ export function createLiveServer(options = {}) {
         response.writeHead(204).end();
         return;
       }
+      require(!origin || allowedOrigins.includes(origin), 403, "ORIGIN_DENIED", "The browser origin is not configured for live access.");
       const selected = routes.find(route => route.method === request.method && route.regex.test(url.pathname));
       require(selected, 404, "NOT_FOUND", "This live endpoint does not exist.");
       const resource = selected.regex.exec(url.pathname)[1];
@@ -208,6 +211,9 @@ export function createLiveServer(options = {}) {
         require(user, 401, "AUTH_REQUIRED", "A valid live bearer token is required.");
         require(selected.role === "any" || user.role === selected.role, 403, "FORBIDDEN", "This live account cannot perform that action.");
       }
+      if (user && request.method === "POST" &&
+          /^\/api\/live\/(?:studio\/(?:creator|hitlab|pulse)|(?:creators|content|hitlab)\/analyze|pulse\/scan|reviews\/[^/]+\/assess|assignments\/[^/]+\/reviews)\/?$/.test(url.pathname))
+        aiLimit.consume(user.id);
       const data = selected.schema && await body(request, selected.schema, url.pathname === "/api/live/studio/hitlab" ? 15 * 1024 * 1024 : maxJsonBytes);
       const result = await selected.action({ user, resourceId, url, request, response, data });
       if (!response.headersSent) send(response, selected.status, { data: result });

@@ -17,7 +17,13 @@
     "live:admin": "node --env-file-if-exists=.env server/admin.mjs",
     "live:probe": "node --env-file-if-exists=.env server/gemini-probe.mjs",
     "test:live": "node --env-file-if-exists=.env --test tests/live.test.mjs",
-    "live:contract": "node server/export-contract.mjs && openapi-typescript docs/openapi.live.json -o src/lib/liveApiSchema.ts"
+    "live:contract": "node server/export-contract.mjs && openapi-typescript docs/openapi.live.json -o src/lib/liveApiSchema.ts",
+    "typecheck": "tsc --noEmit",
+    "test:ci": "node scripts/test-ci.mjs",
+    "test:smoke": "playwright test --config=playwright.release.config.ts",
+    "security:secrets": "node scripts/scan-secrets.mjs",
+    "security:audit": "npm audit --audit-level=high",
+    "demo:media": "node scripts/setup-demo-media.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
@@ -51,5 +57,8 @@
   },
   "overrides": {
     "framer-motion": "12.31.0"
+  },
+  "engines": {
+    "node": ">=22.13.0 <23"
   }
 }

@@ -8,11 +8,9 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     headless: true,
-    launchOptions: {
-      executablePath:
-        process.env.PLAYWRIGHT_CHROME_PATH ||
-        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    },
+    ...(process.env.PLAYWRIGHT_CHROME_PATH
+      ? { launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROME_PATH } }
+      : {}),
     viewport: { width: 1440, height: 1000 },
     screenshot: "only-on-failure",
   },

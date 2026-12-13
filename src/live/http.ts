@@ -54,6 +54,7 @@ export class ApiError extends Error {
 
 const TOKEN_KEY = "hitlab-live-token";
 let token: string | null = null;
+let authEpoch = 0;
 try {
   token = sessionStorage.getItem(TOKEN_KEY);
 } catch {
@@ -61,6 +62,7 @@ try {
 }
 export function setToken(t: string | null) {
   token = t;
+  authEpoch++;
   try {
     if (t) sessionStorage.setItem(TOKEN_KEY, t);
     else sessionStorage.removeItem(TOKEN_KEY);
@@ -69,6 +71,7 @@ export function setToken(t: string | null) {
   }
 }
 export const hasToken = () => Boolean(token);
+export const accountScope = () => authEpoch;
 
 function kindFor(status: number, code = ""): ApiErrorKind {
   if (

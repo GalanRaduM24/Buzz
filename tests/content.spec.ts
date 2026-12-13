@@ -220,13 +220,12 @@ test("LIVE Content shows persisted metrics, filters, comparisons and grounded gu
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  await page.getByRole("button", { name: "Explore Artist demo" }).click();
-  await page
-    .getByLabel("Profile link or handle")
-    .fill("https://www.youtube.com/@metricartist");
-  await page.getByRole("button", { name: "Add channel" }).click();
-  await page.getByRole("button", { name: /Analyse my channels/ }).click();
-  await expect(page.getByRole("heading", { name: "Summary" })).toBeVisible();
+  await page.evaluate((channel) => {
+    sessionStorage.setItem(
+      "hitlab-creator-channels-live-content-test",
+      JSON.stringify([channel]),
+    );
+  }, channel);
   await page.getByRole("radio", { name: "LIVE", exact: true }).click();
   await page.getByLabel("Access token").fill("content-test-token");
   await page
@@ -306,12 +305,18 @@ test("LIVE Content shows persisted metrics, filters, comparisons and grounded gu
   expect(insightCalls).toBe(1);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(rows.first().locator(".ns-post-engagement")).toBeVisible();
-  const horizontalOverflow = await page.evaluate(
-    () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth,
-  );
-  expect(horizontalOverflow).toBeLessThanOrEqual(1);
+  await page.evaluate(() => document.fonts.ready);
+  // Viewport changes can precede the font/layout frame. Keep the same strict
+  // overflow condition and wait for the responsive layout to settle.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      ),
+    )
+    .toBeLessThanOrEqual(1);
   await page.setViewportSize({ width: 1440, height: 1000 });
 
   await page

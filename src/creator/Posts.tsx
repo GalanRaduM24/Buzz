@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Pause, Play, RefreshCw, Search, X } from "lucide-react";
 import { Button, Select } from "../components/ui";
 import { ErrorState, Disclosure, ProvenanceTag } from "../components/states";
@@ -48,6 +48,7 @@ const attentionOrder = [
   "healthy",
 ];
 export default function Posts({ selectedId }: { selectedId?: string }) {
+  const reduceMotion = useReducedMotion();
   const {
     data,
     overview,
@@ -290,7 +291,7 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
                 return (
                   <motion.li
                     key={p.id}
-                    initial={{ opacity: 0, y: 5 }}
+                    initial={reduceMotion ? false : { opacity: 0, y: 5 }}
                     animate={{ opacity: 1, y: 0 }}
                   >
                     <a

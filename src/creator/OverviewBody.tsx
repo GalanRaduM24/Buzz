@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowUpRight, RefreshCw, Sparkles } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Button } from "../components/ui";
 import { Disclosure, ErrorState, ProvenanceTag } from "../components/states";
 import { useCreator } from "./store";
@@ -54,6 +54,7 @@ export default function OverviewBody({
   errorTitle?: string;
 }) {
   const { platform, range } = useWorkspaceFilters();
+  const reduceMotion = useReducedMotion();
   const { posts, channels, analyses, data } = useCreator();
   const mode = useMode((s) => s.mode);
   // A collected snapshot (LIVE, or the DEMO roster) renders as observed data.
@@ -341,7 +342,7 @@ export default function OverviewBody({
               <dt>{m.label}</dt>
               <motion.dd
                 key={`${o.name}:${m.value}`}
-                initial={{ opacity: 0, y: 6 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
               >
                 {m.value}

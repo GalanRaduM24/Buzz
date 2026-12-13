@@ -78,6 +78,7 @@ CREATE INDEX IF NOT EXISTS public_snapshots_resource ON public_snapshots(account
 CREATE TABLE IF NOT EXISTS public_sync(talent_id TEXT NOT NULL REFERENCES public_talents, period TEXT NOT NULL, status TEXT NOT NULL, last_attempt_at TEXT NOT NULL, last_success_at TEXT, payload TEXT NOT NULL, PRIMARY KEY(talent_id,period));
 CREATE TABLE IF NOT EXISTS public_api_cache(key TEXT PRIMARY KEY,payload TEXT NOT NULL,collected_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS public_insights(talent_id TEXT PRIMARY KEY REFERENCES public_talents, generated_at TEXT NOT NULL, payload TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS account_insights(owner_id TEXT NOT NULL REFERENCES users, talent_id TEXT NOT NULL REFERENCES public_talents, generated_at TEXT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(owner_id,talent_id));
 `;
 
 export class PublicData {
@@ -658,8 +659,8 @@ export class PublicData {
       ).values(),
     ];
     const insights = this.db.one(
-      "SELECT payload FROM public_insights WHERE talent_id=?",
-      id,
+      "SELECT payload FROM account_insights WHERE owner_id=? AND talent_id=?",
+      user.id, id,
     );
     const histories = this.db
       .all(

@@ -1,6 +1,27 @@
 import { test, expect } from "@playwright/test";
 import type { Page, Route } from "@playwright/test";
 
+// These optional read-only panels are unrelated to inference contract tests.
+// Individual tests install more specific overrides after this baseline.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/live/talents", (route) =>
+    json(route, 200, { talents: [] }),
+  );
+  await page.route("**/api/live/studio/analyses", (route) =>
+    json(route, 200, { analyses: [] }),
+  );
+  await page.route("**/api/live/experiments", (route) => json(route, 200, []));
+  await page.route("**/api/live/wallet", (route) =>
+    json(route, 200, {
+      role: "creator",
+      budgetPoints: 0,
+      reservedPoints: 0,
+      awardedPoints: 0,
+      availablePoints: 0,
+    }),
+  );
+});
+
 // The studio LLM is stubbed at the HTTP boundary with a payload in the exact
 // server contract (server/studio/schema.mjs), so these tests check the
 // mapping and the "no sample data for real creators" rule without API keys.
@@ -270,8 +291,23 @@ test("a real creator is filled entirely by the configured LLM", async ({
   await page.getByText("Definitions & sources", { exact: true }).click();
   await expect(page.getByText(/Real Creator, Romanian musician/)).toBeVisible();
   await expect(page.getByText(/1.23M subscribers on YouTube/)).toBeVisible();
+  await page.route("**/api/live/pulse/scan", (r) =>
+    r.fulfill({
+      status: 503,
+      json: {
+        mode: "live",
+        error: {
+          code: "PULSE_SOURCE_UNAVAILABLE",
+          message: "Public source collection unavailable",
+        },
+      },
+    }),
+  );
   await page.goto("/#artist/overview/internet-pulse");
-  await expect(page.getByText("New album announced")).toBeVisible();
+  await expect(
+    page.getByText(/Public source collection unavailable/),
+  ).toBeVisible();
+  await expect(page.getByText("New album announced")).toHaveCount(0);
   await page.goto("/#artist/overview/audience");
   await page
     .getByRole("button", { name: "Reaction tone", exact: true })
@@ -786,11 +822,10 @@ test("Live entry does not research before authentication and explicit Demo stays
   });
   await page.goto("/");
   await page.getByRole("button", { name: "Explore Artist demo" }).click();
-  await page.getByRole("button", { name: "Use demo channels" }).click();
-  await page.getByRole("button", { name: /Analyse my channels/ }).click();
   await expect(
-    page.getByText("Executive summary", { exact: true }),
+    page.getByRole("heading", { name: "Summary", exact: true }),
   ).toBeVisible();
+  await expect(page.locator(".ns-talent-trigger")).toContainText(/Antonia/i);
   await page.getByRole("radio", { name: "LIVE", exact: true }).click();
   await expect(page.getByLabel("Access token")).toBeVisible();
   await expect(
@@ -799,17 +834,17 @@ test("Live entry does not research before authentication and explicit Demo stays
   expect(calls).toBe(0);
   await page.getByRole("button", { name: "Explore Artist demo" }).click();
   await expect(
-    page.getByRole("button", { name: "Use demo channels" }),
+    page.getByRole("heading", { name: "Summary", exact: true }),
   ).toBeVisible();
   expect(
     await page.evaluate(() => sessionStorage.getItem("hitlab-data-mode")),
   ).toBe("demo");
   await expect(
-    page.getByRole("heading", { name: "Where do you post?", exact: true }),
+    page.getByRole("heading", { name: "Summary", exact: true }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Where do you post?", exact: true }),
+    page.getByRole("heading", { name: "Summary", exact: true }),
   ).toBeVisible();
   expect(calls).toBe(0);
 });

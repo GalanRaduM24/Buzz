@@ -7,6 +7,13 @@ test-results/
 
 # Live database, private media, and pilot credentials
 /var/
+/public/demo-media/*.mp4
+/public/media/performance.mp4
+/marketing-video/*launch*.mp4
+/marketing-video/qa/
+/Buzz_UI_Reference.zip
+/buzz-ui-reference/
+/design-exports/
 
 # Private environment files at any directory level (only the example is shareable).
 .env
@@ -16,3 +23,6 @@ test-results/
 .envrc
 .envrc.*
 !.env.example
+
+# Intermediate release screenshots; optimized WebP files are tracked.
+/docs/screenshots/release/*.png

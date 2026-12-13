@@ -59,6 +59,423 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/studio/creator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run authenticated creator intelligence */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        channels: {
+                            /** @enum {string} */
+                            platform: "youtube" | "instagram" | "tiktok" | "x" | "twitch" | "facebook";
+                            handle: string;
+                            url: string;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @constant */
+                            mode: "live";
+                            data: {
+                                /** @enum {string} */
+                                status: "ok" | "insufficient_data";
+                                overview: {
+                                    name: string;
+                                    /** @description Short noun phrase, e.g. 'Romanian influencer and entrepreneur'. */
+                                    role: string;
+                                    /** @description Date of the research, e.g. '12 Dec 2026'. */
+                                    asOf: string;
+                                    channels: {
+                                        /** @enum {string} */
+                                        platform: "youtube" | "instagram" | "tiktok" | "x" | "twitch" | "facebook";
+                                        handle: string;
+                                        /** @description Latest public follower/subscriber count. null when not found. */
+                                        followers: number | null;
+                                        source: string | null;
+                                    }[];
+                                    /** @description Exactly the top 3 audience segments. */
+                                    mainAudience: {
+                                        name: string;
+                                        /** @enum {string} */
+                                        kind: "observed" | "estimate" | "hypothesis";
+                                        /** @description Audience percentage only when a source or a concrete sample supports it. Otherwise null; do not guess. */
+                                        share: number | null;
+                                        /** @description Growth over 90 days only when comparable dated evidence supports it; otherwise null. */
+                                        growth: number | null;
+                                        /** @description One sentence with the concrete evidence. */
+                                        detail: string;
+                                        platforms: ("youtube" | "instagram" | "tiktok" | "x" | "twitch" | "facebook")[];
+                                    }[];
+                                    /** @description Exactly 2 segments with the highest growth potential. */
+                                    emergingAudience: {
+                                        name: string;
+                                        /** @enum {string} */
+                                        kind: "observed" | "estimate" | "hypothesis";
+                                        /** @description Audience percentage only when a source or a concrete sample supports it. Otherwise null; do not guess. */
+                                        share: number | null;
+                                        /** @description Growth over 90 days only when comparable dated evidence supports it; otherwise null. */
+                                        growth: number | null;
+                                        /** @description One sentence with the concrete evidence. */
+                                        detail: string;
+                                        platforms: ("youtube" | "instagram" | "tiktok" | "x" | "twitch" | "facebook")[];
+                                    }[];
+                                    /** @description At most 5, the most important recent conversations about the creator. */
+                                    discussions: {
+                                        title: string;
+                                        summary: string;
+                                        /** @enum {string} */
+                                        sentiment: "positive" | "mixed" | "negative";
+                                        /** @description Publisher names. */
+                                        sources: string[];
+                                        /** @description The best URL to read this discussion. */
+                                        link: {
+                                            label: string;
+                                            /** Format: uri */
+                                            url: string;
+                                        } | null;
+                                    }[];
+                                    /** @description Monthly views for the last 6 months, only from a cited source (e.g. vidIQ, Social Blade). Empty when not found. */
+                                    views: {
+                                        /** @description Three-letter month, e.g. 'Jun'. */
+                                        month: string;
+                                        /** @enum {string} */
+                                        platform: "youtube" | "instagram" | "tiktok" | "x" | "twitch" | "facebook";
+                                        views: number | null;
+                                    }[];
+                                    /** @description Where the view numbers come from, or why they are missing. */
+                                    viewsNote: string;
+                                    /** @description Tone of comments and coverage for the same 6 months; each row sums to 100. */
+                                    reactions: {
+                                        month: string;
+                                        positive: number;
+                                        mixed: number;
+                                        negative: number;
+                                        /** @description The public event that drove the tone that month. */
+                                        event: string | null;
+                                    }[];
+                                    reactionsNote: string;
+                                    /** @description At most two sentences. */
+                                    conclusion: string;
+                                    /** @description 3 to 5 concrete improvements. */
+                                    tips: {
+                                        title: string;
+                                        detail: string;
+                                        /** @enum {string} */
+                                        priority: "high" | "medium" | "low";
+                                    }[];
+                                    /** @description Every source used, max 12. */
+                                    sources: {
+                                        label: string;
+                                        /** Format: uri */
+                                        url: string;
+                                    }[];
+                                };
+                                /** @description The most recent real posts found across the channels, newest first, max 8. */
+                                posts: {
+                                    /** @enum {string} */
+                                    platform: "youtube" | "instagram" | "tiktok" | "x" | "twitch" | "facebook";
+                                    title: string;
+                                    url: string | null;
+                                    /** @description ISO date (YYYY-MM-DD). */
+                                    publishedAt: string;
+                                    durationSec: number | null;
+                                    views: number | null;
+                                    likes: number | null;
+                                    comments: number | null;
+                                    /** @description Comment sentiment percentages only when a concrete comment sample supports them; otherwise null. */
+                                    sentiment: {
+                                        positive: number;
+                                        neutral: number;
+                                        negative: number;
+                                    } | null;
+                                    /** @description How the post is going and how it is perceived. */
+                                    summary: string;
+                                    keyMoments: {
+                                        time: string;
+                                        note: string;
+                                    }[];
+                                    /** @description Common ideas in the comments or coverage. example is a short paraphrase, not an invented quote. */
+                                    themes: {
+                                        label: string;
+                                        /** @description Share only when counted in a concrete sample; otherwise null. */
+                                        share: number | null;
+                                        /** @enum {string} */
+                                        sentiment: "positive" | "mixed" | "negative";
+                                        example: string;
+                                    }[];
+                                    /** @description A worrying pattern, e.g. a group feeling offended. null if none. */
+                                    flag: string | null;
+                                    /** @enum {string} */
+                                    status: "rising" | "ok" | "watch" | "alert";
+                                    /** @description The advice in one line. */
+                                    headline: string;
+                                    /** @description What to do now: continue, follow up fast, respond, or delete and apologise, with why. */
+                                    advice: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Live API error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/hitlab": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run authenticated hitlab intelligence */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        image?: string;
+                        /** Format: uri */
+                        link?: string;
+                        /** @default  */
+                        title?: string;
+                        /** @default  */
+                        objective?: string;
+                        /** @default  */
+                        context?: string;
+                        /** @default [] */
+                        channels?: {
+                            /** @enum {string} */
+                            platform: "youtube" | "instagram" | "tiktok" | "x" | "twitch" | "facebook";
+                            handle: string;
+                            url: string;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @constant */
+                            mode: "live";
+                            data: {
+                                /** @description Estimated creative readiness, 0-100: 75+ publish (or film) it, 60-74 fix first, below 60 hold. */
+                                score: number;
+                                summary: string;
+                                hook: {
+                                    verdict: string;
+                                    detail: string;
+                                    /** @enum {string} */
+                                    confidence: "low" | "medium" | "high";
+                                };
+                                observations: {
+                                    /** @enum {string} */
+                                    kind: "hook" | "retention-risk" | "strong-moment" | "hotspot" | "mismatch";
+                                    title: string;
+                                    detail: string;
+                                    /** @enum {string} */
+                                    confidence: "low" | "medium" | "high";
+                                    /** @description Only when the timestamp is known from the page (chapters, description). */
+                                    startSec: number | null;
+                                    uncertainty: string;
+                                }[];
+                                audience: {
+                                    existing: {
+                                        segment: string;
+                                        /** @description Estimated fit only when defensible from supplied audience evidence; otherwise null. */
+                                        fit: number | null;
+                                        note: string;
+                                    }[];
+                                    expansion: {
+                                        segment: string;
+                                        rationale: string;
+                                    }[];
+                                    mismatch: {
+                                        segment: string;
+                                        rationale: string;
+                                    }[];
+                                };
+                                competitive: {
+                                    title: string;
+                                    note: string;
+                                    url: string | null;
+                                }[];
+                                recommendations: {
+                                    /** @enum {string} */
+                                    priority: "high" | "medium" | "low";
+                                    action: string;
+                                    rationale: string;
+                                }[];
+                                humanTestingQuestions: string[];
+                                limitations: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Live API error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studio/pulse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run authenticated pulse intelligence */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        query: string;
+                        /** @default [] */
+                        channels?: {
+                            /** @enum {string} */
+                            platform: "youtube" | "instagram" | "tiktok" | "x" | "twitch" | "facebook";
+                            handle: string;
+                            url: string;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @constant */
+                            mode: "live";
+                            data: {
+                                story: {
+                                    headline: string;
+                                    dek: string;
+                                };
+                                conclusion: string;
+                                reaction: {
+                                    summary: string;
+                                    positive: number;
+                                    neutral: number;
+                                    negative: number;
+                                } | null;
+                                observations: string[];
+                                narratives: {
+                                    title: string;
+                                    summary: string;
+                                    share: number | null;
+                                    evidence: {
+                                        source: string;
+                                        url: string | null;
+                                        excerpt: string;
+                                        at: string | null;
+                                    }[];
+                                }[];
+                                momentum: {
+                                    label: string;
+                                    value: number;
+                                    previous: number | null;
+                                }[];
+                                signals: {
+                                    label: string;
+                                    /** @enum {string} */
+                                    direction: "up" | "down" | "flat";
+                                    /** @enum {string} */
+                                    strength: "low" | "medium" | "high";
+                                }[];
+                                opportunities: string[];
+                                risks: string[];
+                                recommendations: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Live API error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/session": {
         parameters: {
             query?: never;

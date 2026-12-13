@@ -92,7 +92,7 @@ function Sandbox({ active }: { active: boolean }) {
   return (
     <div className="p-sandbox p-visual">
       <div className="p-player">
-        <video
+        {!error && <video
           ref={video}
           src={source ? "/media/performance.mp4" : undefined}
           poster="/pitch/performance-poster.jpg"
@@ -113,7 +113,7 @@ function Sandbox({ active }: { active: boolean }) {
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onError={() => setError(true)}
-        />
+        />}
         <Caption>
           <span className="p-live-dot" /> SAMPLE CLIP / PRIVATE PREVIEW
         </Caption>

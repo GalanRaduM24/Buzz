@@ -57,7 +57,14 @@ export function DemoMedia({
     <figure className={`st-demo-media${compact ? " compact" : ""}`}>
       {failed ? (
         <p className="small muted">
-          Demonstration media is not installed on this machine.
+          Demonstration media is not installed. Saved findings remain available.{" "}
+          <a
+            href="https://github.com/GalanRaduM24/Hackstage_hackathon/blob/main/docs/DEMO_MEDIA.md"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Media setup
+          </a>
         </p>
       ) : (
         <video
@@ -79,9 +86,12 @@ export function DemoMedia({
 export default function StrategyVerdict({ s }: { s: StudioStrategy }) {
   const reduced = useReducedMotion();
   const block = (i: number) => ({
-    initial: { opacity: 0, y: reduced ? 0 : 12 },
+    initial: reduced ? (false as const) : { opacity: 0, y: 12 },
     animate: { opacity: 1, y: 0 },
-    transition: { delay: reduced ? 0 : 0.15 + i * 0.08, duration: 0.45 },
+    transition: {
+      delay: reduced ? 0 : 0.15 + i * 0.08,
+      duration: reduced ? 0 : 0.45,
+    },
   });
   return (
     <div className="st-root">

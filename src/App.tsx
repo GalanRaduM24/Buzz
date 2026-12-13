@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   ChevronDown,
@@ -41,6 +41,7 @@ function pathNow() {
   return (location.hash.slice(1).replace(/^\//, "") || "").split("?")[0];
 }
 export default function App() {
+  const reduceMotion = useReducedMotion();
   const [path, setPath] = useState(pathNow);
   const [, updateNavigationQuery] = useState(location.hash);
   const { session, profile, logout } = useResearch();
@@ -303,7 +304,14 @@ export default function App() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${mode}:${activePath}:${isOverview ? overviewSection : (sub ?? "")}:${channels.map((c) => c.id).join(",")}`}
-                {...pageMotion}
+                {...(reduceMotion
+                  ? {
+                      initial: false,
+                      animate: { opacity: 1 },
+                      exit: { opacity: 1 },
+                      transition: { duration: 0 },
+                    }
+                  : pageMotion)}
               >
                 {content}
               </motion.div>

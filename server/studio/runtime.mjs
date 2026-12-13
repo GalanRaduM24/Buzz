@@ -164,12 +164,7 @@ export function providerError(error, provider) {
   )
     return new LiveError(503, "LLM_NETWORK", `${name} could not be reached.`);
   if (status === 400) {
-    // Request-shape errors carry no secrets; log them so they can be fixed.
-    console.error(
-      `[studio] ${provider} rejected the request: ${String(error.message ?? "")
-        .replace(/(sk-|AIza)[\w-]+/g, "[redacted]")
-        .slice(0, 400)}`,
-    );
+    console.error(`[studio] ${provider} rejected the request (HTTP 400).`);
     return new LiveError(
       502,
       "LLM_INVALID_REQUEST",

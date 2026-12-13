@@ -18,7 +18,14 @@ import { compact } from "./shared";
 import { platformMeta } from "./mock";
 import { sliceRange, useWorkspaceFilters, workspaceHref } from "./workspace";
 import { Unavailable } from "./NightShell";
-import type { AudienceSegment, CreatorOverview, Provenance } from "./types";
+import { useMode } from "../live/mode";
+import { youtubeViewSnapshots } from "./performanceMetrics";
+import type {
+  AudienceSegment,
+  CreatorOverview,
+  Platform,
+  Provenance,
+} from "./types";
 const colors: Record<string, string> = {
   youtube: "#e8ff47",
   instagram: "#a48aff",
@@ -71,24 +78,60 @@ export function PerformanceChart({
   const id = useId().replace(/:/g, "");
   const [view, setView] = useState("views");
   const channels = useCreator((s) => s.channels);
-  const data = sliceRange(
-    view === "views" ? o.views : (o.reactions ?? []),
-    range,
-  );
-  const series = [...new Set(channels.map((c) => c.platform))].filter(
+  const publicData = useCreator((s) => s.data);
+  const mode = useMode((s) => s.mode);
+  const liveViews = mode === "live" && view === "views";
+  const snapshots = youtubeViewSnapshots(publicData, platform, range);
+  const monthlyViews = sliceRange(o.views, range);
+  const monthlyReactions = sliceRange(o.reactions ?? [], range);
+  const data = liveViews
+    ? snapshots.points.map((point) => ({
+        month: point.date,
+        totalViews: point.totalViews,
+      }))
+    : view === "views"
+      ? monthlyViews
+      : monthlyReactions;
+  const monthlySeries: Platform[] = [
+    ...new Set(channels.map((c) => c.platform)),
+  ].filter(
     (p) =>
       (platform === "all" || platform === p) &&
       o.views.some((v) => v[p] != null),
   );
-  const last = o.views.at(-1),
-    prev = o.views.at(-2);
-  const total = series.reduce((a, p) => a + (last?.[p] ?? 0), 0),
-    previous = series.reduce((a, p) => a + (prev?.[p] ?? 0), 0);
+  const series: (Platform | "totalViews")[] = liveViews
+    ? snapshots.points.length
+      ? ["totalViews"]
+      : []
+    : monthlySeries;
+  const last = monthlyViews.at(-1);
+  const prev = monthlyViews.at(-2);
+  const total = liveViews
+    ? (snapshots.current?.totalViews ?? 0)
+    : monthlySeries.reduce((sum, p) => sum + (last?.[p] ?? 0), 0);
+  const previous = liveViews
+    ? (snapshots.previous?.totalViews ?? 0)
+    : monthlySeries.reduce((sum, p) => sum + (prev?.[p] ?? 0), 0);
+  const percentChange = liveViews
+    ? snapshots.changePercent
+    : previous > 0
+      ? (total / previous - 1) * 100
+      : null;
+  const seriesColor = (p: Platform | "totalViews") =>
+    p === "totalViews" ? colors.youtube : colors[p];
+  const seriesLabel = (p: Platform | "totalViews") =>
+    p === "totalViews" ? "Selected YouTube channels" : platformMeta(p).label;
   return (
     <section className="ns-performance">
       <PanelHeader
         title="Performance"
-        meta={compactView ? "At a glance" : "Available monthly history"}
+        meta={
+          compactView
+            ? "At a glance"
+            : liveViews
+              ? "Observed YouTube channel snapshots"
+              : "Available monthly history"
+        }
         link={compactView ? "Explore" : undefined}
         href={workspaceHref("artist/overview/performance")}
       />
@@ -120,22 +163,40 @@ export function PerformanceChart({
           {view === "views"
             ? series.length
               ? compact(total)
-              : "—"
+              : liveViews
+                ? "Unavailable"
+                : "—"
             : "Audience tone"}
         </motion.strong>
         <span>
           {view === "views"
-            ? `Views · ${last?.month ?? "no history"}`
+            ? liveViews
+              ? snapshots.current
+                ? `Lifetime channel views · ${snapshots.current.date} UTC`
+                : "No matched channel snapshot"
+              : `Views · ${last?.month ?? "no history"}`
             : "AI estimate · comment & coverage sample"}
         </span>
-        {view === "views" && previous > 0 && (
-          <Growth value={(total / previous - 1) * 100} />
+        {view === "views" && percentChange !== null && (
+          <Growth value={percentChange} />
         )}
       </div>
       {!data.length || (view === "views" && !series.length) ? (
         <Unavailable
-          title="No history for this selection"
-          reason="The current source does not supply a monthly series for this platform. Try All platforms."
+          title={
+            liveViews
+              ? snapshots.accounts.length
+                ? "No matched snapshots for this selection"
+                : "No YouTube channel in this selection"
+              : "No history for this selection"
+          }
+          reason={
+            liveViews
+              ? snapshots.accounts.length
+                ? "A chart point requires an official snapshot for every selected YouTube channel on the same UTC date."
+                : "Live channel-view history is available only when YouTube is included in the platform filter."
+              : "The current source does not supply a monthly series for this platform. Try All platforms."
+          }
         />
       ) : (
         <motion.div
@@ -146,7 +207,11 @@ export function PerformanceChart({
           className="ns-chart"
           role="img"
           aria-label={
-            view === "views" ? "Views per month" : "Reactions per month"
+            view === "views"
+              ? liveViews
+                ? "Lifetime YouTube channel views by snapshot date"
+                : "Views per month"
+              : "Reactions per month"
           }
         >
           <ResponsiveContainer
@@ -173,12 +238,12 @@ export function PerformanceChart({
                     >
                       <stop
                         offset="0%"
-                        stopColor={colors[p]}
+                        stopColor={seriesColor(p)}
                         stopOpacity={0.2}
                       />
                       <stop
                         offset="100%"
-                        stopColor={colors[p]}
+                        stopColor={seriesColor(p)}
                         stopOpacity={0}
                       />
                     </linearGradient>
@@ -190,6 +255,15 @@ export function PerformanceChart({
                 />
                 <XAxis
                   dataKey="month"
+                  tickFormatter={
+                    liveViews
+                      ? (value: string) =>
+                          new Date(`${value}T00:00:00Z`).toLocaleDateString(
+                            undefined,
+                            { month: "short", day: "numeric" },
+                          )
+                      : undefined
+                  }
                   axisLine={false}
                   tickLine={false}
                   tick={{ fill: "#a5a299", fontSize: 11 }}
@@ -204,6 +278,9 @@ export function PerformanceChart({
                 />
                 <Tooltip
                   formatter={(n: number) => compact(n)}
+                  labelFormatter={(label) =>
+                    liveViews ? `${String(label)} UTC` : String(label)
+                  }
                   contentStyle={{
                     background: "#1e1e1b",
                     border: "1px solid #ffffff26",
@@ -216,8 +293,8 @@ export function PerformanceChart({
                     key={p}
                     type="monotone"
                     dataKey={p}
-                    name={platformMeta(p).label}
-                    stroke={colors[p]}
+                    name={seriesLabel(p)}
+                    stroke={seriesColor(p)}
                     fill={`url(#${id}-${p})`}
                     strokeWidth={2}
                     dot={{ r: 3, fill: "#0e0e0c", strokeWidth: 2 }}
@@ -274,8 +351,8 @@ export function PerformanceChart({
         {view === "views"
           ? series.map((p) => (
               <span key={p}>
-                <i style={{ background: colors[p] }} />
-                {platformMeta(p).label}
+                <i style={{ background: seriesColor(p) }} />
+                {seriesLabel(p)}
               </span>
             ))
           : ["Positive", "Mixed", "Negative"].map((p, i) => (
@@ -289,41 +366,55 @@ export function PerformanceChart({
       </div>
       <p className="ns-source-note">
         {view === "views"
-          ? (o.viewsNote ?? "Only available platform history is shown.")
+          ? liveViews
+            ? "Official YouTube Data API v3 cumulative channel totals, matched by UTC date. Not monthly earned views."
+            : (o.viewsNote ?? "Only available platform history is shown.")
           : (o.reactionsNote ??
             "Tone is an AI estimate, not a population survey.")}
       </p>
       <ProvenanceTag
-        p={view === "views" ? o.provenance?.views : o.provenance?.audience}
+        p={
+          view === "views"
+            ? liveViews
+              ? snapshots.points.length
+                ? "observed"
+                : "missing"
+              : o.provenance?.views
+            : o.provenance?.audience
+        }
       />
       {!compactView && (
         <Disclosure summary="View chart data & source notes">
           <table className="ns-data-table">
             <thead>
               <tr>
-                <th>Month</th>
-                {(view === "views"
-                  ? series
-                  : ["positive", "mixed", "negative"]
-                ).map((p) => (
-                  <th key={p}>{p}</th>
-                ))}
+                <th>{liveViews ? "Date (UTC)" : "Month"}</th>
+                {view === "views"
+                  ? series.map((p) => <th key={p}>{seriesLabel(p)}</th>)
+                  : ["positive", "mixed", "negative"].map((p) => (
+                      <th key={p}>{p}</th>
+                    ))}
               </tr>
             </thead>
             <tbody>
               {data.map((r, i) => (
                 <tr key={i}>
                   <td>{r.month}</td>
-                  {(view === "views"
-                    ? series
-                    : ["positive", "mixed", "negative"]
-                  ).map((p) => (
-                    <td key={p}>
-                      {(r as Record<string, unknown>)[p] == null
-                        ? "Unavailable"
-                        : String((r as Record<string, unknown>)[p])}
-                    </td>
-                  ))}
+                  {view === "views"
+                    ? series.map((p) => (
+                        <td key={p}>
+                          {(r as Record<string, unknown>)[p] == null
+                            ? "Unavailable"
+                            : String((r as Record<string, unknown>)[p])}
+                        </td>
+                      ))
+                    : ["positive", "mixed", "negative"].map((p) => (
+                        <td key={p}>
+                          {(r as Record<string, unknown>)[p] == null
+                            ? "Unavailable"
+                            : String((r as Record<string, unknown>)[p])}
+                        </td>
+                      ))}
                 </tr>
               ))}
             </tbody>

@@ -7,6 +7,7 @@ import { useCreator } from "./store";
 import { useMode } from "../live/mode";
 import { platformMeta } from "./mock";
 import { compact, monitorOf } from "./shared";
+import { metricAvailable } from "./contentMetrics";
 import {
   sections,
   useWorkspaceFilters,
@@ -15,8 +16,15 @@ import {
   postInRange,
 } from "./workspace";
 import {
+  median,
+  publicationWeekdayPattern,
+  publishingFrequency,
+  youtubeViewSnapshots,
+} from "./performanceMetrics";
+import {
   PanelHeader,
   PerformanceChart,
+  Growth,
   AudienceList,
   PlatformBreakdown,
   Recommendations,
@@ -53,10 +61,21 @@ export default function OverviewBody({
   const filtered = posts.filter(
     (p) =>
       (platform === "all" || p.platform === platform) &&
+      (!p.publishedAt || p.publishedAt <= latest) &&
       postInRange(p.publishedAt, range, latest),
   );
   const values = sliceRange(o.views, range);
   const latestViews = values.at(-1);
+  const periodLabel =
+    range === "all"
+      ? "all available history"
+      : range === "7d"
+        ? "the last 7 days"
+        : range === "1m"
+          ? "the last 30 days"
+          : range === "3m"
+            ? "the last 90 days"
+            : "the last 365 days";
   const availablePlatforms = [
     ...new Set(channels.map((c) => c.platform)),
   ].filter(
@@ -84,43 +103,142 @@ export default function OverviewBody({
   const risks = filtered.filter((p) =>
     ["warning", "critical"].includes(monitorOf(p).status),
   );
-  const best = [...filtered].sort((a, b) => b.views - a.views);
-  const metrics = [
+  const best = filtered
+    .filter((p) => metricAvailable(p.views, p.metricsUnavailable))
+    .sort((a, b) => b.views - a.views);
+  const postViews = filtered.filter((p) =>
+    metricAvailable(p.views, p.metricsUnavailable),
+  );
+  const postViewsTotal = postViews.reduce(
+    (total, post) => total + post.views,
+    0,
+  );
+  const medianPostViews = median(postViews.map((post) => post.views));
+  const engagementPosts = filtered.filter(
+    (post) =>
+      metricAvailable(post.views, post.metricsUnavailable) &&
+      metricAvailable(post.likes, post.metricsUnavailable) &&
+      metricAvailable(post.comments, post.metricsUnavailable),
+  );
+  const engagementViews = engagementPosts.reduce(
+    (total, post) => total + post.views,
+    0,
+  );
+  const knownLikePosts = filtered.filter((post) =>
+    metricAvailable(post.likes, post.metricsUnavailable),
+  );
+  const knownCommentPosts = filtered.filter((post) =>
+    metricAvailable(post.comments, post.metricsUnavailable),
+  );
+  const availableLikes = knownLikePosts.reduce(
+    (total, post) => total + post.likes,
+    0,
+  );
+  const availableComments = knownCommentPosts.reduce(
+    (total, post) => total + post.comments,
+    0,
+  );
+  const engagementLikes = engagementPosts.reduce(
+    (total, post) => total + post.likes,
+    0,
+  );
+  const engagementComments = engagementPosts.reduce(
+    (total, post) => total + post.comments,
+    0,
+  );
+  const engagementTotal = engagementLikes + engagementComments;
+  const engagementPercent =
+    engagementViews > 0 ? (engagementTotal / engagementViews) * 100 : null;
+  const youtubeAccounts =
+    platform === "all" || platform === "youtube"
+      ? (data?.accounts.filter((account) => account.platform === "youtube") ??
+        [])
+      : [];
+  const channelViewAccounts = youtubeAccounts.filter((account) =>
+    metricAvailable(account.metrics?.views ?? Number.NaN),
+  );
+  const channelViewsTotal = channelViewAccounts.reduce(
+    (total, account) => total + (account.metrics?.views ?? 0),
+    0,
+  );
+  const publicationDates = filtered
+    .map((post) => post.publishedAt)
+    .filter(
+      (timestamp) =>
+        Number.isFinite(timestamp) && timestamp > 0 && timestamp <= latest,
+    );
+  const frequency = publishingFrequency(
+    publicationDates,
+    range,
+    mode === "demo" || data?.sync?.complete === true,
+  );
+  const weekdayPattern = publicationWeekdayPattern(publicationDates);
+  const frequencyValue =
+    frequency.postsPerWeek === null
+      ? mode === "live" && data?.sync?.complete !== true
+        ? "Collection incomplete"
+        : "Insufficient data"
+      : `${frequency.postsPerWeek.toFixed(1)}/wk`;
+  const frequencyNote =
+    mode === "live" && data?.sync?.complete !== true
+      ? `${frequency.sampleSize}/${filtered.length} dated posts · collection incomplete`
+      : `${frequency.sampleSize}/${filtered.length} dated posts · selected range`;
+  const snapshotStats = youtubeViewSnapshots(data, platform, range, latest);
+  const liveMetrics = [
     {
       label: "Followers",
-      value: Number.isFinite(followers) ? compact(followers) : "—",
-      note: data
-        ? "Known public counts only · change unavailable"
-        : "Public snapshot · change unavailable",
-      p: o.provenance?.identity,
+      value: Number.isFinite(followers) ? compact(followers) : "Unavailable",
+      note: "Latest public snapshot · date range independent; change unavailable",
+      p: Number.isFinite(followers)
+        ? ("observed" as const)
+        : ("missing" as const),
     },
     {
-      label: data
-        ? "Public lifetime views · YouTube"
-        : `Monthly views · ${latestViews?.month ?? "—"}`,
-      value: data
-        ? (platform === "all" || platform === "youtube") &&
-          data.accounts.some(
-            (a) => a.platform === "youtube" && a.metrics?.views != null,
-          )
-          ? compact(
-              data.accounts
-                .filter((a) => a.platform === "youtube")
-                .reduce((n, a) => n + (a.metrics?.views ?? 0), 0),
-            )
-          : "—"
-        : availablePlatforms.length
-          ? compact(views)
-          : "—",
-      note: data
-        ? "Official public channel total; not period views"
-        : "Available platform history",
-      p: data
-        ? (platform === "all" || platform === "youtube") &&
-          data.accounts.some((a) => a.metrics?.views != null)
-          ? ("observed" as const)
-          : ("missing" as const)
-        : o.provenance?.views,
+      label: "Lifetime YouTube views",
+      value: channelViewAccounts.length
+        ? compact(channelViewsTotal)
+        : "Unavailable",
+      note: youtubeAccounts.length
+        ? `${channelViewAccounts.length}/${youtubeAccounts.length} channel totals · lifetime, not period views`
+        : "No YouTube channel totals in this platform selection",
+      p: channelViewAccounts.length
+        ? ("observed" as const)
+        : ("missing" as const),
+    },
+    {
+      label: "Views on posts",
+      value: postViews.length ? compact(postViewsTotal) : "Unavailable",
+      note: `${postViews.length}/${filtered.length} posts with views · ${periodLabel}`,
+      p: postViews.length ? ("observed" as const) : ("missing" as const),
+    },
+    {
+      label: "Engagement rate",
+      value:
+        engagementPercent === null
+          ? "Insufficient data"
+          : `${engagementPercent.toFixed(1)}%`,
+      note: `${engagementPosts.length}/${filtered.length} complete for rate · ${knownLikePosts.length} posts with ${compact(availableLikes)} likes, ${knownCommentPosts.length} with ${compact(availableComments)} comments`,
+      p:
+        engagementPercent === null
+          ? ("missing" as const)
+          : ("observed" as const),
+    },
+    {
+      label: "Publishing frequency",
+      value: frequencyValue,
+      note: frequencyNote,
+      p:
+        frequency.postsPerWeek === null
+          ? ("missing" as const)
+          : ("observed" as const),
+    },
+    {
+      label: "Median views per post",
+      value:
+        medianPostViews === null ? "Unavailable" : compact(medianPostViews),
+      note: `${postViews.length}/${filtered.length} posts with known views · ${periodLabel}`,
+      p:
+        medianPostViews === null ? ("missing" as const) : ("observed" as const),
     },
     {
       label: "Monitored posts",
@@ -131,24 +249,52 @@ export default function OverviewBody({
           : mode === "live"
             ? "Published within the selected period"
             : "Relative to latest monitored post",
-      p:
-        mode === "demo" && !filtered.some((p) => p.analyzedAt)
-          ? ("demo" as const)
-          : ("observed" as const),
+      p: filtered.length ? ("observed" as const) : ("missing" as const),
     },
     {
       label: "Needs attention",
-      value:
-        data && !filtered.some((p) => p.analyzedAt)
-          ? "—"
-          : String(risks.length),
-      note: "Warnings & critical signals · AI estimate",
+      value: !filtered.some((p) => p.analyzedAt)
+        ? "Unavailable"
+        : String(risks.length),
+      note: "Warnings & critical signals · requires analyzed posts",
       p:
         mode === "demo" && !filtered.some((p) => p.analyzedAt)
           ? ("demo" as const)
-          : ("estimate" as const),
+          : !filtered.some((p) => p.analyzedAt)
+            ? ("missing" as const)
+            : ("estimate" as const),
     },
   ];
+  const demoMetrics = [
+    {
+      label: "Followers",
+      value: Number.isFinite(followers) ? compact(followers) : "—",
+      note: "Public snapshot · change unavailable",
+      p: o.provenance?.identity,
+    },
+    {
+      label: `Monthly views · ${latestViews?.month ?? "—"}`,
+      value: availablePlatforms.length ? compact(views) : "—",
+      note: "Available platform history",
+      p: o.provenance?.views,
+    },
+    {
+      label: "Monitored posts",
+      value: String(filtered.length),
+      note:
+        range === "all"
+          ? "All available posts"
+          : "Relative to latest monitored post",
+      p: "demo" as const,
+    },
+    {
+      label: "Needs attention",
+      value: !filtered.some((p) => p.analyzedAt) ? "—" : String(risks.length),
+      note: "Warnings & critical signals · AI estimate",
+      p: "demo" as const,
+    },
+  ];
+  const metrics = mode === "live" ? liveMetrics : demoMetrics;
   return (
     <div className={`hl-page ns-overview ns-section-${current.id}`}>
       <header className="ns-page-heading">
@@ -273,10 +419,14 @@ export default function OverviewBody({
           <PerformanceChart o={o} />
           <div className="ns-two-columns">
             <PlatformBreakdown o={o} />
-            <Unavailable
-              title="Previous period comparison"
-              reason="The source does not supply a matched preceding period. Current monthly values are available in the chart data."
-            />
+            {mode === "live" ? (
+              <SnapshotChange stats={snapshotStats} />
+            ) : (
+              <Unavailable
+                title="Previous period comparison"
+                reason="The demo has no verified matched snapshots for a previous-period comparison."
+              />
+            )}
           </div>
         </>
       )}
@@ -317,8 +467,8 @@ export default function OverviewBody({
           <div className="ns-two-columns">
             <section>
               <PanelHeader
-                title="Content performance"
-                meta="Ranked by available views"
+                title="Top-performing content"
+                meta={`${best.length} posts ranked by known views`}
                 link="Open Content"
                 href={workspaceHref("artist/content")}
               />
@@ -331,24 +481,47 @@ export default function OverviewBody({
                     <span>
                       <strong>{p.title}</strong>
                       <small>
-                        {p.platform} · {monitorOf(p).headline}
+                        {p.platform} ·{" "}
+                        {p.publishedAt > 0
+                          ? new Date(p.publishedAt).toLocaleDateString()
+                          : "Date unavailable"}{" "}
+                        · {monitorOf(p).headline}
                       </small>
                     </span>
-                    <b>
-                      {p.metricsUnavailable ? "Unavailable" : compact(p.views)}
-                    </b>
+                    <b>{compact(p.views)}</b>
                     <ArrowUpRight size={14} />
                   </a>
                 ))}
               </div>
               {!best.length && (
                 <Unavailable
-                  title="No posts in this selection"
-                  reason="Change the platform or date range to view monitored content."
+                  title="No posts with known views"
+                  reason="No post in this platform and date selection has an available view count."
                 />
               )}
             </section>
             <section>
+              <PanelHeader
+                title="Publishing patterns"
+                meta={`${weekdayPattern.sampleSize} dated posts · UTC`}
+              />
+              <div className="ns-publishing-patterns">
+                <div>
+                  <span>Frequency</span>
+                  <strong>{frequencyValue}</strong>
+                </div>
+                <div>
+                  <span>Common weekday</span>
+                  <strong>
+                    {weekdayPattern.label ?? "Insufficient sample"}
+                  </strong>
+                </div>
+              </div>
+              <p className="ns-source-note">
+                {frequencyNote}. Weekday patterns require at least three dated
+                posts across more than one publication date.
+              </p>
+              <ProvenanceTag p={mode === "live" ? "observed" : "demo"} />
               <PanelHeader title="Series intelligence" />
               <Unavailable
                 title="Series-level metrics"
@@ -456,51 +629,122 @@ export default function OverviewBody({
 }
 function SnapshotHistory() {
   const data = useCreator((s) => s.data);
+  const { platform, range } = useWorkspaceFilters();
   if (!data) return null;
+  const latest = Date.now();
+  const accountIds = new Set(
+    (platform === "all" || platform === "youtube"
+      ? data.accounts.filter((account) => account.platform === "youtube")
+      : []
+    ).map((account) => account.id),
+  );
+  const rows = data.history
+    .filter((snapshot) => {
+      const timestamp = Date.parse(snapshot.collected_at);
+      return (
+        snapshot.source === "YouTube Data API v3" &&
+        accountIds.has(snapshot.account_id) &&
+        Number.isFinite(timestamp) &&
+        timestamp > 0 &&
+        timestamp <= latest &&
+        postInRange(timestamp, range, latest)
+      );
+    })
+    .sort((a, b) => Date.parse(b.collected_at) - Date.parse(a.collected_at));
   return (
     <section>
       <PanelHeader
         title="Collected channel snapshots"
-        meta="Public observations · no inferred growth"
+        meta={`${rows.length} observations in selected range`}
       />
-      <div className="ns-snapshot-scroll">
-        <table className="ns-snapshot-table">
-          <thead>
-            <tr>
-              <th>Collected</th>
-              <th>Source</th>
-              <th>Subscribers</th>
-              <th>Lifetime views</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.history.map((s, i) => (
-              <tr key={`${s.resource_id}:${s.collected_at}:${i}`}>
-                <td>
-                  {s.collected_at
-                    ? new Date(s.collected_at).toLocaleString()
-                    : "Date unavailable"}
-                </td>
-                <td>{s.source}</td>
-                <td>
-                  {s.metrics.subscribers == null
-                    ? "Unavailable"
-                    : compact(s.metrics.subscribers)}
-                </td>
-                <td>
-                  {s.metrics.views == null
-                    ? "Unavailable"
-                    : compact(s.metrics.views)}
-                </td>
+      {rows.length ? (
+        <div className="ns-snapshot-scroll">
+          <table className="ns-snapshot-table">
+            <thead>
+              <tr>
+                <th>Collected</th>
+                <th>Source</th>
+                <th>Subscribers</th>
+                <th>Lifetime views</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {rows.map((s, i) => (
+                <tr key={`${s.resource_id}:${s.collected_at}:${i}`}>
+                  <td>{new Date(s.collected_at).toLocaleString()}</td>
+                  <td>{s.source}</td>
+                  <td>
+                    {s.metrics.subscribers == null
+                      ? "Unavailable"
+                      : compact(s.metrics.subscribers)}
+                  </td>
+                  <td>
+                    {s.metrics.views == null
+                      ? "Unavailable"
+                      : compact(s.metrics.views)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <Unavailable
+          title="No snapshots for this selection"
+          reason="No official YouTube channel observations match the selected talent, platform and date range."
+        />
+      )}
       <p className="small muted">
-        These are dated channel totals, not monthly earned views. Growth is not
-        calculated from a single snapshot.
+        These are dated channel totals, not monthly earned views. Changes are
+        shown only when two matched observations are available.
       </p>
+    </section>
+  );
+}
+function SnapshotChange({
+  stats,
+}: {
+  stats: ReturnType<typeof youtubeViewSnapshots>;
+}) {
+  const { accounts, points, current, previous, changeViews, changePercent } =
+    stats;
+  const unavailableReason =
+    accounts.length === 0
+      ? "No YouTube channels are included in this platform selection."
+      : points.length === 1
+        ? "Only one matched snapshot is available. A comparison needs at least two dates."
+        : "Matched snapshots for all selected YouTube channels are unavailable in this date range.";
+  return (
+    <section>
+      <PanelHeader
+        title="Snapshot change"
+        meta={`${points.length} matched dates`}
+      />
+      {current && previous && changeViews !== null ? (
+        <>
+          <div className="ns-chart-stat">
+            <strong>
+              {changeViews > 0 ? "+" : ""}
+              {compact(changeViews)}
+            </strong>
+            <span>Observed lifetime channel-view change</span>
+            {changePercent === null ? (
+              <span>Percentage change unavailable · prior total is zero</span>
+            ) : (
+              <Growth value={changePercent} />
+            )}
+          </div>
+          <p className="ns-source-note">
+            {previous.date} → {current.date} UTC · difference between matched
+            channel totals, not exact views earned in this period.
+          </p>
+        </>
+      ) : (
+        <Unavailable
+          title="Insufficient snapshot history"
+          reason={unavailableReason}
+        />
+      )}
     </section>
   );
 }

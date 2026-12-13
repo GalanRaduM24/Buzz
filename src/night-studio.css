@@ -475,6 +475,13 @@ body:has(.hl-header) .button.primary:hover:not(:disabled) {
 .ns-kpis > div + div {
   border-left: 1px solid var(--border-hairline);
 }
+.ns-kpis > div:nth-child(n + 5) {
+  border-top: 1px solid var(--border-hairline);
+}
+.ns-kpis > div:nth-child(4n + 5) {
+  border-left: 0;
+  padding-left: 0;
+}
 .ns-kpis dt {
   font-size: 12px;
   color: var(--text-secondary);
@@ -939,6 +946,31 @@ body:has(.hl-header) .button.primary:hover:not(:disabled) {
 .ns-top-posts b {
   font-size: 16px;
   font-weight: 550;
+}
+.ns-publishing-patterns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 12px 0;
+}
+.ns-publishing-patterns > div {
+  min-width: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.ns-publishing-patterns span,
+.ns-publishing-patterns strong {
+  display: block;
+}
+.ns-publishing-patterns span {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  margin-bottom: 7px;
+}
+.ns-publishing-patterns strong {
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
 .ns-method {
   border-top: 1px solid var(--border-hairline);
@@ -1860,13 +1892,12 @@ body:has(.hl-header) .cr-progress {
   .ns-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .ns-kpis > div:nth-child(3) {
-    border-left: 0;
+  .ns-kpis > div:nth-child(n + 3) {
     border-top: 1px solid var(--border-hairline);
-    padding-left: 0;
   }
-  .ns-kpis > div:nth-child(4) {
-    border-top: 1px solid var(--border-hairline);
+  .ns-kpis > div:nth-child(2n + 1) {
+    border-left: 0;
+    padding-left: 0;
   }
   .ns-two-columns {
     grid-template-columns: 1fr;

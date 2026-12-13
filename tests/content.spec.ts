@@ -9,6 +9,13 @@ const channel = {
   url: "https://www.youtube.com/@metricartist",
   followers: 0,
 };
+const otherChannel = {
+  id: "channel-other",
+  platform: "youtube",
+  handle: "otherartist",
+  url: "https://www.youtube.com/@otherartist",
+  followers: 0,
+};
 const json = (route: Route, data: unknown) =>
   route.fulfill({
     status: 200,
@@ -50,6 +57,18 @@ test("LIVE Content shows persisted metrics, filters, comparisons and grounded gu
     video("ccccccccccc", "Video C · discussion", 14, 200, 20, 40),
     video("ddddddddddd", "Video D · recent", 2, 50, 5, 0),
   ];
+  const otherPosts = [video("eeeeeeeeeee", "Other artist video", 3, 40, 4, 2)];
+  const history = [
+    [25, 400],
+    [14, 500],
+    [2, 650],
+  ].map(([daysAgo, views]) => ({
+    account_id: channel.id,
+    resource_id: channel.id,
+    source: "YouTube Data API v3",
+    collected_at: new Date(now - daysAgo * 86_400_000).toISOString(),
+    metrics: { subscribers: 1200, views },
+  }));
   const report = {
     status: "ok",
     meta: {
@@ -120,6 +139,11 @@ test("LIVE Content shows persisted metrics, filters, comparisons and grounded gu
           name: "Metric Artist",
           channels: [channel],
         },
+        {
+          id: "other-artist-id",
+          name: "Other Artist",
+          channels: [otherChannel],
+        },
       ],
     }),
   );
@@ -128,29 +152,34 @@ test("LIVE Content shows persisted metrics, filters, comparisons and grounded gu
       channels: { handle: string }[];
       days?: number | null;
     };
+    const isOtherTalent = body.channels.some(
+      (item) => item.handle === otherChannel.handle,
+    );
+    const selectedChannel = isOtherTalent ? otherChannel : channel;
+    const allPosts = isOtherTalent ? otherPosts : posts;
     const days = body.days ?? null;
     const periodPosts =
       days !== null
-        ? posts.filter(
+        ? allPosts.filter(
             (post) => Date.parse(post.publishedAt) >= now - days * 86_400_000,
           )
-        : posts;
+        : allPosts;
     collectionHandles.push(...body.channels.map((item) => item.handle));
     return json(route, {
       talent: {
-        id: "metric-artist-id",
-        name: "Metric Artist",
+        id: isOtherTalent ? "other-artist-id" : "metric-artist-id",
+        name: isOtherTalent ? "Other Artist" : "Metric Artist",
         origin: "connected",
       },
       period: body.days ?? null,
       accounts: [
         {
-          ...channel,
+          ...selectedChannel,
           collected_at: generatedAt,
           metrics: {
-            title: "Metric Artist",
-            subscribers: 1200,
-            views: 650,
+            title: isOtherTalent ? "Other Artist" : "Metric Artist",
+            subscribers: isOtherTalent ? 25 : 1200,
+            views: isOtherTalent ? 90 : 650,
             videos: periodPosts.length,
             source: "YouTube Data API v3",
             sourceKind: "live",
@@ -168,7 +197,17 @@ test("LIVE Content shows persisted metrics, filters, comparisons and grounded gu
         errors: [],
         unavailable: 0,
       },
-      history: [],
+      history: isOtherTalent
+        ? [
+            {
+              account_id: otherChannel.id,
+              resource_id: otherChannel.id,
+              source: "YouTube Data API v3",
+              collected_at: generatedAt,
+              metrics: { subscribers: 25, views: 90 },
+            },
+          ]
+        : history,
       roster: { status: "imported", imported: 37 },
       insights: insightCalls ? report : null,
     });
@@ -273,5 +312,82 @@ test("LIVE Content shows persisted metrics, filters, comparisons and grounded gu
       document.documentElement.clientWidth,
   );
   expect(horizontalOverflow).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
+  await page
+    .getByRole("navigation", { name: "Primary navigation" })
+    .getByRole("link", { name: "Overview" })
+    .click();
+  await page.getByLabel("Global date range").selectOption("all");
+  const kpis = page.locator(".ns-kpis");
+  const metric = (label: string) =>
+    kpis
+      .locator(":scope > div")
+      .filter({ has: page.getByText(label, { exact: true }) });
+  await expect(
+    metric("Lifetime YouTube views").locator("dd").first(),
+  ).toHaveText("650");
+  await expect(metric("Views on posts").locator("dd").first()).toHaveText(
+    "650",
+  );
+  await expect(
+    metric("Median views per post").locator("dd").first(),
+  ).toHaveText("150");
+  await expect(metric("Engagement rate").locator("dd").first()).toHaveText(
+    "22.4%",
+  );
+  await expect(metric("Publishing frequency").locator("dd").first()).toHaveText(
+    "0.9/wk",
+  );
+
+  await page
+    .getByRole("navigation", { name: "Analytical sections" })
+    .getByRole("link", { name: "Content & Series" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Top-performing content" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Video B · breakout", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Publishing patterns" }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("navigation", { name: "Analytical sections" })
+    .getByRole("link", { name: "Performance" })
+    .click();
+  await expect(page.locator(".ns-snapshot-table tbody tr")).toHaveCount(3);
+  await expect(page.locator(".ns-performance .ns-chart-stat")).toContainText(
+    "650",
+  );
+  await expect(page.locator(".ns-two-columns")).toContainText("150");
+
+  await page.getByLabel("Global date range").selectOption("7d");
+  await expect(page.locator(".ns-snapshot-table tbody tr")).toHaveCount(1);
+  await expect(
+    page.getByText("Only one matched snapshot is available."),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Switch talent" }).click();
+  await page.getByRole("button", { name: /Other Artist/ }).click();
+  await expect(page.locator(".ns-talent-trigger strong")).toHaveText(
+    "Other Artist",
+  );
+  await expect(
+    metric("Lifetime YouTube views").locator("dd").first(),
+  ).toHaveText("90");
+  await expect(metric("Views on posts").locator("dd").first()).toHaveText("40");
+
+  await page.getByRole("button", { name: "Switch talent" }).click();
+  await page.getByRole("button", { name: /Metric Artist/ }).click();
+  await expect(page.locator(".ns-talent-trigger strong")).toHaveText(
+    "Metric Artist",
+  );
+  await expect(
+    metric("Lifetime YouTube views").locator("dd").first(),
+  ).toHaveText("650");
+  await expect(metric("Views on posts").locator("dd").first()).toHaveText("50");
   expect(errors).toEqual([]);
 });

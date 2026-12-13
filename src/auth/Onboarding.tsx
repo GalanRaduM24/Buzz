@@ -21,11 +21,11 @@ export function GenreChips({
           whileTap={{ scale: 0.94 }}
           animate={{
             backgroundColor: selected.includes(g)
-              ? "var(--buzz-ink)"
-              : "var(--buzz-paper)",
+              ? "var(--chip-selected-bg, var(--buzz-ink))"
+              : "var(--chip-bg, var(--buzz-paper))",
             color: selected.includes(g)
-              ? "var(--buzz-paper)"
-              : "var(--buzz-muted)",
+              ? "var(--chip-selected-text, var(--buzz-paper))"
+              : "var(--chip-text, var(--buzz-muted))",
           }}
           transition={spring}
           onClick={() =>

@@ -1,0 +1,119 @@
+{
+  "errors": [],
+  "results": [
+    {
+      "route": "performance",
+      "overflow": 0
+    },
+    {
+      "route": "audience",
+      "overflow": 0
+    },
+    {
+      "route": "content-series",
+      "overflow": 0
+    },
+    {
+      "route": "internet-pulse",
+      "overflow": 0
+    },
+    {
+      "route": "benchmarking",
+      "overflow": 0
+    },
+    {
+      "route": "growth-strategy",
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "route": "overview/summary",
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "route": "content",
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "route": "studio",
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "route": "overview/summary",
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "route": "content",
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "route": "studio",
+      "overflow": 0
+    },
+    {
+      "width": 768,
+      "route": "overview/summary",
+      "overflow": 0
+    },
+    {
+      "width": 768,
+      "route": "content",
+      "overflow": 0
+    },
+    {
+      "width": 768,
+      "route": "studio",
+      "overflow": 0
+    },
+    {
+      "width": 1024,
+      "route": "overview/summary",
+      "overflow": 0
+    },
+    {
+      "width": 1024,
+      "route": "content",
+      "overflow": 0
+    },
+    {
+      "width": 1024,
+      "route": "studio",
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "route": "overview/summary",
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "route": "content",
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "route": "studio",
+      "overflow": 0
+    },
+    {
+      "width": 1920,
+      "route": "overview/summary",
+      "overflow": 0
+    },
+    {
+      "width": 1920,
+      "route": "content",
+      "overflow": 0
+    },
+    {
+      "width": 1920,
+      "route": "studio",
+      "overflow": 0
+    }
+  ]
+}

@@ -18,6 +18,8 @@ import { pageMotion } from "./lib/motion";
 import { useCreator } from "./creator/store";
 import ChannelSetup from "./creator/ChannelSetup";
 import { useMode } from "./live/mode";
+import { OverviewSidebar, TalentBar } from "./creator/NightShell";
+import { sections, workspaceHref } from "./creator/workspace";
 import ModeSwitch, { LiveBanner, useLiveHealth } from "./live/ModeSwitch";
 const Overview = lazy(() => import("./creator/Overview"));
 const Posts = lazy(() => import("./creator/Posts"));
@@ -26,15 +28,16 @@ const Buzz = lazy(() => import("./creator/Buzz"));
 const Profile = lazy(() => import("./research/Profile"));
 const nav = [
   { label: "Overview", path: "artist/overview", Icon: LayoutDashboard },
-  { label: "Posts", path: "artist/posts", Icon: ListVideo },
-  { label: "Buzz", path: "artist/buzz", Icon: FlaskConical },
+  { label: "Content", path: "artist/content", Icon: ListVideo },
+  { label: "Studio", path: "artist/studio", Icon: FlaskConical },
 ];
 function pathNow() {
-  return location.hash.slice(1).replace(/^\//, "") || "";
+  return (location.hash.slice(1).replace(/^\//, "") || "").split("?")[0];
 }
 export default function App() {
   const [path, setPath] = useState(pathNow);
-  const { session, profile, startDemo, logout } = useResearch();
+  const [, updateNavigationQuery] = useState(location.hash);
+  const { session, profile, logout } = useResearch();
   const mode = useMode((s) => s.mode);
   const [command, setCommand] = useState(false);
   const [query, setQuery] = useState("");
@@ -64,6 +67,7 @@ export default function App() {
   useEffect(() => {
     const update = () => {
       setPath(pathNow());
+      updateNavigationQuery(location.hash);
       window.scrollTo(0, 0);
       setMenu(false);
     };
@@ -101,7 +105,10 @@ export default function App() {
     if (!profile.onboarded && !path.startsWith("auth")) go("onboarding");
   }, [path, session, profile.onboarded, creatorReady, channels.length, logout]);
   useEffect(() => {
-    const label = nav.find((n) => path.startsWith(n.path))?.label;
+    const canonical = path
+      .replace("artist/posts", "artist/content")
+      .replace("artist/buzz", "artist/studio");
+    const label = nav.find((n) => canonical.startsWith(n.path))?.label;
     document.title = label ? `${label} — Buzz` : "Buzz — Make some noise.";
   }, [path]);
   useEffect(() => {
@@ -124,20 +131,28 @@ export default function App() {
       <Auth mode={path.startsWith("auth/") ? path.split("/")[1] : "welcome"} />
     );
   if (path === "onboarding" || !profile.onboarded) return <Onboarding />;
-  const [, section = "", sub] = path.split("/");
+  const [, rawSection = "", sub] = path.split("/");
+  const section =
+    rawSection === "posts"
+      ? "content"
+      : rawSection === "buzz"
+        ? "studio"
+        : rawSection;
+  const overviewSection = sections.some((s) => s.id === sub) ? sub! : "summary";
+  const isOverview = !["content", "studio", "profile"].includes(section);
   if (section === "channels") return <ChannelSetup />;
   const activePath = `artist/${section || "overview"}`;
   const content =
-    section === "posts" && sub ? (
+    section === "content" && sub && rawSection === "posts" ? (
       <PostDetail id={sub} />
-    ) : section === "posts" ? (
-      <Posts />
-    ) : section === "buzz" ? (
+    ) : section === "content" ? (
+      <Posts selectedId={sub} />
+    ) : section === "studio" ? (
       <Buzz />
     ) : section === "profile" ? (
       <Profile />
     ) : (
-      <Overview />
+      <Overview section={overviewSection} />
     );
   return (
     <>
@@ -157,14 +172,14 @@ export default function App() {
           href="#artist/overview"
           aria-label="Buzz home"
         >
-          buzz<span aria-hidden="true">✦</span>
+          buzz<span aria-hidden="true">•</span>
         </a>
         <nav aria-label="Primary navigation" className="hl-primary-nav">
           {nav.map((n) => {
             const active = activePath === n.path;
             return (
               <a
-                href={`#${n.path}`}
+                href={workspaceHref(n.path)}
                 key={n.path}
                 className={active ? "active" : ""}
                 aria-current={active ? "page" : undefined}
@@ -238,32 +253,39 @@ export default function App() {
         </div>
       </header>
       <LiveBanner />
-      <main id="main" tabIndex={-1} className="main hitlab-main">
-        <Suspense
-          fallback={
-            <div
-              className="skeleton"
-              role="status"
-              aria-busy="true"
-              aria-label="Loading"
-            >
-              <div />
-              <div />
-            </div>
-          }
-        >
-          <AnimatePresence mode="wait">
-            <motion.div key={`${mode}:${path}`} {...pageMotion}>
-              {content}
-            </motion.div>
-          </AnimatePresence>
-        </Suspense>
-      </main>
+      <TalentBar />
+      <div className={`ns-app-body ${isOverview ? "with-sidebar" : ""}`}>
+        {isOverview && <OverviewSidebar section={overviewSection} />}
+        <main id="main" tabIndex={-1} className="main hitlab-main">
+          <Suspense
+            fallback={
+              <div
+                className="skeleton"
+                role="status"
+                aria-busy="true"
+                aria-label="Loading"
+              >
+                <div />
+                <div />
+              </div>
+            }
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${mode}:${activePath}:${isOverview ? overviewSection : (sub ?? "")}:${channels.map((c) => c.id).join(",")}`}
+                {...pageMotion}
+              >
+                {content}
+              </motion.div>
+            </AnimatePresence>
+          </Suspense>
+        </main>
+      </div>
       <footer className="hitlab-footer hl-footer">
         <span>
           {mode === "live"
             ? "LIVE · data from the Buzz service"
-            : "DEMO · sample data, no live services"}
+            : "DEMO workspace · source labels distinguish samples and research"}
         </span>
         <span>BIT PLEASE! / 2026</span>
       </footer>
@@ -282,6 +304,10 @@ export default function App() {
         <div className="command-list">
           {[
             ...nav,
+            ...sections.map((s) => ({
+              label: s.label,
+              path: `artist/overview/${s.id}`,
+            })),
             { label: "Channels", path: "artist/channels" },
             { label: "Profile", path: "artist/profile" },
           ]
@@ -290,7 +316,7 @@ export default function App() {
               <button
                 key={n.path}
                 onClick={() => {
-                  go(n.path);
+                  location.hash = workspaceHref(n.path).slice(1);
                   setCommand(false);
                   setQuery("");
                 }}

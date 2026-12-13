@@ -1,260 +1,278 @@
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import {
-  ChevronRight,
-  MessageCircle,
-  Pause,
-  Play,
-  RefreshCw,
-} from "lucide-react";
+import { motion } from "motion/react";
+import { ArrowUpRight, Pause, Play, RefreshCw, Search, X } from "lucide-react";
 import { Button, Select } from "../components/ui";
-import { ErrorState } from "../components/states";
-import { go } from "../research/state";
+import { ErrorState, Disclosure, ProvenanceTag } from "../components/states";
 import { useMode } from "../live/mode";
 import { useCreator } from "./store";
-import { platforms } from "./mock";
 import {
   MonitorBadge,
   PlatformBadge,
+  SentimentBar,
   ago,
   compact,
-  monitorLabel,
   monitorOf,
 } from "./shared";
-import { PostThumb } from "./PostThumb";
+import { useWorkspaceFilters, workspaceHref, postInRange } from "./workspace";
+import { Unavailable } from "./NightShell";
 import AnalyzePost from "./AnalyzePost";
-import { Disclosure } from "../components/states";
-import type { MonitorStatus } from "./types";
-
-const order: Record<MonitorStatus, number> = {
-  critical: 0,
-  warning: 1,
-  opportunity: 2,
-  collecting: 3,
-  healthy: 4,
-};
-
-export default function Posts() {
+import PostDetail from "./PostDetail";
+import { PostThumb } from "./PostThumb";
+export default function Posts({ selectedId }: { selectedId?: string }) {
   const {
     posts,
-    channels,
     live,
     setLive,
     loadPosts,
     postsLoading,
-    postsLoaded,
     postsError,
     postsFetchedAt,
   } = useCreator();
   const mode = useMode((s) => s.mode);
+  const { platform, range } = useWorkspaceFilters();
+  const [query, setQuery] = useState("");
+  const [view, setView] = useState("posts");
+  const [sort, setSort] = useState("attention");
+  const [status, setStatus] = useState("all");
   const simulated =
     mode === "demo" && posts.length > 0 && !posts.some((p) => p.analyzedAt);
-  const [platform, setPlatform] = useState("all");
-  const [status, setStatus] = useState<MonitorStatus | "all">("all");
-  const [sort, setSort] = useState("attention");
-  const all = useMemo(
-    () => posts.map((p) => ({ p, m: monitorOf(p) })),
-    [posts],
-  );
+  const latest = Math.max(0, ...posts.map((p) => p.publishedAt));
   const rows = useMemo(
     () =>
-      all
-        .filter(({ p }) => platform === "all" || p.platform === platform)
-        .filter(({ m }) => status === "all" || m.status === status)
-        .sort((x, y) =>
+      posts
+        .filter(
+          (p) =>
+            (platform === "all" || p.platform === platform) &&
+            postInRange(p.publishedAt, range, latest),
+        )
+        .filter((p) =>
+          `${p.title} ${p.themes.map((t) => t.label).join(" ")}`
+            .toLowerCase()
+            .includes(query.toLowerCase()),
+        )
+        .filter(
+          (p) =>
+            view !== "flagged" ||
+            ["warning", "critical"].includes(monitorOf(p).status),
+        )
+        .filter((p) => status === "all" || monitorOf(p).status === status)
+        .sort((a, b) =>
           sort === "newest"
-            ? y.p.publishedAt - x.p.publishedAt
+            ? b.publishedAt - a.publishedAt
             : sort === "views"
-              ? y.p.views - x.p.views
-              : order[x.m.status] - order[y.m.status] ||
-                y.p.publishedAt - x.p.publishedAt,
+              ? b.views - a.views
+              : [
+                  "critical",
+                  "warning",
+                  "opportunity",
+                  "collecting",
+                  "healthy",
+                ].indexOf(monitorOf(a).status) -
+                [
+                  "critical",
+                  "warning",
+                  "opportunity",
+                  "collecting",
+                  "healthy",
+                ].indexOf(monitorOf(b).status),
         ),
-    [all, platform, status, sort],
+    [posts, platform, range, query, view, status, sort, latest],
   );
-  const counts = all.reduce<Partial<Record<MonitorStatus, number>>>(
-    (acc, r) => ({ ...acc, [r.m.status]: (acc[r.m.status] || 0) + 1 }),
-    {},
-  );
-
   return (
-    <div className="hl-page">
-      <header className="hl-head">
-        <div>
-          <h1>Posts</h1>
-          <p className="muted">
-            {postsFetchedAt
-              ? `Updated ${ago(postsFetchedAt)}`
-              : "Comment signals across your channels"}
-            {simulated && live ? " · simulated activity" : ""}
-          </p>
-        </div>
-        <div className="row">
-          {simulated && (
+    <div className={`hl-page ns-content ${selectedId ? "has-detail" : ""}`}>
+      <div className="ns-content-main">
+        <header className="ns-page-heading">
+          <div>
+            <div className="ns-breadcrumb">Workspace / Content</div>
+            <h1>Content</h1>
+            <p>
+              {postsFetchedAt
+                ? `Updated ${ago(postsFetchedAt)}`
+                : "Monitor what’s out in the world."}
+              {simulated && live ? " · simulated activity" : ""}
+            </p>
+          </div>
+          <div className="row">
+            {simulated && (
+              <Button aria-pressed={!live} onClick={() => setLive(!live)}>
+                {live ? <Pause size={13} /> : <Play size={13} />}
+                <span>{live ? "Pause simulation" : "Resume simulation"}</span>
+              </Button>
+            )}
             <Button
-              variant="ghost"
-              onClick={() => setLive(!live)}
-              aria-pressed={!live}
+              onClick={() => void loadPosts()}
+              disabled={postsLoading}
+              aria-label="Refresh posts"
             >
-              {live ? <Pause size={14} /> : <Play size={14} />}{" "}
-              {live ? "Pause simulation" : "Resume simulation"}
+              <RefreshCw size={14} className={postsLoading ? "spin" : ""} />
             </Button>
-          )}
-          <Button onClick={() => void loadPosts()} disabled={postsLoading}>
-            <RefreshCw size={14} className={postsLoading ? "spin" : ""} />{" "}
-            Refresh
-          </Button>
-        </div>
-      </header>
-
-      {mode === "live" && (
-        <Disclosure
-          summary="Analyse a post with Gemini"
-          defaultOpen={!posts.length}
-        >
-          <AnalyzePost />
-        </Disclosure>
-      )}
-
-      <div className="hl-filterbar">
-        <div className="hl-chips" role="group" aria-label="Filter by status">
-          <button
-            aria-pressed={status === "all"}
-            className={status === "all" ? "on" : ""}
-            onClick={() => setStatus("all")}
+          </div>
+        </header>
+        {mode === "live" && (
+          <Disclosure
+            summary="Analyse a post with Gemini"
+            defaultOpen={!posts.length}
           >
-            All <b>{all.length}</b>
-          </button>
-          {(Object.keys(order) as MonitorStatus[]).map((s) =>
-            counts[s] ? (
+            <AnalyzePost />
+          </Disclosure>
+        )}
+        <div className="ns-content-toolbar">
+          <div className="ns-tabs" aria-label="Content view">
+            {["posts", "series", "flagged"].map((v) => (
               <button
-                key={s}
-                aria-pressed={status === s}
-                className={`${status === s ? "on" : ""} st-${s}`}
-                onClick={() => setStatus(s)}
+                key={v}
+                aria-pressed={view === v}
+                onClick={() => setView(v)}
               >
-                {monitorLabel[s]} <b>{counts[s]}</b>
+                {v[0].toUpperCase() + v.slice(1)}
+                {v === "posts" ? ` · ${posts.length}` : ""}
               </button>
-            ) : null,
-          )}
-        </div>
-        <Select
-          aria-label="Platform"
-          value={platform}
-          onChange={(e) => setPlatform(e.target.value)}
-        >
-          <option value="all">All platforms</option>
-          {platforms
-            .filter((p) => channels.some((c) => c.platform === p.id))
-            .map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
             ))}
-        </Select>
-        <Select
-          aria-label="Sort"
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-        >
-          <option value="attention">Needs attention first</option>
-          <option value="newest">Newest first</option>
-          <option value="views">Most viewed</option>
-        </Select>
-      </div>
-
-      {postsError ? (
-        <ErrorState
-          title={postsError.title}
-          message={postsError.message}
-          onRetry={() => void loadPosts()}
-        />
-      ) : !postsLoaded ? (
-        <div
-          className="skeleton"
-          role="status"
-          aria-busy="true"
-          aria-label="Loading posts"
-        >
-          <div />
-          <div />
+          </div>
+          <label className="ns-search">
+            <Search size={14} />
+            <input
+              aria-label="Search posts and themes"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search posts & themes"
+            />
+          </label>
+          <Select
+            aria-label="Sort content"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+          >
+            <option value="attention">Needs attention</option>
+            <option value="newest">Newest first</option>
+            <option value="views">Most views</option>
+          </Select>
+          <Select
+            aria-label="Filter content status"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+          >
+            <option value="all">All signals</option>
+            {[
+              "healthy",
+              "opportunity",
+              "warning",
+              "critical",
+              "collecting",
+            ].map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </Select>
         </div>
-      ) : !posts.length ? (
-        <div className="hl-empty">
-          <strong>No posts yet.</strong>
-          <p className="muted">
-            {mode === "live"
-              ? "The live service doesn't ingest channel feeds yet. Analyse a post above to monitor it here."
-              : "New posts from your channels appear here once they're published."}
-          </p>
-        </div>
-      ) : !rows.length ? (
-        <div className="hl-empty">
-          <strong>No posts match these filters.</strong>
-        </div>
-      ) : (
-        <ul className="hl-feed">
-          <AnimatePresence initial={false}>
-            {rows.map(({ p, m }) => {
-              const theme = [...p.themes].sort((a, b) => b.share - a.share)[0];
-              return (
-                <motion.li
-                  key={p.id}
-                  layout="position"
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                >
-                  <button
-                    className={`hl-post st-${m.status}`}
-                    onClick={() => go(`artist/posts/${p.id}`)}
+        {postsError && (
+          <ErrorState
+            title={postsError.title}
+            message={postsError.message}
+            onRetry={() => void loadPosts()}
+          />
+        )}
+        {view === "series" ? (
+          <Unavailable
+            title="Series catalogue"
+            reason="Verified episode membership and series IDs are not supplied by the existing API. Explore individual posts while series-level monitoring is planned."
+            planned
+          />
+        ) : (
+          <>
+            <div className="ns-post-table-heading">
+              <span>Post</span>
+              <span>Views</span>
+              <span>Engagement</span>
+              <span>Audience tone</span>
+              <span>Signal</span>
+            </div>
+            <ul
+              className="hl-feed ns-post-table"
+              aria-label="Monitored content"
+            >
+              {rows.map((p) => {
+                const m = monitorOf(p);
+                return (
+                  <motion.li
+                    key={p.id}
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
                   >
-                    <PostThumb post={p} />
-                    <span className="hl-post-main">
-                      <span className="hl-post-top">
-                        <PlatformBadge platform={p.platform} />
-                        <strong>{p.title}</strong>
-                        {p.isNew && <span className="cr-new">NEW</span>}
+                    <a
+                      href={workspaceHref(`artist/content/${p.id}`)}
+                      className={selectedId === p.id ? "selected" : ""}
+                    >
+                      <span className="ns-post-identity">
+                        <PostThumb post={p} />
+                        <span>
+                          <strong>{p.title}</strong>
+                          <small>
+                            <PlatformBadge platform={p.platform} />
+                            {p.platform} · {ago(p.publishedAt)}
+                          </small>
+                        </span>
                       </span>
-                      <span className="hl-post-metrics">
+                      <b>{p.metricsUnavailable ? "—" : compact(p.views)}</b>
+                      <span className="ns-post-engagement">
+                        {p.metricsUnavailable || !p.views
+                          ? "Unavailable"
+                          : `${(((p.likes + p.comments) / p.views) * 100).toFixed(1)}%`}
+                      </span>
+                      <span className="ns-post-sentiment">
                         {p.metricsUnavailable ? (
-                          <>
-                            Analysed {ago(p.analyzedAt ?? p.publishedAt)} ·{" "}
-                            {p.comments} comments supplied
-                          </>
+                          "Unavailable"
                         ) : (
                           <>
-                            {ago(p.publishedAt)} · {compact(p.views)} views ·{" "}
-                            {compact(p.comments)} comments
-                            {p.sentiment.negative >= 15 && (
-                              <> · {p.sentiment.negative}% negative</>
-                            )}
+                            <SentimentBar {...p.sentiment} />
+                            <small>{p.sentiment.negative}% negative</small>
                           </>
                         )}
                       </span>
-                      {theme && (
-                        <span className="hl-post-theme">
-                          <MessageCircle size={12} aria-hidden="true" />{" "}
-                          {theme.label}
-                          {Number.isFinite(theme.share) && (
-                            <span className="muted"> · {theme.share}%</span>
-                          )}
-                        </span>
-                      )}
-                    </span>
-                    <span className="hl-post-side">
                       <MonitorBadge status={m.status} />
-                      <span className="hl-post-action">{m.headline}</span>
-                    </span>
-                    <ChevronRight
-                      size={16}
-                      aria-hidden="true"
-                      className="hl-chev"
-                    />
-                  </button>
-                </motion.li>
-              );
-            })}
-          </AnimatePresence>
-        </ul>
+                      <ArrowUpRight size={13} className="ns-post-arrow" />
+                    </a>
+                  </motion.li>
+                );
+              })}
+            </ul>
+            {!rows.length && !postsLoading && (
+              <Unavailable
+                title="No matching posts"
+                reason="Try a different search, signal or platform filter."
+              />
+            )}
+            {postsLoading && !posts.length && (
+              <div
+                className="skeleton"
+                role="status"
+                aria-label="Loading posts"
+              >
+                <div />
+                <div />
+              </div>
+            )}
+            <div className="ns-content-note">
+              <ProvenanceTag p={simulated ? "demo" : "observed"} />
+              <span>
+                Engagement = (likes + comments) ÷ views. Audience tone and
+                status are AI estimates.
+              </span>
+            </div>
+          </>
+        )}
+      </div>
+      {selectedId && (
+        <aside className="ns-content-detail" aria-label="Content detail">
+          <a
+            className="ns-detail-close"
+            href={workspaceHref("artist/content")}
+            aria-label="Close content detail"
+          >
+            <X size={18} />
+          </a>
+          <PostDetail id={selectedId} />
+        </aside>
       )}
     </div>
   );

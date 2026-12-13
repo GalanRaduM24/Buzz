@@ -892,7 +892,34 @@ async function claudeChosen() {
   return Boolean(s?.configured && s.provider === "claude");
 }
 
-export const creatorAdapter = (): CreatorAdapter =>
-  useMode.getState().mode === "live"
-    ? liveOrClaudeAdapter
-    : studioOrDemoAdapter;
+export function enableSamplePreview() {
+  // Explicit opt-in; restricted to the existing Selly fixture in DEMO mode.
+  sessionStorage.setItem("buzz-sample-preview", "selly");
+}
+export const creatorAdapter = (): CreatorAdapter => {
+  if (useMode.getState().mode === "live") return liveOrClaudeAdapter;
+  if (sessionStorage.getItem("buzz-sample-preview") === "selly")
+    return {
+      overview: (channels, on, signal) =>
+        (isSellyChannels(channels)
+          ? demoCreatorAdapter
+          : studioOrDemoAdapter
+        ).overview(channels, on, signal),
+      posts: (channels, signal) =>
+        (isSellyChannels(channels)
+          ? demoCreatorAdapter
+          : studioOrDemoAdapter
+        ).posts(channels, signal),
+      analyzeMedia: (input, on, signal) =>
+        (isSellyChannels(input.channels)
+          ? demoCreatorAdapter
+          : studioOrDemoAdapter
+        ).analyzeMedia(input, on, signal),
+      pulse: (query, channels, on, signal) =>
+        (isSellyChannels(channels)
+          ? demoCreatorAdapter
+          : studioOrDemoAdapter
+        ).pulse(query, channels, on, signal),
+    };
+  return studioOrDemoAdapter;
+};

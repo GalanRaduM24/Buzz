@@ -52,6 +52,7 @@ export function Modal({
   description,
   children,
   wide = false,
+  className = "",
 }: {
   open: boolean;
   onClose: () => void;
@@ -59,13 +60,14 @@ export function Modal({
   description?: string;
   children: ReactNode;
   wide?: boolean;
+  className?: string;
 }) {
   return (
     <Dialog.Root open={open} onOpenChange={(v) => !v && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="modal-overlay" />
         <Dialog.Content
-          className={`modal ${wide ? "wide" : ""}`}
+          className={`modal ${wide ? "wide" : ""} ${className}`}
           aria-describedby={description ? "modal-description" : undefined}
         >
           <div className="modal-heading">

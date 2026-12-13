@@ -12,11 +12,13 @@ import type { Channel, Platform } from "./types";
 export default function ChannelSetup() {
   const saved = useCreator((s) => s.channels);
   const setChannels = useCreator((s) => s.setChannels);
-  const [channels, setLocal] = useState<Channel[]>(saved);
+  const addingTalent =
+    new URLSearchParams(location.hash.split("?")[1]).get("new") === "1";
+  const [channels, setLocal] = useState<Channel[]>(addingTalent ? [] : saved);
   const [platform, setPlatform] = useState<Platform>("tiktok");
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
-  const editing = saved.length > 0;
+  const editing = saved.length > 0 && !addingTalent;
 
   function add(e: React.FormEvent) {
     e.preventDefault();

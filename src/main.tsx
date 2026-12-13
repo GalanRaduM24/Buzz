@@ -9,6 +9,7 @@ import "./hitlab.css";
 import "./creator.css";
 import "./refine.css";
 import "./buzz-theme.css";
+import "./night-studio.css";
 import { applyBuzzMetadata } from "./brand";
 applyBuzzMetadata();
 createRoot(document.getElementById("root")!).render(

@@ -1,4 +1,25 @@
 import { test, expect } from "@playwright/test";
+
+// Demo journeys isolate provider availability; live API contracts are covered in studio.spec.ts.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/live/health", (route) =>
+    route.fulfill({
+      json: {
+        mode: "live",
+        data: {
+          status: "ok",
+          gemini: "unconfigured",
+          models: [],
+          studio: {
+            provider: "gemini",
+            configured: false,
+            model: "unconfigured",
+          },
+        },
+      },
+    }),
+  );
+});
 import type { Page } from "@playwright/test";
 
 async function creatorDemo(page: Page) {
@@ -11,12 +32,16 @@ async function creatorDemo(page: Page) {
   });
 }
 
-test("the top bar has only Overview, Posts and Buzz", async ({ page }) => {
+test("the top bar has only Overview, Content and Studio", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await creatorDemo(page);
   const nav = page.getByRole("navigation", { name: "Primary navigation" });
-  await expect(nav.getByRole("link")).toHaveText(["Overview", "Posts", "Buzz"]);
+  await expect(nav.getByRole("link")).toHaveText([
+    "Overview",
+    "Content",
+    "Studio",
+  ]);
   await expect(
     page.getByRole("button", { name: "Explore Fan demo" }),
   ).toHaveCount(0);
@@ -28,7 +53,7 @@ test("the top bar has only Overview, Posts and Buzz", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("artists connect channels, then use Overview, Posts and Buzz", async ({
+test("artists connect channels, then use analytical sections, Content and Studio", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -37,12 +62,14 @@ test("artists connect channels, then use Overview, Posts and Buzz", async ({
   await page.getByRole("button", { name: "Explore Artist demo" }).click();
   await page.getByRole("button", { name: "Use demo channels" }).click();
   await page.getByRole("button", { name: /Analyse my channels/ }).click();
+  await page.goto("/#artist/overview/audience");
   await expect(page.locator(".hl-main-audience > li")).toHaveCount(3);
+  await page.goto("/#artist/overview/internet-pulse");
   await expect(page.locator(".hl-discussions > li")).toHaveCount(5);
   const nav = page.getByRole("navigation", { name: "Primary navigation" });
-  await nav.getByRole("link", { name: "Posts" }).click();
+  await nav.getByRole("link", { name: "Content" }).click();
   await expect(page.locator(".hl-feed > li").first()).toBeVisible();
-  await nav.getByRole("link", { name: "Buzz" }).click();
+  await nav.getByRole("link", { name: "Studio" }).click();
   await page.getByRole("button", { name: "Remove link" }).click();
   await expect(page.getByText("Drop an MP4 or a thumbnail")).toBeVisible();
   await pasteText(page, "https://youtu.be/demo123");
@@ -92,7 +119,7 @@ test("Buzz Concept mode tests a thumbnail and description before filming", async
   });
   await page
     .getByRole("navigation", { name: "Primary navigation" })
-    .getByRole("link", { name: "Buzz" })
+    .getByRole("link", { name: "Studio" })
     .click();
   await expect(page.getByRole("tab")).toHaveCount(0);
   await expect(page.getByText("No production cost")).toHaveCount(0);
@@ -156,7 +183,7 @@ test("Buzz accepts an MP4 upload as a finished clip", async ({ page }) => {
   });
   await page
     .getByRole("navigation", { name: "Primary navigation" })
-    .getByRole("link", { name: "Buzz" })
+    .getByRole("link", { name: "Studio" })
     .click();
   await page.getByRole("button", { name: "Remove link" }).click();
   await page.getByLabel("Video or image", { exact: true }).setInputFiles({
@@ -246,3 +273,74 @@ for (const width of [320, 390, 768, 1440])
         .toBeLessThanOrEqual(1);
     }
   });
+
+test("analytical navigation preserves filters, history and sidebar preference", async ({
+  page,
+}) => {
+  await creatorDemo(page);
+  await page
+    .getByLabel("Global platform", { exact: true })
+    .selectOption("youtube");
+  await page
+    .getByLabel("Global date range", { exact: true })
+    .selectOption("3m");
+  await page
+    .getByRole("navigation", { name: "Analytical sections" })
+    .getByRole("link", { name: "Performance", exact: true })
+    .click();
+  await expect(page).toHaveURL(
+    /overview\/performance\?.*platform=youtube.*range=3m/,
+  );
+  await expect(
+    page.getByRole("heading", { name: "Performance", exact: true, level: 1 }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Collapse sidebar", exact: true })
+    .press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Expand sidebar", exact: true }),
+  ).toHaveAttribute("aria-expanded", "false");
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Expand sidebar", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Global platform", { exact: true })).toHaveValue(
+    "youtube",
+  );
+  await page
+    .getByRole("button", { name: "Expand sidebar", exact: true })
+    .click();
+  await page
+    .getByRole("navigation", { name: "Analytical sections" })
+    .getByRole("link", { name: "Audience", exact: true })
+    .click();
+  await page.goBack();
+  await expect(
+    page.getByRole("heading", { name: "Performance", exact: true, level: 1 }),
+  ).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Primary navigation" })
+    .getByRole("link", { name: "Content", exact: true })
+    .click();
+  await expect(
+    page.getByLabel("Global date range", { exact: true }),
+  ).toHaveValue("3m");
+  await page
+    .getByLabel("Search posts and themes")
+    .fill("no matching title in this feed");
+  await expect(
+    page.getByText("No matching posts", { exact: true }),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#artist/overview/audience?platform=youtube&range=3m");
+  await page
+    .getByLabel("Overview /", { exact: true })
+    .selectOption("growth-strategy");
+  await expect(
+    page.getByRole("heading", {
+      name: "Growth & Strategy",
+      exact: true,
+      level: 1,
+    }),
+  ).toBeVisible();
+});

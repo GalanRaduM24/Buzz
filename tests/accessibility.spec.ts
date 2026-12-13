@@ -1,4 +1,25 @@
 import { test, expect } from "@playwright/test";
+
+// Demo journeys isolate provider availability; live API contracts are covered in studio.spec.ts.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/live/health", (route) =>
+    route.fulfill({
+      json: {
+        mode: "live",
+        data: {
+          status: "ok",
+          gemini: "unconfigured",
+          models: [],
+          studio: {
+            provider: "gemini",
+            configured: false,
+            model: "unconfigured",
+          },
+        },
+      },
+    }),
+  );
+});
 import AxeBuilder from "@axe-core/playwright";
 test("authentication and fully rendered research screens meet automated WCAG AA checks", async ({
   page,
@@ -64,8 +85,9 @@ test("Buzz Video and Concept results meet WCAG AA", async ({ page }) => {
   });
   await page
     .getByRole("navigation", { name: "Primary navigation" })
-    .getByRole("link", { name: "Buzz" })
+    .getByRole("link", { name: "Studio" })
     .click();
+  await expect(page.locator(".bz-card")).toBeVisible();
   const violations = async () =>
     (
       await new AxeBuilder({ page })

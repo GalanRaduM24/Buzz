@@ -9,6 +9,10 @@ import { isSellyChannels } from "./personas/selly";
 import { describeError } from "../live/http";
 import { useMode } from "../live/mode";
 
+let overviewAbort: AbortController | null = null;
+let postsAbort: AbortController | null = null;
+let requestVersion = 0;
+
 type Err = { title: string; message: string; retryable: boolean } | null;
 
 const channelsKey = (sessionId: string) =>
@@ -89,6 +93,9 @@ export const useCreator = create<CreatorState>((set, get) => ({
     } catch {
       channels = [];
     }
+    requestVersion++;
+    overviewAbort?.abort();
+    postsAbort?.abort();
     set({
       sessionId,
       key,
@@ -111,10 +118,21 @@ export const useCreator = create<CreatorState>((set, get) => ({
     });
   },
   setChannels: (channels) => {
+    requestVersion++;
+    overviewAbort?.abort();
+    postsAbort?.abort();
     const id = get().sessionId;
     if (id) sessionStorage.setItem(channelsKey(id), JSON.stringify(channels));
     set({
       channels,
+      analyzing: false,
+      overviewProgress: null,
+      overviewWarnings: [],
+      analyses: [],
+      pulse: null,
+      feedback: {},
+      shared: {},
+      postsLoading: false,
       overview: null,
       overviewError: null,
       posts: [],
@@ -127,6 +145,8 @@ export const useCreator = create<CreatorState>((set, get) => ({
     if (get().analyzing) return;
     if (get().overview) refreshStudio();
     const k = get().key;
+    const version = requestVersion;
+    overviewAbort = new AbortController();
     set({
       analyzing: true,
       overviewStep: 0,
@@ -137,31 +157,40 @@ export const useCreator = create<CreatorState>((set, get) => ({
       const { overview, warnings } = await creatorAdapter().overview(
         get().channels,
         (p) => {
-          if (get().key === k)
+          if (get().key === k && version === requestVersion)
             set({ overviewStep: p.step, overviewProgress: p });
         },
+        overviewAbort.signal,
       );
-      if (get().key !== k) return;
+      if (get().key !== k || version !== requestVersion) return;
       set({ overview, overviewWarnings: warnings });
     } catch (e) {
-      if (get().key === k) set({ overviewError: describeError(e) });
+      if (get().key === k && version === requestVersion)
+        set({ overviewError: describeError(e) });
     } finally {
-      if (get().key === k) set({ analyzing: false, overviewProgress: null });
+      if (get().key === k && version === requestVersion)
+        set({ analyzing: false, overviewProgress: null });
     }
   },
   loadPosts: async () => {
     if (get().postsLoading) return;
     const k = get().key;
+    const version = requestVersion;
+    postsAbort = new AbortController();
     set({ postsLoading: true, postsError: null });
     try {
-      const posts = await creatorAdapter().posts(get().channels);
-      if (get().key !== k) return;
+      const posts = await creatorAdapter().posts(
+        get().channels,
+        postsAbort.signal,
+      );
+      if (get().key !== k || version !== requestVersion) return;
       set({ posts, ticks: 0, postsLoaded: true, postsFetchedAt: Date.now() });
     } catch (e) {
-      if (get().key === k)
+      if (get().key === k && version === requestVersion)
         set({ postsError: describeError(e), postsLoaded: true });
     } finally {
-      if (get().key === k) set({ postsLoading: false });
+      if (get().key === k && version === requestVersion)
+        set({ postsLoading: false });
     }
   },
   setLive: (live) => set({ live }),

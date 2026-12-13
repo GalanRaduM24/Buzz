@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import gsap from "gsap";
+import { workspaceHref } from "./workspace";
+import AudienceTests from "./AudienceTests";
 import { Check, ImagePlus, Link2, Lock, Send, Star, X } from "lucide-react";
 import { Button, PageHeader, useToast } from "../components/ui";
 import { ErrorState, ProvenanceTag, mmss } from "../components/states";
@@ -706,8 +710,35 @@ export default function Buzz() {
   // nothing is analysed until the user runs the test.
   const [link, setLink] = useState(selly ? sellyPilotLink : "");
   const [media, setMedia] = useState<Media | null>(null);
+  const [ideaOnly, setIdeaOnly] = useState(false);
   const [title, setTitle] = useState(selly ? sellyPilotTitle : "");
-  const [desc, setDesc] = useState("");
+  const origin = new URLSearchParams(location.hash.split("?")[1]).get("from");
+  const originPost = origin?.startsWith("post:")
+    ? useCreator.getState().posts.find((p) => p.id === origin.slice(5))
+    : null;
+  const originTip = origin?.startsWith("action:")
+    ? useCreator.getState().overview?.tips[Number(origin.slice(7))]
+    : null;
+  const [desc, setDesc] = useState(
+    originPost?.summary ?? originTip?.detail ?? "",
+  );
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!stage.current || reducedMotion()) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".ns-studio .page-header",
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+      );
+      gsap.fromTo(
+        ".ns-studio-sidebar",
+        { opacity: 0, x: 12 },
+        { opacity: 1, x: 0, duration: 0.5, delay: 0.1, ease: "power3.out" },
+      );
+    }, stage);
+    return () => ctx.revert();
+  }, []);
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
   const abort = useRef<AbortController | null>(null);
@@ -720,12 +751,13 @@ export default function Buzz() {
   const [openId, setOpenId] = useState<string | null>(analyses[0]?.id ?? null);
   const open = analyses.find((a) => a.id === openId);
   const resultRef = useRef<HTMLDivElement>(null);
-  const idea = media?.kind === "image";
+  const idea = media?.kind === "image" || ideaOnly;
 
   function pick(m: Media | null) {
     if (media?.kind === "video") URL.revokeObjectURL(media.url);
     setMedia(m);
     if (m) {
+      setIdeaOnly(false);
       setLink("");
       if (title === sellyPilotTitle) setTitle("");
     }
@@ -738,7 +770,7 @@ export default function Buzz() {
       () =>
         resultRef.current?.scrollIntoView({
           behavior: reducedMotion() ? "auto" : "smooth",
-          block: "start",
+          block: "center",
         }),
       60,
     );
@@ -747,9 +779,9 @@ export default function Buzz() {
   async function run(e: React.FormEvent) {
     e.preventDefault();
     const url = link.trim();
-    if (!media && !url)
+    if (!media && !url && !ideaOnly)
       return setError("Add an MP4, a thumbnail, or paste a link.");
-    if (!media && !/^https?:\/\/\S+\.\S+/.test(url))
+    if (!media && !ideaOnly && !/^https?:\/\/\S+\.\S+/.test(url))
       return setError(
         "Paste a full link, e.g. an unlisted YouTube or private Drive link.",
       );
@@ -777,10 +809,12 @@ export default function Buzz() {
       const a = await creatorAdapter().analyzeMedia(
         {
           file: video ? media.file : undefined,
-          link: media ? undefined : url,
+          link: media || ideaOnly ? undefined : url,
           concept: image
             ? { thumbnail: media.url, fileKey: `${media.name}:${media.size}` }
-            : undefined,
+            : ideaOnly
+              ? { thumbnail: "", fileKey: `idea:${name}:${desc.trim()}` }
+              : undefined,
           name,
           objective: desc.trim(),
           context: desc.trim(),
@@ -790,10 +824,14 @@ export default function Buzz() {
         abort.current.signal,
       );
       // Drop results that finish after a session or mode switch.
-      if (useCreator.getState().key !== key) return;
+      if (
+        useCreator.getState().key !== key ||
+        useCreator.getState().channels !== channels
+      )
+        return;
       show({
         ...a,
-        mode: image ? "concept" : "video",
+        mode: idea ? "concept" : "video",
         thumbnail:
           thumbnail ??
           (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : undefined),
@@ -802,6 +840,7 @@ export default function Buzz() {
       setLink("");
       setTitle("");
       setDesc("");
+      setIdeaOnly(false);
     } catch (err) {
       const e = err as { name?: string; kind?: string };
       if (e.name !== "AbortError" && e.kind !== "aborted")
@@ -813,26 +852,78 @@ export default function Buzz() {
   }
 
   return (
-    <div className="bz-page">
+    <div className="bz-page ns-studio" ref={stage}>
       <PageHeader
-        eyebrow="03 / BUZZ"
+        eyebrow="Workspace / Studio"
         title="Test it before the world sees it."
-        subtitle="A video, a thumbnail or a link. One verdict in seconds."
+        subtitle="Video, thumbnail or idea. A clearer next move, before you publish."
       ></PageHeader>
 
       <form className="bz-card" onSubmit={run} ref={form} noValidate>
-        <h2 className="bz-card-title">Concept</h2>
-        <Dropzone
-          value={media}
-          link={link}
-          onLink={(u) => {
-            pick(null);
-            setLink(u);
-          }}
-          onPick={pick}
-          onError={setError}
-          disabled={running}
-        />
+        {(originPost || originTip) && (
+          <div className="ns-studio-context">
+            <small>
+              From {originPost ? "Content" : "Overview · recommended action"}
+            </small>
+            <h3>{originPost?.title ?? originTip?.title}</h3>
+            <p>{originPost?.summary ?? originTip?.detail}</p>
+            <a
+              className="text-link"
+              href={workspaceHref(
+                originPost
+                  ? `artist/content/${originPost.id}`
+                  : "artist/overview/growth-strategy",
+              )}
+            >
+              Back to evidence ↗
+            </a>
+          </div>
+        )}
+        <h2 className="bz-card-title">
+          {idea ? "Test a concept" : "Analyse a video or thumbnail"}
+        </h2>
+        <div className="ns-studio-input-modes">
+          <button
+            type="button"
+            aria-pressed={!ideaOnly}
+            disabled={running}
+            onClick={() => setIdeaOnly(false)}
+          >
+            Video or thumbnail
+          </button>
+          <button
+            type="button"
+            aria-pressed={ideaOnly}
+            disabled={running}
+            onClick={() => {
+              pick(null);
+              setLink("");
+              setTitle("");
+              setIdeaOnly(true);
+            }}
+          >
+            Write an idea
+          </button>
+        </div>
+        {!ideaOnly && (
+          <Dropzone
+            value={media}
+            link={link}
+            onLink={(u) => {
+              pick(null);
+              setLink(u);
+            }}
+            onPick={pick}
+            onError={setError}
+            disabled={running}
+          />
+        )}
+        {ideaOnly && (
+          <p className="ns-source-note">
+            Text concept analysis. Add a title and describe the idea; no video
+            or thumbnail is evaluated.
+          </p>
+        )}
         <label className="field-label bz-field">
           Title
           <input
@@ -876,7 +967,16 @@ export default function Buzz() {
           />
         )}
         {running ? (
-          <div role="status" aria-live="polite">
+          <motion.div
+            className="ns-running"
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <div className="ns-running-heading">
+              <span className="ns-running-orb" /> Reading the creative
+            </div>
             {progress?.simulated ? (
               <Steps
                 steps={idea ? conceptSteps : sandboxSteps}
@@ -892,7 +992,7 @@ export default function Buzz() {
             >
               Cancel
             </Button>
-          </div>
+          </motion.div>
         ) : (
           <>
             <Button variant="primary" type="submit">
@@ -909,26 +1009,65 @@ export default function Buzz() {
         )}
       </form>
 
-      {analyses.length > 0 && (
-        <nav className="bz-recent" aria-label="Recent tests">
-          <span className="bz-label">Recent</span>
-          {analyses.map((a) => (
-            <button
-              key={a.id}
-              className={a.id === open?.id ? "active" : ""}
-              aria-current={a.id === open?.id ? "true" : undefined}
-              onClick={() => setOpenId(a.id)}
-            >
-              <strong>{a.legacy?.score ?? a.score ?? "–"}</strong>
-              <span>{a.source.name}</span>
-              <span className="small muted">{ago(a.createdAt)}</span>
-            </button>
-          ))}
-        </nav>
-      )}
+      <aside className="ns-studio-sidebar">
+        <h2>In this session</h2>
+        {analyses.length === 0 && (
+          <p>
+            Your experiments will appear here. Run an analysis to start building
+            a creative point of view.
+          </p>
+        )}
+        {analyses.length > 0 && (
+          <nav className="bz-recent" aria-label="Recent tests">
+            <span className="bz-label">Recent</span>
+            {analyses.map((a) => (
+              <button
+                key={a.id}
+                className={a.id === open?.id ? "active" : ""}
+                aria-current={a.id === open?.id ? "true" : undefined}
+                onClick={() => setOpenId(a.id)}
+              >
+                <strong>{a.legacy?.score ?? a.score ?? "–"}</strong>
+                <span>{a.source.name}</span>
+                <span className="small muted">{ago(a.createdAt)}</span>
+              </button>
+            ))}
+          </nav>
+        )}
 
+        <p>
+          Analysis history stays in this session. AI verdicts are estimates;
+          audience testing supplies measured feedback.
+        </p>
+        <AudienceTests />
+        {analyses.length > 1 && (
+          <div className="ns-variant-comparison">
+            <h2>Recent comparisons</h2>
+            <p>Separate analyses, not a controlled A/B test.</p>
+            {analyses.slice(0, 3).map((a) => (
+              <p key={a.id}>
+                <strong>{a.source.name}</strong> ·{" "}
+                {a.score ?? a.legacy?.score ?? "Score unavailable"} / 100 ·{" "}
+                {a.provenance === "demo" ? "Demo" : "AI estimate"}
+              </p>
+            ))}
+          </div>
+        )}
+      </aside>
       <div ref={resultRef} className="bz-anchor">
-        {open && <Result key={open.id} a={open} />}
+        <AnimatePresence mode="wait">
+          {open && (
+            <motion.div
+              key={open.id}
+              initial={{ opacity: 0, y: 16, filter: "blur(5px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <Result a={open} />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

@@ -5,7 +5,6 @@ import { Button, Modal, useToast } from "../components/ui";
 import { Disclosure, mmss, parseTime } from "../components/states";
 import { SeekableMedia, youTubeId } from "../components/media";
 import type { MediaHandle, MediaSource } from "../components/media";
-import { go } from "../research/state";
 import { useCreator } from "./store";
 import { postThumbnail } from "./PostThumb";
 import {
@@ -18,6 +17,8 @@ import {
   monitorOf,
 } from "./shared";
 import type { Post } from "./types";
+import { workspaceHref } from "./workspace";
+import { Unavailable } from "./NightShell";
 
 function sourceFor(p: Post): MediaSource {
   if (p.mediaUrl)
@@ -42,7 +43,7 @@ function draftFor(p: Post, action: string) {
 }
 
 const actionLabel: Record<string, string> = {
-  "follow-up": "Plan the follow-up in Buzz",
+  "follow-up": "Plan the follow-up in Studio",
   respond: "Draft a pinned reply",
   "delete-apologize": "Draft an apology",
 };
@@ -60,7 +61,13 @@ export default function PostDetail({ id }: { id: string }) {
         {loaded && (
           <p className="muted">It may have been removed from the feed.</p>
         )}
-        <Button onClick={() => go("artist/posts")}>All posts</Button>
+        <Button
+          onClick={() =>
+            (location.hash = workspaceHref("artist/content").slice(1))
+          }
+        >
+          All posts
+        </Button>
       </div>
     );
   const m = monitorOf(post);
@@ -69,7 +76,12 @@ export default function PostDetail({ id }: { id: string }) {
   const seek = (t: number | null) => t !== null && player.current?.seek(t);
   return (
     <div className="hl-page hl-post-detail">
-      <button className="back-link" onClick={() => go("artist/posts")}>
+      <button
+        className="back-link"
+        onClick={() =>
+          (location.hash = workspaceHref("artist/content").slice(1))
+        }
+      >
         <ArrowLeft size={14} /> All posts
       </button>
       <header className="hl-head">
@@ -187,7 +199,14 @@ export default function PostDetail({ id }: { id: string }) {
               </p>
             )}
             {m.action === "follow-up" ? (
-              <Button variant="primary" onClick={() => go("artist/buzz")}>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  location.hash = workspaceHref("artist/studio", {
+                    from: `post:${post.id}`,
+                  }).slice(1);
+                }}
+              >
                 {actionLabel[m.action]}
               </Button>
             ) : m.action === "respond" || m.action === "delete-apologize" ? (
@@ -256,6 +275,38 @@ export default function PostDetail({ id }: { id: string }) {
             </Disclosure>
           )}
 
+          <Unavailable
+            title="Measured retention"
+            reason="Requires consented playback from an audience test. The platform source does not supply a retention curve."
+          />
+          <section>
+            <h2 className="hl-h3">Same-platform comparison</h2>
+            {(() => {
+              const peers = useCreator
+                .getState()
+                .posts.filter(
+                  (p) =>
+                    p.id !== post.id &&
+                    p.platform === post.platform &&
+                    !p.metricsUnavailable,
+                );
+              return peers.length ? (
+                <p className="small muted">
+                  {peers.length} other monitored {post.platform} posts · median{" "}
+                  {compact(
+                    [...peers].sort((a, b) => a.views - b.views)[
+                      Math.floor(peers.length / 2)
+                    ].views,
+                  )}{" "}
+                  views. Different publication dates; descriptive context only.
+                </p>
+              ) : (
+                <p className="small muted">
+                  No comparable posts supplied for this platform.
+                </p>
+              );
+            })()}
+          </section>
           <Disclosure
             summary={`Latest comments (${post.recentComments.length})`}
           >

@@ -138,21 +138,35 @@ test("a real creator is filled entirely by the configured LLM", async ({
     return json(r, 200, report);
   });
   await addChannel(page, "https://www.youtube.com/@realcreator");
-  await expect(page.getByRole("heading", { name: "Real Creator" })).toBeVisible(
-    { timeout: 10000 },
-  );
-  await expect(page.getByText("is a Romanian musician with")).toBeVisible();
-  await expect(page.getByText("1.23M subscribers on YouTube")).toBeVisible();
+  await expect(
+    page
+      .locator(".ns-talent-trigger strong")
+      .filter({ hasText: "Real Creator" }),
+  ).toBeVisible({ timeout: 10000 });
+  await expect(
+    page.getByText("Growing steadily on YouTube.", { exact: true }),
+  ).toBeVisible();
+  await page.getByText("Definitions & sources", { exact: true }).click();
+  await expect(
+    page.getByText(/Real Creator is a Romanian musician/),
+  ).toBeVisible();
+  await expect(page.getByText(/1.23M subscribers on YouTube/)).toBeVisible();
+  await page.goto("/#artist/overview/internet-pulse");
   await expect(page.getByText("New album announced")).toBeVisible();
-  await expect(page.getByText("Reactions per month")).toBeVisible();
-  await expect(page.getByText("Growing steadily on YouTube.")).toBeVisible();
+  await page.goto("/#artist/overview/audience");
+  await page
+    .getByRole("button", { name: "Reaction tone", exact: true })
+    .click();
+  await expect(
+    page.getByRole("img", { name: "Reactions per month", exact: true }),
+  ).toBeVisible();
   // Nothing from the sample personas.
   await expect(page.getByText("Selly")).toHaveCount(0);
   await expect(page.getByText("Demo data")).toHaveCount(0);
 
   await page
     .getByRole("navigation", { name: "Primary navigation" })
-    .getByRole("link", { name: "Posts" })
+    .getByRole("link", { name: "Content" })
     .click();
   await expect(page.getByText("Official video: Real Song")).toBeVisible();
   await expect(page.getByText("simulated activity")).toHaveCount(0);
@@ -215,9 +229,11 @@ test("Buzz sends a clip or an idea to the configured LLM", async ({ page }) => {
     });
   });
   await addChannel(page, "https://www.youtube.com/@realcreator");
-  await expect(page.getByRole("heading", { name: "Real Creator" })).toBeVisible(
-    { timeout: 10000 },
-  );
+  await expect(
+    page
+      .locator(".ns-talent-trigger strong")
+      .filter({ hasText: "Real Creator" }),
+  ).toBeVisible({ timeout: 10000 });
   await page.goto("/#artist/buzz");
   await page.getByLabel("Video or image", { exact: true }).setInputFiles({
     name: "thumb.png",
@@ -239,4 +255,19 @@ test("Buzz sends a clip or an idea to the configured LLM", async ({ page }) => {
   await expect(page.locator(".bz-metrics")).toHaveCount(0);
   expect(sent[0].link).toBeUndefined();
   expect(sent[0].context).toContain("give up my phone");
+  await page
+    .getByRole("button", { name: "Write an idea", exact: true })
+    .click();
+  await page
+    .getByLabel("Title", { exact: true })
+    .fill("A week of handmade music");
+  await page
+    .getByLabel("Describe your idea")
+    .fill(
+      "I write and record a song every day with only the objects in my kitchen.",
+    );
+  await page.getByRole("button", { name: "Test it", exact: true }).click();
+  await expect(page.locator(".bz-recent button")).toHaveCount(2);
+  expect(sent[1].link).toBeUndefined();
+  expect(sent[1].context).toContain("objects in my kitchen");
 });

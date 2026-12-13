@@ -1,74 +1,139 @@
-# hitlab.
+# Buzz
 
-**Before the world hears it.** A frontend for private audience research and creative validation in music.
+Buzz is an AI-powered talent management workspace for artists and their
+managers. It brings public performance signals, market context, content
+intelligence, and pre-publication creative analysis into one talent-specific
+workflow.
 
-Creators get **Overview**, **Posts**, **HitLab** (video sandbox), **Pulse** (market research) and **Bounties** (paid audience research, review queue, experiments, audience). Fans get **Bounties**, **Activity**, **Wallet** and **Profile**, and earn points per validated review.
+## What works
 
-## DEMO and LIVE
+- **Overview:** talent-scoped performance cards, date and platform filters,
+  top content, publishing patterns, and official YouTube channel snapshots.
+- **Content:** persisted public YouTube uploads with available thumbnails,
+  titles, publication dates, views, likes, and comments; search, sorting,
+  period filters, per-video detail, and comparisons against that talent's
+  comparable earlier posts.
+- **Internet Pulse:** a LIVE scan of Google News headlines, Wikipedia
+  pageviews, and GDELT news tone, with source links and a labelled AI
+  interpretation. Market and talent context are scoped to the selected artist.
+- **Studio:** multimodal video and image analysis, talent-aware strategy,
+  saved analyses, playback, and side-by-side comparison of two saved analyses.
+- **Talent roster:** the local Global Records roster contains 37 artist
+  profiles. The existing Selly demo profile remains available in DEMO.
+- **DEMO / LIVE separation:** DEMO uses labelled fixtures and makes no paid AI
+  requests. LIVE uses the authenticated local API and configured data/AI
+  providers. A LIVE failure is shown as an error; it never falls back to demo
+  data.
 
-The header switch picks the data source. **DEMO** keeps every original fixture and mock, unchanged. **LIVE** uses the HitLab live API (`/api/live`, proxied by Vite to `HITLAB_API_TARGET`, default `http://127.0.0.1:8000`) and signs in with an access token. A live failure is shown as an error with retry, never replaced by demo data. See [`docs/FRONTEND_INTEGRATION.md`](docs/FRONTEND_INTEGRATION.md).
+Studio comparison is an AI assessment of saved work, not an audience A/B test.
+Suggested experiments are plans only; Buzz does not run them or report
+audience results.
 
-The original first-listen fan demo is still available at `#fan/classic`, and the panel experiments under Bounties → Experiments. The team split is in [`docs/TEAM_PLAN.md`](docs/TEAM_PLAN.md).
+## Architecture
 
-## Live development
+- `src/` — React 19, TypeScript, Vite, Zustand, Motion, Recharts, Radix UI, and
+  the Buzz workspaces.
+- `server/` — Node.js ESM HTTP API under `/api/live`, SQLite persistence,
+  YouTube public-data collection, Internet Pulse sources, and Gemini/Claude
+  workflows.
+- `data/global-records-artists.json` — the local Global Records roster.
+- `var/` — ignored local SQLite data, access files, media, and optional demo
+  transfer bundles. Keep its contents private and out of Git.
 
-Quick start: `./start.sh` (or `npm start`) installs dependencies if needed, starts the dev server and opens the browser. Pass a port as the first argument, e.g. `./start.sh 3000`.
+The backend uses Node's built-in SQLite support. Its default local database and
+media locations are `var/live/hitlab.sqlite` and `var/live/media`; configure
+them with `LIVE_DB_PATH` and `LIVE_MEDIA_DIR` when needed. The frontend calls
+the same-origin `/api/live` path; Vite proxies it to the local backend.
+
+## Requirements and startup
+
+Use Node.js 22.12 or newer and npm. The API uses the built-in `node:sqlite`
+module, and the frontend uses Vite 7.
 
 ```sh
 npm ci
-npm run dev
+cp .env.example .env
+# Set the required local provider and data-source variables in .env.
+npm start
 ```
 
-Open **http://localhost:5173/**. The welcome screen provides development-only **Artist demo** and **Fan demo** entry points. Registration and role-specific onboarding are also interactive. Demo sign-in credentials: `demo@hitlab.local` / `hitlab-demo123`.
+Open [http://localhost:5173](http://localhost:5173). `npm start` starts the
+local API and Vite development server and opens the browser when available. To run them separately, use
+`npm run live` for the API and `npm run dev` for Vite. The API defaults to
+`127.0.0.1:8000`; `HITLAB_API_TARGET` controls the Vite proxy target.
+
+Choose **DEMO** to explore the fixture workspace without an API account or
+paid inference. For LIVE, create or use a local creator account with
+`npm run live:admin -- user creator "Local Demo Creator"`; the command writes
+the access credential to the private `LIVE_ACCESS_DIR`. Enter that token in the
+LIVE sign-in form. Do not paste credentials into source, issue reports, or
+commits.
+
+### Environment variables
+
+Copy `.env.example` to `.env`; keep `.env` local and private. Configure only
+what the services you use require. Supported variable names include:
+
+- Frontend/proxy: `VITE_HITLAB_MODE`, `VITE_API_BASE_URL`,
+  `HITLAB_API_TARGET`, `PORT`.
+- API and local storage: `LIVE_HOST`, `LIVE_PORT`, `LIVE_WEB_ORIGINS`,
+  `LIVE_DB_PATH`, `LIVE_MEDIA_DIR`, `LIVE_ACCESS_DIR`, `LIVE_PILOT_DIR`.
+- AI providers: `AI_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`,
+  `GEMINI_FAST_MODEL`, `GEMINI_VIDEO_MODEL`, `ANTHROPIC_API_KEY`,
+  `CLAUDE_MODEL`, `CLAUDE_EFFORT`, `AI_TIMEOUT_MS`.
+- Public data and media tooling: `YOUTUBE_API_KEY`, `YOUTUBE_CACHE_SECONDS`,
+  `YOUTUBE_PAGES_PER_SYNC`, `ARTIST_ROSTER_PATH`, `FFMPEG_PATH`,
+  `FFPROBE_PATH`.
+- Optional standalone marketing server: `BUZZ_HOST`, `BUZZ_PORT`,
+  `BUZZ_ACCESS_DIR`.
+- Browser tests: `PLAYWRIGHT_CHROME_PATH`.
+
+Provider keys are server-only. `VITE_*` settings are client-visible and must
+never contain credentials.
+
+## Data sources and limitations
+
+- LIVE YouTube data comes from the official YouTube Data API v3 and covers
+  public channel statistics and public uploads. It is not authorized YouTube
+  Analytics access: Buzz cannot report private audience demographics or
+  measured retention. Channel view totals are cumulative; differences between
+  dated snapshots are not exact views earned during a period.
+- Content metrics are shown only when supplied by the source. Engagement rates
+  require available views, likes, and comments; comparisons require enough
+  comparable posts. Collection limits, missing metrics, or sparse history are
+  reported rather than filled with invented values.
+- Internet Pulse is a bounded public-source sample. It does not have
+  authorized TikTok, Instagram, X, or Reddit analytics, and its AI reading is
+  based on indexed headlines and the returned public measurements, not full
+  article text.
+- Studio scores and recommendations are AI judgments, not measurements or
+  promises of virality. Audio origin may be uncertain. The side-by-side
+  comparison does not expose a video to viewers or measure audience
+  preference; only a real platform or audience experiment can do that.
+- DEMO data is illustrative and explicitly labelled. It is not a forecast or
+  evidence about an actual audience.
+
+## Development and validation
+
+AI-assisted changes should stay on an isolated feature branch or worktree,
+preserve unrelated local assets, and be reviewed before integration. Keep
+credentials and local data out of prompts and Git. Verify data provenance and
+mode boundaries rather than treating generated assessments as facts.
 
 ```sh
 npm run build
-npm run preview
 npm run lint
-npm run test:e2e          # PORT=5174 npm run test:e2e to target another dev server
+env -u GEMINI_API_KEY -u ANTHROPIC_API_KEY node --test tests/live.test.mjs server/data/data.test.mjs server/studio/runtime.test.mjs
+npm run test:e2e
 ```
 
-Production builds remove the demo session entry points. Production authentication requires the real authentication adapter; frontend route guards are only a UX mechanism. HMR runs through Vite. Browser tests use installed Google Chrome, configurable through `PLAYWRIGHT_CHROME_PATH`.
+The production build includes the TypeScript project check. Browser tests use
+Google Chrome by default; set `PLAYWRIGHT_CHROME_PATH` to another local Chrome
+binary if necessary. The backend test command explicitly unsets provider keys
+to keep tests on mocked paths. LIVE provider calls may incur cost; use mocked
+tests or DEMO for routine UI checks.
 
-## Working journeys
-
-- Welcome, role selection, sign-in, registration, verification preview, recovery, reset, invalid credentials, expired session, logout confirmation.
-- Artist onboarding → experiments → existing media and variant uploads/previews → audience, question, reward, budget, duration and assignment configuration → review and content rights → explicit demo launch.
-- Experiments → retention workspace → real media playback, seeking from a chart/event, variant and segment comparison → associated qualitative evidence and expandable research advisor → quality decisions with reason and history.
-- Audience targeting → supplied tester profiles → selected invitation draft → copyable private demo link. No messages are delivered.
-- Fan onboarding → genre-filtered discovery → supplied blinded assignment → real playback/image preview → neutral multi-step feedback → pending receipt → clarification/appeal or explicit validation fixture → confirmed milestone snapshot → illustrative voucher preview.
-- Profiles and preferences include consent management, notifications, profile images, and session-only updates. Consent withdrawal prevents joining another test.
-
-## Honest frontend boundaries
-
-This repository implements no backend. Authentication, private uploads, assignment, research execution, quality validation, advisor analysis, audience availability, points, and redemption endpoints are **not connected**. Demo notices appear in the UI.
-
-Research analytics, evidence, source excerpts, assignments, quality signals, reward balances and traces are isolated fixtures in `src/research/fixtures.ts`, `retentionData.ts`, `src/data/fixtures.ts`, and `src/data/experiment.ts`. They are synthetic, not actual research findings. Every research rate includes a denominator; supplied confidence intervals overlap and significance is not established.
-
-The advisor displays an explicit fixed demonstration answer, not generated analysis. It distinguishes supplied observations from hypotheses and does not infer causation. The adaptive simulation replays hand-authored snapshots; it implements no allocation, validation, retention-analysis, or posterior-update algorithm. Beta density evaluation only draws the supplied distributions.
-
-Pending reviews never add points. The validated demonstration snapshot explicitly contains two newly validated historical/current reviews and a confirmed 100-point milestone; the UI loads that state rather than calculating a reward ledger. Voucher actions only save a preview, with no debit, payout, real redemption, or implied partner agreement.
-
-Newly launched demo experiments contain no invented observations. They display an awaiting-data state and can link to the separate synthetic example.
-
-## Integration and privacy
-
-`src/research/api.ts` defines typed frontend integration seams, not endpoint implementations. Agree on the actual contracts with the backend team before connecting them. These interfaces cover auth, profiles, experiments, audience availability, private media, assignments, playback events, feedback, appeals, human decisions, rewards, analytics and incremental optimization traces.
-
-Private feedback and local media references stay in memory. Uploaded media is previewed with object URLs, never saved publicly or sent to external APIs. Session identifiers and the explicit consent preference use `sessionStorage` in development only. Sign-out clears responses and releases tracked object URLs. No credentials are logged or stored. Demo schedules and displayed receipt times use Europe/Bucharest.
-
-Playback evidence is consented and includes play, pause, progress, seeking, replay, completion, and explicit early exit. It is not proof of authenticity. No camera, microphone monitoring, fingerprinting, or hidden surveillance is used.
-
-## Stack and design
-
-React 19, TypeScript, Vite, semantic CSS tokens, Motion, Zustand, Radix Dialog, Lucide, Recharts and custom interactive SVG retention charts. Lazy-loaded workspaces, reduced-motion support, keyboard alternatives, focus states, and Radix modal focus management are included. Shared springs and transitions live in `src/lib/motion.ts`.
-
-Design baseline: [HitLab audience research Figma](https://www.figma.com/design/A0XgHi8aX0BWEziVJU9Vmn?node-id=23-169). Outdated navigation in those frames is superseded by the two-module product structure.
-
-## Representative media
-
-Self-hosted Cormorant Garamond and Inter: Google Fonts, SIL Open Font License.
-
-Photography: local representative images from Unsplash under the [Unsplash License](https://unsplash.com/license). They illustrate the demo and are not source evidence. Original photo IDs: `1459749411175-04bf5292ceea`, `1461360370896-922624d12aa1`, `1516280440614-37939bbacd81`, `1470225620780-dba8ba36b745`, `1598488035139-bdbb2231ce04`, `1471922694854-ff1b63b20054`.
-
-Video: [A long-haired woman singing on stage, Mixkit #478](https://mixkit.co/free-stock-video/a-long-haired-woman-singing-on-stage-478/), [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree). The multiple demo variants intentionally share this licensed sample; synthetic retention traces are independent of its actual content.
+The local saved-analysis transfer utility is
+`server/studio/demo-transfer.mjs`. It copies records and authorized media
+between local databases; bundles belong under ignored `var/` and must not be
+committed.

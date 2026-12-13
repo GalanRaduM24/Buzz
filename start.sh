@@ -8,12 +8,13 @@ PORT="${1:-5173}"
 URL="http://localhost:${PORT}/"
 
 if ! command -v node >/dev/null 2>&1; then
-  echo "Node.js is not installed. Install Node 20+ from https://nodejs.org and run again." >&2
+  echo "Node.js is not installed. Install Node 22.12+ from https://nodejs.org and run again." >&2
   exit 1
 fi
 NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
-if [ "$NODE_MAJOR" -lt 20 ]; then
-  echo "Node $(node -v) is too old; Vite 7 needs Node 20 or newer." >&2
+NODE_MINOR="$(node -p 'process.versions.node.split(".")[1]')"
+if [ "$NODE_MAJOR" -lt 22 ] || { [ "$NODE_MAJOR" -eq 22 ] && [ "$NODE_MINOR" -lt 12 ]; }; then
+  echo "Node $(node -v) is too old; Buzz needs Node 22.12+ for Vite 7 and node:sqlite." >&2
   exit 1
 fi
 

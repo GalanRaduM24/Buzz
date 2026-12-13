@@ -287,6 +287,16 @@ export interface paths {
                         marketResearch?: boolean;
                         /** @default false */
                         refresh?: boolean;
+                        /** @default false */
+                        strategy?: boolean;
+                        title?: string;
+                        pulseSignals?: {
+                            title: string;
+                            category: string;
+                            polarity: string;
+                            interpretation: string;
+                            action: string;
+                        }[];
                     };
                 };
             };
@@ -2131,6 +2141,14 @@ export interface components {
                     narrativeAndPacing: string;
                     visualContent: string | null;
                     audioContent: string | null;
+                    audioProvenance: {
+                        heard: string;
+                        /** @enum {string} */
+                        origin: "live_capture" | "soundtrack_or_overlay" | "voiceover" | "mixed" | "undetermined" | "no_audio";
+                        evidence: string;
+                        /** @enum {string} */
+                        confidence: "low" | "medium" | "high";
+                    } | null;
                     existingAudienceFit: string | null;
                     potentialNewAudiences: string[];
                     audienceMismatch: string[];

@@ -462,6 +462,56 @@
                   "refresh": {
                     "default": false,
                     "type": "boolean"
+                  },
+                  "strategy": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "pulseSignals": {
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "category": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        "polarity": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 20
+                        },
+                        "interpretation": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "action": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "category",
+                        "polarity",
+                        "interpretation",
+                        "action"
+                      ]
+                    }
                   }
                 }
               }
@@ -4943,6 +4993,54 @@
                               }
                             ]
                           },
+                          "audioProvenance": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "heard": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 1500
+                                  },
+                                  "origin": {
+                                    "type": "string",
+                                    "enum": [
+                                      "live_capture",
+                                      "soundtrack_or_overlay",
+                                      "voiceover",
+                                      "mixed",
+                                      "undetermined",
+                                      "no_audio"
+                                    ]
+                                  },
+                                  "evidence": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 1000
+                                  },
+                                  "confidence": {
+                                    "type": "string",
+                                    "enum": [
+                                      "low",
+                                      "medium",
+                                      "high"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "heard",
+                                  "origin",
+                                  "evidence",
+                                  "confidence"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "existingAudienceFit": {
                             "anyOf": [
                               {
@@ -5093,6 +5191,7 @@
                           "narrativeAndPacing",
                           "visualContent",
                           "audioContent",
+                          "audioProvenance",
                           "existingAudienceFit",
                           "potentialNewAudiences",
                           "audienceMismatch",

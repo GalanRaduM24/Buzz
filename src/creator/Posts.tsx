@@ -19,8 +19,37 @@ import AnalyzePost from "./AnalyzePost";
 import DataStatus from "./DataStatus";
 import PostDetail from "./PostDetail";
 import { PostThumb } from "./PostThumb";
+import {
+  engagementRate,
+  formatPublishedDate,
+  metricAvailable,
+  performanceAgainstPriorPosts,
+  publishedDateTime,
+} from "./contentMetrics";
+import type { Post } from "./types";
+
+function metricValue(post: Post, field: "views" | "likes" | "comments") {
+  const value = post[field];
+  return metricAvailable(value, post.metricsUnavailable) ? value : null;
+}
+
+function compareMetricDescending(a: number | null, b: number | null) {
+  if (a === null) return b === null ? 0 : 1;
+  if (b === null) return -1;
+  return b - a;
+}
+
+const attentionOrder = [
+  "critical",
+  "warning",
+  "opportunity",
+  "collecting",
+  "healthy",
+];
 export default function Posts({ selectedId }: { selectedId?: string }) {
   const {
+    data,
+    overview,
     posts,
     live,
     setLive,
@@ -41,47 +70,49 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
     mode === "live"
       ? Date.now()
       : Math.max(0, ...posts.map((p) => p.publishedAt));
-  const rows = useMemo(
-    () =>
-      posts
-        .filter(
-          (p) =>
-            (platform === "all" || p.platform === platform) &&
-            postInRange(p.publishedAt, range, latest),
-        )
-        .filter((p) =>
-          `${p.title} ${p.themes.map((t) => t.label).join(" ")}`
-            .toLowerCase()
-            .includes(query.toLowerCase()),
-        )
-        .filter(
-          (p) =>
-            view !== "flagged" ||
-            ["warning", "critical"].includes(monitorOf(p).status),
-        )
-        .filter((p) => status === "all" || monitorOf(p).status === status)
-        .sort((a, b) =>
-          sort === "newest"
-            ? b.publishedAt - a.publishedAt
-            : sort === "views"
-              ? b.views - a.views
-              : [
-                  "critical",
-                  "warning",
-                  "opportunity",
-                  "collecting",
-                  "healthy",
-                ].indexOf(monitorOf(a).status) -
-                [
-                  "critical",
-                  "warning",
-                  "opportunity",
-                  "collecting",
-                  "healthy",
-                ].indexOf(monitorOf(b).status),
-        ),
-    [posts, platform, range, query, view, status, sort, latest],
-  );
+  const rows = useMemo(() => {
+    const search = query.trim().toLowerCase();
+    return posts
+      .filter(
+        (p) =>
+          (platform === "all" || p.platform === platform) &&
+          postInRange(p.publishedAt, range, latest),
+      )
+      .filter((p) =>
+        `${p.title} ${p.platform} ${p.format ?? ""} ${p.themes
+          .map((t) => t.label)
+          .join(" ")}`
+          .toLowerCase()
+          .includes(search),
+      )
+      .filter(
+        (p) =>
+          view !== "flagged" ||
+          ["warning", "critical"].includes(monitorOf(p).status),
+      )
+      .filter((p) => status === "all" || monitorOf(p).status === status)
+      .sort((a, b) => {
+        if (sort === "newest") return b.publishedAt - a.publishedAt;
+        if (sort === "attention") {
+          const priority =
+            attentionOrder.indexOf(monitorOf(a).status) -
+            attentionOrder.indexOf(monitorOf(b).status);
+          if (priority) return priority;
+        } else {
+          const value = (post: Post) =>
+            sort === "views"
+              ? metricValue(post, "views")
+              : sort === "likes"
+                ? metricValue(post, "likes")
+                : sort === "comments"
+                  ? metricValue(post, "comments")
+                  : engagementRate(post);
+          const metricOrder = compareMetricDescending(value(a), value(b));
+          if (metricOrder) return metricOrder;
+        }
+        return b.publishedAt - a.publishedAt || a.title.localeCompare(b.title);
+      });
+  }, [posts, platform, range, query, view, status, sort, latest]);
   return (
     <div className={`hl-page ns-content ${selectedId ? "has-detail" : ""}`}>
       <div className="ns-content-main">
@@ -116,7 +147,42 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
             </Button>
           </div>
         </header>
-        <DataStatus />
+        <DataStatus insights={!data?.insights} />
+        {mode === "live" && data?.insights && (
+          <section
+            className="ns-content-advice"
+            aria-label="AI content guidance"
+          >
+            <div>
+              <span className="ns-eyebrow">AI CONTENT GUIDANCE</span>
+              <h2>Recommendations</h2>
+              <p>
+                For {data.talent.name}, using collected public video metrics and
+                history. Missing measurements are not inferred.
+              </p>
+            </div>
+            {overview?.tips.length ? (
+              <ol>
+                {overview.tips.slice(0, 3).map((tip, index) => (
+                  <li key={`${tip.title}-${index}`}>
+                    <span className={`cr-priority ${tip.priority}`}>
+                      {tip.priority}
+                    </span>
+                    <div>
+                      <strong>{tip.title}</strong>
+                      <p>{tip.detail}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="muted">
+                No evidence-supported recommendations were returned for this
+                collection.
+              </p>
+            )}
+          </section>
+        )}
         {mode === "live" && (
           <Disclosure summary="Analyse a post" defaultOpen={!posts.length}>
             <AnalyzePost />
@@ -153,6 +219,9 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
             <option value="attention">Needs attention</option>
             <option value="newest">Newest first</option>
             <option value="views">Most views</option>
+            <option value="likes">Most likes</option>
+            <option value="comments">Most comments</option>
+            <option value="engagement">Highest engagement rate</option>
           </Select>
           <Select
             aria-label="Filter content status"
@@ -189,7 +258,7 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
             <div className="ns-post-table-heading">
               <span>Post</span>
               <span>Views</span>
-              <span>Engagement</span>
+              <span>Likes / comments</span>
               <span>Audience tone</span>
               <span>Signal</span>
             </div>
@@ -199,6 +268,8 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
             >
               {rows.map((p) => {
                 const m = monitorOf(p);
+                const comparison = performanceAgainstPriorPosts(p, posts);
+                const rate = engagementRate(p);
                 return (
                   <motion.li
                     key={p.id}
@@ -215,20 +286,56 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
                           <strong>{p.title}</strong>
                           <small>
                             <PlatformBadge platform={p.platform} />
-                            {p.format ?? p.platform} · {ago(p.publishedAt)}
+                            {p.format ?? p.platform} ·{" "}
+                            <time
+                              dateTime={publishedDateTime(p.publishedAt)}
+                              title={ago(p.publishedAt)}
+                            >
+                              {formatPublishedDate(p.publishedAt)}
+                            </time>
                             {p.sourceKind === "historical"
                               ? " · Historical snapshot"
                               : ""}
                           </small>
+                          {comparison.tier && (
+                            <small
+                              className={`ns-content-performance ${comparison.tier}`}
+                            >
+                              {mode === "demo" ? "Demo · " : ""}
+                              {comparison.tier === "top"
+                                ? "Top-performing"
+                                : comparison.tier === "under"
+                                  ? "Underperforming"
+                                  : "At median"}
+                              {comparison.ratio !== null
+                                ? ` · ${comparison.ratio.toFixed(1)}× median`
+                                : ""}
+                              {` · n=${comparison.sampleSize}`}
+                            </small>
+                          )}
                         </span>
                       </span>
-                      <b>{p.metricsUnavailable ? "—" : compact(p.views)}</b>
+                      <b>
+                        {metricValue(p, "views") === null
+                          ? "—"
+                          : compact(p.views)}
+                      </b>
                       <span className="ns-post-engagement">
-                        {p.metricsUnavailable ||
-                        !p.views ||
-                        !Number.isFinite(p.likes + p.comments)
-                          ? "Unavailable"
-                          : `${(((p.likes + p.comments) / p.views) * 100).toFixed(1)}%`}
+                        <span>
+                          {metricValue(p, "likes") === null
+                            ? "Unavailable"
+                            : compact(p.likes)}{" "}
+                          likes
+                        </span>
+                        <span>
+                          {metricValue(p, "comments") === null
+                            ? "Unavailable"
+                            : compact(p.comments)}{" "}
+                          comments
+                        </span>
+                        {rate !== null && (
+                          <small>{rate.toFixed(1)}% engagement</small>
+                        )}
                       </span>
                       <span className="ns-post-sentiment">
                         {p.sentimentUnavailable || p.metricsUnavailable ? (
@@ -264,10 +371,11 @@ export default function Posts({ selectedId }: { selectedId?: string }) {
               </div>
             )}
             <div className="ns-content-note">
-              <ProvenanceTag p={simulated ? "demo" : "observed"} />
+              <ProvenanceTag p={mode === "demo" ? "demo" : "observed"} />
               <span>
-                Engagement = (likes + comments) ÷ views. Audience tone and
-                status are AI estimates.
+                {mode === "demo"
+                  ? "Demo metrics are illustrative. Engagement = (likes + comments) ÷ views; comparisons use earlier demo posts."
+                  : "Views, likes and comments are shown when collected. Engagement = (likes + comments) ÷ views; comparisons use earlier posts of the same talent, platform and format."}
               </span>
             </div>
           </>

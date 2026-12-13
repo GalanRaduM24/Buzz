@@ -68,6 +68,7 @@ export interface PublicSnapshot {
   insights: Parameters<typeof overviewFrom>[0] | null;
   roster: { status: string; imported: number };
   history: {
+    account_id: string;
     resource_id: string;
     source: string;
     collected_at: string;

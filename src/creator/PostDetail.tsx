@@ -6,7 +6,14 @@ import { Disclosure, mmss, parseTime } from "../components/states";
 import { SeekableMedia, youTubeId } from "../components/media";
 import type { MediaHandle, MediaSource } from "../components/media";
 import { useCreator } from "./store";
+import { useMode } from "../live/mode";
 import { postThumbnail } from "./PostThumb";
+import {
+  formatPublishedDate,
+  metricAvailable,
+  performanceAgainstPriorPosts,
+  publishedDateTime,
+} from "./contentMetrics";
 import {
   MonitorBadge,
   PlatformBadge,
@@ -50,7 +57,10 @@ const actionLabel: Record<string, string> = {
 
 export default function PostDetail({ id }: { id: string }) {
   const post = useCreator((s) => s.posts.find((p) => p.id === id));
+  const posts = useCreator((s) => s.posts);
   const loaded = useCreator((s) => s.postsLoaded);
+  const data = useCreator((s) => s.data);
+  const mode = useMode((s) => s.mode);
   const player = useRef<MediaHandle>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const notify = useToast();
@@ -71,6 +81,7 @@ export default function PostDetail({ id }: { id: string }) {
       </div>
     );
   const m = monitorOf(post);
+  const comparison = performanceAgainstPriorPosts(post, posts);
   const media = sourceFor(post);
   const seekable = media.kind === "video" || media.kind === "youtube";
   const seek = (t: number | null) => t !== null && player.current?.seek(t);
@@ -88,7 +99,13 @@ export default function PostDetail({ id }: { id: string }) {
         <div>
           <span className="row small muted">
             <PlatformBadge platform={post.platform} withLabel /> · published{" "}
-            {ago(post.publishedAt)}
+            <time
+              dateTime={publishedDateTime(post.publishedAt)}
+              title={ago(post.publishedAt)}
+            >
+              {formatPublishedDate(post.publishedAt)}
+            </time>
+            {post.publishedAt > 0 && ` · ${ago(post.publishedAt)}`}
             {post.durationSec > 0 && ` · ${mmss(post.durationSec)}`}
             {post.analyzedAt && ` · analysed ${ago(post.analyzedAt)}`}
           </span>
@@ -286,32 +303,39 @@ export default function PostDetail({ id }: { id: string }) {
             reason="Requires consented playback from an audience test. The platform source does not supply a retention curve."
           />
           <section>
-            <h2 className="hl-h3">Same-platform comparison</h2>
-            {(() => {
-              const peers = useCreator
-                .getState()
-                .posts.filter(
-                  (p) =>
-                    p.id !== post.id &&
-                    p.platform === post.platform &&
-                    !p.metricsUnavailable,
-                );
-              return peers.length ? (
+            <h2 className="hl-h3">Performance vs prior posts</h2>
+            {comparison.medianViews !== null ? (
+              <>
+                {comparison.tier && (
+                  <p
+                    className={`ns-content-performance ${comparison.tier}`}
+                    role="status"
+                  >
+                    {mode === "demo" ? "Demo sample · " : ""}
+                    {comparison.tier === "top"
+                      ? "Top-performing"
+                      : comparison.tier === "under"
+                        ? "Underperforming"
+                        : "At median"}
+                    {comparison.ratio !== null
+                      ? ` · ${comparison.ratio.toFixed(1)}× median`
+                      : ""}
+                  </p>
+                )}
                 <p className="small muted">
-                  {peers.length} other monitored {post.platform} posts · median{" "}
-                  {compact(
-                    [...peers].sort((a, b) => a.views - b.views)[
-                      Math.floor(peers.length / 2)
-                    ].views,
-                  )}{" "}
-                  views. Different publication dates; descriptive context only.
+                  Median {compact(comparison.medianViews)} views across{" "}
+                  {comparison.sampleSize} earlier {post.format ?? "unspecified"}{" "}
+                  {post.platform} posts for {data?.talent.name ?? "this talent"}
+                  . Only collected posts with known views are included.
                 </p>
-              ) : (
-                <p className="small muted">
-                  No comparable posts supplied for this platform.
-                </p>
-              );
-            })()}
+              </>
+            ) : (
+              <p className="small muted">
+                {metricAvailable(post.views, post.metricsUnavailable)
+                  ? "No earlier comparable posts with available views are loaded for this talent."
+                  : "This post has no collected view count for comparison."}
+              </p>
+            )}
           </section>
           <Disclosure
             summary={`Latest comments (${post.recentComments.length})`}
